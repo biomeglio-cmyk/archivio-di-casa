@@ -23,7 +23,7 @@ import { WebView } from 'react-native-webview';
 import { announce, useReduceMotion } from '@/a11y/accessibility';
 import { Text } from '@/components/text';
 import { FONTS } from '@/constants/typography';
-import { getDocumentDetail, listDocumentFiles } from '@/db/documents';
+import { getDocumentDetail, listDocumentFiles, listVersionFiles } from '@/db/documents';
 import type { DocumentFile } from '@/db/types';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { pdfNote } from '@/pdf/pdf-labels';
@@ -51,13 +51,18 @@ const A4_RATIO = 210 / 297;
 export default function ViewDocumentScreen() {
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `version`: the pages of a "Versione precedente" instead of the current ones
+  const { id, version } = useLocalSearchParams<{ id: string; version?: string }>();
   const documentId = Number(id);
+  const versionId = version ? Number(version) : null;
   const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const { data: document } = useDbQuery((db) => getDocumentDetail(db, documentId), [documentId]);
-  const { data: files } = useDbQuery((db) => listDocumentFiles(db, documentId), [documentId]);
+  const { data: files } = useDbQuery(
+    (db) => (versionId !== null ? listVersionFiles(db, versionId) : listDocumentFiles(db, documentId)),
+    [documentId, versionId],
+  );
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [zoom, setZoom] = useState(1);
   const [ratios, setRatios] = useState<Record<number, number>>({}); // width / height of each photo
@@ -239,7 +244,8 @@ export default function ViewDocumentScreen() {
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
         {pdf && <RoundButton symbol="arrow.up.forward.app" label={t('viewDocument.openWith')} onPress={openWith} />}
-        <RoundButton symbol="square.and.arrow.up" label={t('common.send')} onPress={send} />
+        {/* Invia sends the current pages: not shown for an older version */}
+        {versionId === null && <RoundButton symbol="square.and.arrow.up" label={t('common.send')} onPress={send} />}
       </LinearGradient>
 
       <View

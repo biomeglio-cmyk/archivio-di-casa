@@ -256,6 +256,7 @@ Questa sezione ha la precedenza sulla guida dove le due non coincidono.
 
 - **Barra in basso**: menu a vetro della guida (Home, Preferiti, Scadenze, Famiglia, "+", solo icone), con il badge su Scadenze.
 - **Prezzo**: 7 elementi gratis (documenti + tessere) e sblocco unico da 0,99 €. La logica del limite si prepara in Expo Go; l'acquisto vero (StoreKit / Google Play Billing) si collega con la prima development build.
+- **Solo iPhone nella prima versione** (decisione del 18 novembre 2026): `ios.supportsTablet` è `false` in `app.json`, quindi su iPad l'app gira in modalità compatibilità iPhone (finestra da iPhone, ingrandibile). L'adattamento a iPad (layout largo, più colonne, Split View) è rimandato a una versione successiva. Android non cambia.
 - **Ridisegno a passi**: 1) fondamenta (colori, Onest, ombre, componenti condivisi); 2) Home; 3) Cartella, Documento, Nuovo/Modifica; 4) Scadenze, Preferiti, Tessere, Famiglia, Persona; 5) Menu laterale, Notifiche, Impostazioni, Backup, Ricerca, Benvenuto; 6) Sblocca e limite. Ogni passo si prova sull'iPhone prima del successivo.
 
 ## Tema notte

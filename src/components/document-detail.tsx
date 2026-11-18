@@ -107,7 +107,7 @@ export default function DocumentDetail() {
 }
 
 // "1 pagina", "PDF, 4 pagine", "3 pagine"
-function filesLabel(files: DocumentFile[], t: TFunction): string {
+export function filesLabel(files: DocumentFile[], t: TFunction): string {
   const pdf = files.find((f) => f.kind === 'pdf');
   if (pdf) return pdfSummary(pdf, t);
   const pages = files.filter((f) => f.kind === 'image').length;
@@ -455,8 +455,9 @@ function DocumentScreen({
   );
 }
 
-// The 220-high box on the category tint with the first page slightly rotated, and "1 di N"
-function Preview({
+// The 220-high box on the category tint with the first page slightly rotated, and "1 di N".
+// Also used by "Versione precedente" (the pages of an older version).
+export function Preview({
   document,
   files,
   tint,

@@ -1,6 +1,7 @@
 import { addDatabaseChangeListener, useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { useEffect } from 'react';
 
+import { countPdfPages } from '@/pdf/page-count';
 import { openPdf, PdfError } from '@/pdf/pdf-renderer';
 import { deleteStoredFile, resolveDocumentFile } from '@/storage/document-files';
 
@@ -27,6 +28,12 @@ async function drawPageOne(db: SQLiteDatabase, row: PendingRow, later: Set<numbe
   if (!source.exists) {
     await db.runAsync(`UPDATE document_files SET preview_state = 'invalid' WHERE id = ?`, row.id);
     return;
+  }
+  // Imported before page counts existed (also older versions after "Rinnovato"): pdf-lib reads it
+  // first, so a protected PDF gets its "PDF, N pagine" too
+  if (row.page_count === null) {
+    const count = await countPdfPages(source.uri);
+    if (count !== null) await db.runAsync('UPDATE document_files SET page_count = ? WHERE id = ?', count, row.id);
   }
   let pdf: Awaited<ReturnType<typeof openPdf>> | null = null;
   try {

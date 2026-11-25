@@ -221,7 +221,7 @@ Tutte le funzioni si possono fare con strumenti già presenti nei telefoni, senz
 - Partire solo con iPhone o con entrambe le piattaforme.
 - Tema scuro: rimandarlo alla versione 2 e togliere per ora la voce "Tema" dalle impostazioni.
 - Limite gratuito: confermare 7 elementi (in alternativa 5).
-- Logo definitivo con la sfumatura indaco-lilla e la scritta in Onest; icone dell'app in tutti i formati.
+- Logo definitivo con la sfumatura indaco-lilla e la scritta in Onest. Le icone dell'app (iPhone, Android adattiva e monocromatica, notifiche, favicon) sono fatte: la mano con il documento dell'animazione di avvio sulla sfumatura #4A5CF0 → #8B6CF0, generate da docs/brand/make-icons.js.
 - Immagini e testi per App Store e Google Play.
 
 **Da tenere presente sul prezzo:** 0,99 € include l'IVA (22% in Italia) e lo store trattiene una commissione, in genere il 15% per gli sviluppatori piccoli: a vendita restano circa 0,70 €. Le percentuali vanno verificate sui programmi attuali di Apple e Google.

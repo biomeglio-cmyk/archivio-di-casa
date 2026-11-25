@@ -388,11 +388,10 @@ Fixed on `feature/android` on 2026-11-25, with one commit per step. Everything A
 
 **Cosmetic / polish:**
 
-15. ✅ **Adaptive icon.**
-    - Foreground, background and monochrome are generated from the iOS icon: the white glyph on the coral gradient, as on the iPhone.
-    - Background color #FF5D64; the notification icon is new.
-    - The splash glyph fits the Android 12 circular mask.
-    - ⚠️ The iOS icon (coral) and the splash and design guide (blue) disagree on both platforms, as before.
+15. ✅ **App icons, new brand.**
+    - iOS icon, Android adaptive icon (foreground, background, monochrome), notification icon, favicon and splash glyph are all regenerated: the white hand + document of the launch animation on the main gradient #4A5CF0 → #8B6CF0. The old coral icon is gone.
+    - Sources and generator: `docs/brand/`.
+    - The Android mark stays inside the 66 dp safe circle. Splash: the same glyph on #4A5CF0.
 16. ✅ **Tab bar and floating bars.**
     - The tab bar uses our palette: no Material You colors, icons only.
     - The "+" is the blue circle image.

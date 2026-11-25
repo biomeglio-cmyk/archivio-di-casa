@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
 import { useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { announce, useReduceMotion } from '@/a11y/accessibility';
@@ -15,7 +15,8 @@ import { Text } from '@/components/text';
 import { GRADIENT_END, GRADIENT_START } from '@/constants/brand';
 import { type Palette } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
-import { markOnboardingSeen } from '@/onboarding/onboarding-flag';
+import { hasSeenOnboarding, markOnboardingSeen } from '@/onboarding/onboarding-flag';
+import { useAndroidBack } from '@/hooks/use-android-back';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { capitalize } from '@/utils/dates';
@@ -60,6 +61,23 @@ export default function OnboardingScreen() {
     markOnboardingSeen();
     router.replace({ pathname: '/backup', params: { action: 'restore' } });
   }
+
+  // Android back (button or gesture) never skips the welcome without a word: it goes to the
+  // previous page; on the first page it leaves the app on the first launch (the welcome comes
+  // back next time, as it was not seen), and simply closes it when opened again from the menu
+  const [firstLaunch] = useState(() => !hasSeenOnboarding());
+  useAndroidBack(true, () => {
+    if (page > 0) {
+      scrollRef.current?.scrollTo({ x: (page - 1) * width, animated: !reduceMotion });
+      setPage(page - 1);
+      return true;
+    }
+    if (firstLaunch) {
+      BackHandler.exitApp();
+      return true;
+    }
+    return false;
+  });
 
   function next() {
     if (last) {

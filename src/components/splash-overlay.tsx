@@ -2,7 +2,7 @@ import NativeMaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -527,13 +527,16 @@ const styles = StyleSheet.create({
   mark: {
     marginBottom: 28,
   },
-  // A soft shadow that follows the white shapes (iOS draws it from the drawing itself)
-  shadow: {
-    shadowColor: '#1A1050',
-    shadowOpacity: 0.28,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-  },
+  // A soft shadow that follows the white shapes (iOS draws it from the drawing itself; Android,
+  // where the shadow* props do nothing, from a drop-shadow filter, Android 12 and later)
+  shadow: Platform.OS === 'android'
+    ? { filter: 'drop-shadow(0px 8px 14px rgba(26, 16, 80, 0.28))' }
+    : {
+        shadowColor: '#1A1050',
+        shadowOpacity: 0.28,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 8 },
+      },
   // The hand squashes from its bottom edge
   handOrigin: {
     transformOrigin: 'bottom',

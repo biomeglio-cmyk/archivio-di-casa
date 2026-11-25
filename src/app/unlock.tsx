@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
-import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark } from '@/components/logo-mark';
@@ -48,7 +48,7 @@ export default function UnlockScreen() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: 24, paddingBottom: insets.bottom + 36 }]}>
+      contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? insets.top + 24 : 24, paddingBottom: insets.bottom + 36 }]}>
       <View style={styles.top}>
         <Pressable
           onPress={() => router.back()}

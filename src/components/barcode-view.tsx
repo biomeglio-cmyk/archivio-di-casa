@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { Icon } from '@/components/icon';
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { Text } from '@/components/text';
@@ -47,7 +47,14 @@ export function BarcodeFullScreen({ barcode, uri, value, visible, onClose }: Ful
   const box = sideways ? { width: height, height: width } : { width, height };
 
   return (
-    <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      presentationStyle="fullScreen"
+      // Android: the white page goes under the status and navigation bars too (a Modal is its own
+      // window there, and <StatusBar hidden> may not reach it)
+      {...(Platform.OS === 'android' && { statusBarTranslucent: true, navigationBarTranslucent: true })}
+      onRequestClose={onClose}>
       <StatusBar hidden />
       <Pressable
         style={styles.fullScreen}

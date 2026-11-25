@@ -93,6 +93,7 @@
     "autoSubtitle": "Podle jazyka telefonu",
     "search": "Hledat jazyky",
     "autoDetail": "Jazyk iPhonu: {{language}}",
+    "autoDetail_android": "Jazyk telefonu: {{language}}",
     "noResults": "Žádné jazyky pro „{{query}}“"
   },
   "palettes": {
@@ -337,11 +338,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Více stránek",
-      "text": "Můžeš naskenovat několik stránek po sobě: než klepneš na Uložit, zaměř další stránku."
+      "text": "Můžeš naskenovat několik stránek po sobě: než klepneš na Uložit, zaměř další stránku.",
+      "text_android": "Můžeš naskenovat několik stránek po sobě: zaměřuj jednu stránku za druhou a pak klepni na tlačítko, které je všechny uloží."
     },
     "cardTip": {
       "title": "Skutečné barvy",
-      "text": "Pro skutečné barvy karty klepni ve skeneru na tlačítko filtrů a vyber „Fotka“."
+      "text": "Pro skutečné barvy karty klepni ve skeneru na tlačítko filtrů a vyber „Fotka“.",
+      "text_android": "Pro skutečné barvy karty klepni ve skeneru na tlačítko filtrů a vyber možnost bez filtru."
     },
     "gotIt": "Rozumím"
   },
@@ -474,6 +477,7 @@
     "password": "Heslo",
     "passwordUnchanged": "•••••••• (beze změny)",
     "passwordNote": "Heslo zůstává jen v Klíčence iPhonu.",
+    "passwordNote_android": "Heslo zůstává jen v tomto telefonu, zašifrované Androidem.",
     "numberSection": "Číslo dokumentu",
     "numberPlaceholder": "Např. 123456789",
     "saveChanges": "Uložit změny",
@@ -498,6 +502,7 @@
     "flashOff": "Vypnout blesk",
     "flashOn": "Zapnout blesk",
     "scanWithIos": "Skenovat skenerem iOS",
+    "scanWithIos_android": "Skenovat skenerem Google",
     "tapToScan": "Klepni pro skenování: okraje najde sám",
     "permissionTitle": "Je potřeba přístup k fotoaparátu",
     "permissionText": "Sottomano ho používá jen k focení tvých dokumentů.",
@@ -914,7 +919,9 @@
     "unlockWith": {
       "faceId": "Odemknout pomocí Face ID",
       "touchId": "Odemknout pomocí Touch ID",
-      "passcode": "Odemknout kódem"
+      "biometrics": "Odemknout otiskem prstu nebo obličejem",
+      "passcode": "Odemknout kódem",
+      "passcode_android": "Odemknout zámkem obrazovky"
     },
     "message": "Tvoje dokumenty jsou chráněné"
   },
@@ -929,6 +936,7 @@
     "editTitle": "Upravit heslo",
     "newTitle": "Nové heslo",
     "privacy": "Zůstávají jen v tomto telefonu a otevírají se pomocí Face ID.",
+    "privacy_android": "Zůstávají jen v tomto telefonu a otevírají se otiskem prstu nebo obličejem.",
     "sections": {
       "what": "Co ukládáš",
       "name": "Název",
@@ -1011,9 +1019,11 @@
     "hide": "Skrýt",
     "copy": "Kopírovat",
     "locked": "Viditelné po ověření Face ID nebo kódem iPhonu",
+    "locked_android": "Viditelné po ověření otiskem prstu, obličejem nebo zámkem obrazovky",
     "wifiQrLabel": "QR kód sítě Wi‑Fi",
     "qrHint": "Naskenují ho fotoaparátem a připojí se.",
     "qrLocked": "QR kód obsahuje heslo: zobrazí se po ověření Face ID nebo kódem iPhonu.",
+    "qrLocked_android": "QR kód obsahuje heslo: zobrazí se po ověření otiskem prstu, obličejem nebo zámkem obrazovky.",
     "qrNoNetwork": "Pro QR kód přidej přes Upravit název sítě.",
     "showQr": "Zobrazit QR kód",
     "hideQr": "Skrýt QR kód",
@@ -1155,6 +1165,7 @@
   },
   "unlock": {
     "storeOnly": "Dostupné ve verzi z App Storu",
+    "storeOnly_android": "Dostupné ve verzi z Google Play",
     "remainingNone": "Všechna bezplatná místa jsou využitá.",
     "remaining_one": "Můžeš přidat ještě {{count}}.",
     "remaining_few": "Můžeš přidat ještě {{count}}.",
@@ -1242,11 +1253,13 @@
       "whatsapp": "WhatsApp",
       "print": "Tisk",
       "save": "Uložit do Souborů",
+      "save_android": "Uložit do složky",
       "copy": "Kopírovat",
       "other": "Další"
     },
     "alerts": {
       "savedToFiles": "Uloženo do Souborů",
+      "savedToFiles_android": "Uloženo do složky",
       "imageCopied": "Obrázek zkopírován",
       "textCopied": "Text zkopírován",
       "firstPageCopied": "První stránka byla zkopírována: vlož ji do zprávy.",
@@ -1264,6 +1277,12 @@
     },
     "includeNote": "Přiložit poznámku dokumentu",
     "noNote": "Tento dokument nemá poznámku.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Poznámka zkopírována",
+      "noteCopiedMessage": "Vyber aplikaci a pak poznámku vlož do zprávy.",
+      "nextTitle": "Sdílet další soubor?",
+      "nextMessage": "{{name}} ({{index}} z {{count}})"
+    },
     "frontBackPage": "Přední a zadní strana na jedné stránce",
     "frontBackImage": "Přední a zadní strana v jednom obrázku",
     "maxSize": "Maximální velikost",
@@ -1308,8 +1327,11 @@
       "prepareFailed": "PDF se nepodařilo připravit",
       "ready": "PDF je připravené",
       "noMailTitle": "Mail není nastavený",
+      "noMailTitle_android": "Žádný e-mailový účet",
       "noMailMessage": "Přidej účet v aplikaci Mail, nebo ulož PDF do Souborů.",
+      "noMailMessage_android": "Přidej e-mailový účet, nebo ulož PDF do složky.",
       "savedToFiles": "Uloženo do Souborů",
+      "savedToFiles_android": "Uloženo do složky",
       "sendFailed": "Odeslání se nezdařilo"
     },
     "readyMany_one": "Připraveno {{count}} PDF",
@@ -1318,6 +1340,7 @@
     "choices": {
       "email": "E-mail: všechna PDF v jedné zprávě",
       "save": "Uložit do Souborů: vše do stejné složky",
+      "save_android": "Uložit do složky: vše pohromadě",
       "oneByOne": "Sdílet po jednom"
     },
     "intro": "Všechny dokumenty v kategorii {{category}}, rozdělené podle roku: jedno PDF na každý rok, s přehledem (dokument, datum, osoba, částka, stránka) a součtem. Rok je rok termínu nebo platby; pokud není zadaný ani jeden, rok přidání.",
@@ -1403,7 +1426,8 @@
   "deadlineReminders": {
     "title": "Blíží se termín",
     "hiddenBody": "Termín dokumentu je {{date}} ({{distance}}). Otevři Sottomano a podívej se.",
-    "body": "{{name}}: termín {{date}} ({{distance}})"
+    "body": "{{name}}: termín {{date}} ({{distance}})",
+    "channelName": "Připomínky termínů"
   },
   "settings": {
     "sections": {
@@ -1417,6 +1441,7 @@
     "alerts": {
       "notificationsOffTitle": "Oznámení jsou vypnutá",
       "notificationsOffMessage": "Chceš-li dostávat připomínky, povol oznámení pro Sottomano v Nastavení iPhonu.",
+      "notificationsOffMessage_android": "Chceš-li dostávat připomínky, povol oznámení pro Sottomano v Nastavení telefonu.",
       "openSettings": "Otevřít Nastavení"
     },
     "lastBackup": {
@@ -1429,7 +1454,9 @@
     },
     "categoryColors": "Barvy kategorií",
     "faceId": "Zamykat pomocí Face ID",
+    "faceId_android": "Zamykat otiskem prstu nebo obličejem",
     "faceIdSubtitle": "Při každém otevření aplikace ověří tvůj obličej",
+    "faceIdSubtitle_android": "Při každém otevření aplikace ověří tvůj otisk prstu nebo obličej",
     "hidePreviews": "Skrýt náhledy",
     "hidePreviewsSubtitle": "Oznámení nezobrazují dokument",
     "notifications": "Oznámení",
@@ -1440,7 +1467,9 @@
     "calendar": "Kalendář „Sottomano“",
     "notificationsBlocked": "Oznámení jsou zablokovaná",
     "notificationsBlockedSubtitle": "Povol je v Nastavení iPhonu",
+    "notificationsBlockedSubtitle_android": "Povol je v Nastavení telefonu",
     "backupNote": "Záloha je soubor uložený v telefonu, v aplikaci Soubory. Můžeš ho zkopírovat, kam chceš. Sottomano funguje i bez internetu.",
+    "backupNote_android": "Záloha je soubor uložený v Sottomanu, v tvém telefonu. Můžeš ho zkopírovat, kam chceš. Sottomano funguje i bez internetu.",
     "createBackup": "Zálohovat teď",
     "restoreBackup": "Obnovit ze zálohy",
     "help": "Nápověda a kontakt",
@@ -1500,6 +1529,7 @@
     "remindMe": "Připomínat zálohu",
     "remindMeValue": "Připomínat zálohu: {{value}}",
     "footnote": "Záloha je jediný soubor chráněný heslem, které si zvolíš: dokumenty, fotky, karty, osoby a připomínky. Zkopíruj ho jinam (Soubory, iCloud Drive, počítač), aby ti zůstal, i když telefon ztratíš.",
+    "footnote_android": "Záloha je jediný soubor chráněný heslem, které si zvolíš: dokumenty, fotky, karty, osoby a připomínky. Zkopíruj ho jinam (Disk Google, počítač), aby ti zůstal, i když telefon ztratíš.",
     "alerts": {
       "createFailed": "Zálohování se nezdařilo",
       "copyFailed": "Kopírování se nezdařilo",
@@ -1556,6 +1586,7 @@
     "details": "Každý termín je celodenní událost „Termín: název“, bez dalších údajů z dokumentu. Pokud jsou připomínky Sottomano vypnuté, událost tě upozorní v 9:00 v den připomenutí; pokud jsou zapnuté, upozorní tě jen aplikace, takže nedostaneš dvě upozornění.",
     "allowAccess": "Povolit přístup ke Kalendáři",
     "denied": "Přístup ke Kalendáři byl zamítnut. Můžeš ho zapnout v Nastavení iPhonu.",
+    "denied_android": "Přístup ke Kalendáři byl zamítnut. Můžeš ho zapnout v Nastavení telefonu.",
     "openSettings": "Otevřít Nastavení",
     "switchLabel": "Termíny v kalendáři „Sottomano“",
     "enabled_one": "{{count}} termín v kalendáři „Sottomano“",
@@ -1567,7 +1598,8 @@
   },
   "calendarSync": {
     "eventTitle": "Termín: {{title}}",
-    "cannotCreate": "Kalendář „Sottomano“ se v tomto iPhonu nepodařilo vytvořit."
+    "cannotCreate": "Kalendář „Sottomano“ se v tomto iPhonu nepodařilo vytvořit.",
+    "cannotCreate_android": "Kalendář „Sottomano“ se v tomto telefonu nepodařilo vytvořit."
   },
   "appearance": {
     "intro": "Barvy výchozích kategorií. Vlastní kategorie si ponechají svou barvu.",
@@ -1590,12 +1622,14 @@
     "version": "Verze {{version}}",
     "privacy": "Soukromí",
     "privacyFooter": "Když zapneš Kalendář, termíny se zapíšou do kalendáře iPhonu, který vybereš. Když posíláš dokument, s kým ho sdílíš, rozhoduješ ty.",
+    "privacyFooter_android": "Když zapneš Kalendář, termíny se zapíšou do kalendáře v telefonu, který vybereš. Když posíláš dokument, s kým ho sdílíš, rozhoduješ ty.",
     "onPhone": "Tvoje dokumenty zůstávají v telefonu",
     "offline": "Žádný účet ani server: funguje i offline",
     "noTracking": "Žádné sledování a žádné reklamy"
   },
   "terms": {
     "intro": "Úplné podmínky použití budou zveřejněny s verzí z App Storu. Ve zkratce:",
+    "intro_android": "Úplné podmínky použití budou zveřejněny s verzí z Google Play. Ve zkratce:",
     "free_one": "Sottomano je zdarma až pro {{count}} dokument nebo kartu",
     "free_few": "Sottomano je zdarma až pro {{count}} dokumenty a karty",
     "free_other": "Sottomano je zdarma až pro {{count}} dokumentů a karet",
@@ -1688,8 +1722,10 @@
     "shareText": "Doporučuji Sottomano: dokumenty domácnosti, karty a termíny vždy po ruce, v telefonu a i bez internetu.",
     "rateTitle": "Ohodnotit Sottomano",
     "rateMessage": "Hodnocení budeš moct zanechat, jakmile bude Sottomano v App Storu.",
+    "rateMessage_android": "Hodnocení budeš moct zanechat, jakmile bude Sottomano na Google Play.",
     "lockUnavailableTitle": "Zámek není k dispozici",
-    "lockUnavailableMessage": "K zamknutí Sottomano potřebuješ v iPhonu nastavený kód. Nastav ho v Nastavení › Face ID a kód a zkus to znovu."
+    "lockUnavailableMessage": "K zamknutí Sottomano potřebuješ v iPhonu nastavený kód. Nastav ho v Nastavení › Face ID a kód a zkus to znovu.",
+    "lockUnavailableMessage_android": "K zamknutí Sottomano potřebuješ v telefonu nastavený zámek obrazovky (PIN, gesto nebo heslo). Nastav ho v Nastavení telefonu a zkus to znovu."
   },
   "a11y": {
     "browse": {
@@ -1808,8 +1844,15 @@
     "subject": "Sottomano – Nápověda",
     "footerTitle": "Informace pro podporu:",
     "noMailTitle": "Žádný účet v Mailu",
+    "noMailTitle_android": "Žádný e-mailový účet",
     "noMailMessage": "Můžeš nám napsat na {{email}}.",
     "copyAddress": "Kopírovat adresu",
     "copied": "Adresa zkopírována"
+  },
+  "discardChanges": {
+    "title": "Zahodit změny?",
+    "message": "Neuložené změny budou ztraceny.",
+    "keepEditing": "Pokračovat v úpravách",
+    "discard": "Zahodit"
   }
 }

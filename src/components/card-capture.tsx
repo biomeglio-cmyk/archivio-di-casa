@@ -1,8 +1,9 @@
+import { StatusBar } from 'expo-status-bar';
 import { CameraView, scanFromURLAsync, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
 import { useRef, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { announce } from '@/a11y/accessibility';
@@ -43,7 +44,17 @@ type Props = {
 // device (macro where it works); tap to focus again. "Dalle foto" takes a shot made with the
 // iPhone Camera app.
 // Every shot gets a "Rifai / Usa" preview; both steps can use the photo library or be skipped.
-export function CardCapture({ steps, onDone, onCancel }: Props) {
+// Android: light clock and battery over the dark camera page (iOS keeps the app's status bar)
+export function CardCapture(props: Props) {
+  return (
+    <>
+      {Platform.OS === 'android' && <StatusBar style="light" />}
+      <CardCaptureContent {...props} />
+    </>
+  );
+}
+
+function CardCaptureContent({ steps, onDone, onCancel }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
   const [permission, requestPermission] = useCameraPermissions();

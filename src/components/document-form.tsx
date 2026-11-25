@@ -30,6 +30,7 @@ import { listCategories } from '@/db/categories';
 import { listDocumentTypes, type DocumentInput } from '@/db/documents';
 import { listPeople } from '@/db/people';
 import type { Category, CoverMode, PaymentStatus } from '@/db/types';
+import { useConfirmDiscard, useHasChanged } from '@/hooks/use-confirm-discard';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useLargeText } from '@/hooks/use-large-text';
 import { usePreferences } from '@/settings/preferences';
@@ -69,6 +70,7 @@ type Props = {
   hasSavedPassword?: boolean; // editing a Password document that already has one in the Keychain
   hasPhoto?: boolean; // the pages include a photo: "Copertina" defaults to Foto
   notice?: ReactNode; // under the pages: "Letto dal documento" after a capture (Conferma design)
+  pagesUnsaved?: boolean; // the pages were changed (or captured, for a new document): leaving loses them
 };
 
 // "Modifica documento" / "Nuovo documento" (docs/design/Modifica.dc.html): back button and title,
@@ -90,6 +92,7 @@ export function DocumentForm({
   hasSavedPassword = false,
   hasPhoto = false,
   notice,
+  pagesUnsaved = false,
 }: Props) {
   const { t } = useI18n();
   const fmt = useFormat();
@@ -129,6 +132,12 @@ export function DocumentForm({
   const [coverColor, setCoverColor] = useState<string | null>(initial?.coverColor ?? null);
   const [saving, setSaving] = useState(false);
   const [wheelDragging, setWheelDragging] = useState(false); // a finger on the color wheel: no scroll
+  // Android: back asks before throwing away what was typed or chosen (no change on iOS)
+  const fieldsChanged = useHasChanged({
+    title, categoryId, chosenPerson, personTouched, docType, number, hasExpiry, expiryDate, reminderDays,
+    repeatUnit, repeatEvery, amount, status, notes, pinned, username, password, coverMode, coverColor,
+  });
+  useConfirmDiscard((fieldsChanged || pagesUnsaved) && !saving);
 
   const selectedCategory = categories?.find((c) => c.id === categoryId);
   const personId = personTouched ? chosenPerson : (selectedCategory?.personId ?? null);

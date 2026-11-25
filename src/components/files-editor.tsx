@@ -196,7 +196,12 @@ export function FilesEditor({ files, category, onChange, autoAdd = false }: Prop
       )}
 
       {/* Full-screen camera above the form, when there is no scanner */}
-      <Modal visible={camera} animationType={modalAnimation(reduceMotion)} presentationStyle="fullScreen">
+      {/* Android back closes the camera, like its ✕ (iOS never calls onRequestClose for a full-screen modal) */}
+      <Modal
+        visible={camera}
+        animationType={modalAnimation(reduceMotion)}
+        presentationStyle="fullScreen"
+        onRequestClose={() => setCamera(false)}>
         {camera && (
           <CameraCapture
             onDone={(uris) => {

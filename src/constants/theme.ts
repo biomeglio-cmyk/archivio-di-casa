@@ -195,8 +195,21 @@ export const Spacing = {
   section: 24, // between sections
   titleToContent: 12, // between a section title and its content
   tileGap: 14, // between cards and tiles
-  belowContent: 124, // free space under the content, above the bottom bar
+  // Free space under the content of a tab screen. iOS draws the tab bar over the content, so the
+  // room for it is here; on Android NativeTabs already ends each tab's content above the Material
+  // bar (a bottom SafeAreaView around every tab), so only a margin is left.
+  belowContent: Platform.OS === 'android' ? 32 : 124,
 } as const;
+
+// The bottom of a bar floating over a tab screen ("Invia insieme" while selecting): above the iOS
+// tab bar drawn over the content; on Android the content already ends above the tab bar.
+export function floatingBarBottom(insetsBottom: number): number {
+  return Platform.OS === 'android' ? 16 : insetsBottom + 90;
+}
+
+// Android: extra room at the end of a tab screen while a floating bar is shown, so the last row can
+// scroll out from under it (on iOS belowContent already leaves that room)
+export const FLOATING_BAR_ROOM = Platform.OS === 'android' ? 72 : 0;
 
 // Corner radii of the guide (a pill is half its height: use Radius.pill)
 export const Radius = {

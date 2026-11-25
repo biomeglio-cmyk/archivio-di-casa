@@ -80,6 +80,7 @@
     "autoSubtitle": "Segue o idioma do telemóvel",
     "search": "Pesquisar idiomas",
     "autoDetail": "Idioma do iPhone: {{language}}",
+    "autoDetail_android": "Idioma do telemóvel: {{language}}",
     "noResults": "Nenhum idioma para «{{query}}»"
   },
   "palettes": {
@@ -317,11 +318,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Várias páginas",
-      "text": "Podes digitalizar várias páginas seguidas: enquadra a página seguinte antes de tocares em Guardar."
+      "text": "Podes digitalizar várias páginas seguidas: enquadra a página seguinte antes de tocares em Guardar.",
+      "text_android": "Podes digitalizar várias páginas seguidas: continua a enquadrar as páginas e depois toca no botão para as guardar todas."
     },
     "cardTip": {
       "title": "Cores reais",
-      "text": "Para teres as cores reais do cartão, toca no botão de filtros do digitalizador e escolhe «Fotografia»."
+      "text": "Para teres as cores reais do cartão, toca no botão de filtros do digitalizador e escolhe «Fotografia».",
+      "text_android": "Para teres as cores reais do cartão, toca no botão de filtros do digitalizador e escolhe a opção sem filtro."
     },
     "gotIt": "Entendido"
   },
@@ -451,6 +454,7 @@
     "password": "Palavra-passe",
     "passwordUnchanged": "•••••••• (inalterada)",
     "passwordNote": "A palavra-passe fica apenas no porta-chaves do iPhone.",
+    "passwordNote_android": "A palavra-passe fica apenas neste telemóvel, encriptada pelo Android.",
     "numberSection": "Número do documento",
     "numberPlaceholder": "Ex.: 12345678 9 ZZ1",
     "saveChanges": "Guardar alterações",
@@ -475,6 +479,7 @@
     "flashOff": "Desligar o flash",
     "flashOn": "Ligar o flash",
     "scanWithIos": "Digitalizar com o digitalizador do iOS",
+    "scanWithIos_android": "Digitalizar com o digitalizador da Google",
     "tapToScan": "Toca para digitalizar: deteta as margens sozinho",
     "permissionTitle": "É necessário acesso à câmara",
     "permissionText": "O Sottomano usa-a apenas para fotografar os teus documentos.",
@@ -860,7 +865,9 @@
     "unlockWith": {
       "faceId": "Desbloquear com Face ID",
       "touchId": "Desbloquear com Touch ID",
-      "passcode": "Desbloquear com o código"
+      "biometrics": "Desbloquear com impressão digital ou rosto",
+      "passcode": "Desbloquear com o código",
+      "passcode_android": "Desbloquear com o bloqueio de ecrã"
     },
     "message": "Os teus documentos estão protegidos"
   },
@@ -875,6 +882,7 @@
     "editTitle": "Editar palavra-passe",
     "newTitle": "Nova palavra-passe",
     "privacy": "Ficam apenas neste telemóvel e abrem com Face ID.",
+    "privacy_android": "Ficam apenas neste telemóvel e abrem com a impressão digital ou o rosto.",
     "sections": {
       "what": "O que estás a guardar",
       "name": "Nome",
@@ -957,9 +965,11 @@
     "hide": "Ocultar",
     "copy": "Copiar",
     "locked": "Visível após Face ID ou o código do iPhone",
+    "locked_android": "Visível após a impressão digital, o rosto ou o bloqueio de ecrã",
     "wifiQrLabel": "Código QR da rede Wi-Fi",
     "qrHint": "Leem-no com a câmara e ligam-se.",
     "qrLocked": "O código QR contém a palavra-passe: fica visível após Face ID ou o código do iPhone.",
+    "qrLocked_android": "O código QR contém a palavra-passe: fica visível após a impressão digital, o rosto ou o bloqueio de ecrã.",
     "qrNoNetwork": "Adiciona o nome da rede com Editar para obteres o código QR.",
     "showQr": "Mostrar código QR",
     "hideQr": "Ocultar código QR",
@@ -1100,6 +1110,7 @@
   },
   "unlock": {
     "storeOnly": "Disponível na versão da App Store",
+    "storeOnly_android": "Disponível na versão do Google Play",
     "remainingNone": "Usaste todos os espaços gratuitos.",
     "remaining_one": "Ainda podes adicionar {{count}}.",
     "remaining_other": "Ainda podes adicionar {{count}}.",
@@ -1185,11 +1196,13 @@
       "whatsapp": "WhatsApp",
       "print": "Imprimir",
       "save": "Guardar em Ficheiros",
+      "save_android": "Guardar numa pasta",
       "copy": "Copiar",
       "other": "Mais"
     },
     "alerts": {
       "savedToFiles": "Guardado em Ficheiros",
+      "savedToFiles_android": "Guardado na pasta",
       "imageCopied": "Imagem copiada",
       "textCopied": "Texto copiado",
       "firstPageCopied": "A primeira página foi copiada: cola-a numa mensagem.",
@@ -1206,6 +1219,12 @@
     },
     "includeNote": "Incluir a nota do documento",
     "noNote": "Este documento não tem nota.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Nota copiada",
+      "noteCopiedMessage": "Escolhe a app e depois cola a nota na mensagem.",
+      "nextTitle": "Partilhar o ficheiro seguinte?",
+      "nextMessage": "{{name}} ({{index}} de {{count}})"
+    },
     "frontBackPage": "Frente e verso numa página",
     "frontBackImage": "Frente e verso numa imagem",
     "maxSize": "Tamanho máximo",
@@ -1248,8 +1267,11 @@
       "prepareFailed": "Não foi possível preparar o PDF",
       "ready": "PDF pronto",
       "noMailTitle": "O Mail não está configurado",
+      "noMailTitle_android": "Sem conta de email",
       "noMailMessage": "Adiciona uma conta no Mail ou guarda os PDF em Ficheiros.",
+      "noMailMessage_android": "Adiciona uma conta de email ou guarda os PDF numa pasta.",
       "savedToFiles": "Guardado em Ficheiros",
+      "savedToFiles_android": "Guardados na pasta",
       "sendFailed": "Não foi possível enviar"
     },
     "readyMany_one": "{{count}} PDF pronto",
@@ -1257,6 +1279,7 @@
     "choices": {
       "email": "Email: todos os PDF numa mensagem",
       "save": "Guardar em Ficheiros: todos na mesma pasta",
+      "save_android": "Guardar numa pasta: todos juntos",
       "oneByOne": "Partilhar um de cada vez"
     },
     "intro": "Todos os documentos de {{category}}, divididos por ano: um PDF para cada ano, com o seu índice (documento, data, pessoa, montante, página) e o total. O ano é o do prazo ou do pagamento; se nenhum estiver definido, o ano em que os adicionaste.",
@@ -1338,7 +1361,8 @@
   "deadlineReminders": {
     "title": "Prazo a chegar",
     "hiddenBody": "Um documento expira {{date}} ({{distance}}). Abre o Sottomano para o ver.",
-    "body": "{{name}} expira {{date}} ({{distance}})"
+    "body": "{{name}} expira {{date}} ({{distance}})",
+    "channelName": "Lembretes de prazos"
   },
   "settings": {
     "sections": {
@@ -1352,6 +1376,7 @@
     "alerts": {
       "notificationsOffTitle": "As notificações estão desativadas",
       "notificationsOffMessage": "Para receberes lembretes, permite as notificações do Sottomano nas Definições do iPhone.",
+      "notificationsOffMessage_android": "Para receberes lembretes, permite as notificações do Sottomano nas Definições do telemóvel.",
       "openSettings": "Abrir Definições"
     },
     "lastBackup": {
@@ -1363,7 +1388,9 @@
     },
     "categoryColors": "Cores das categorias",
     "faceId": "Bloquear com Face ID",
+    "faceId_android": "Bloquear com impressão digital ou rosto",
     "faceIdSubtitle": "Reconhece-te sempre que abres a app",
+    "faceIdSubtitle_android": "Pede a impressão digital ou o rosto sempre que abres a app",
     "hidePreviews": "Ocultar pré-visualizações",
     "hidePreviewsSubtitle": "As notificações não mostram o documento",
     "notifications": "Notificações",
@@ -1374,7 +1401,9 @@
     "calendar": "Calendário «Sottomano»",
     "notificationsBlocked": "As notificações estão bloqueadas",
     "notificationsBlockedSubtitle": "Permite-as nas Definições do iPhone",
+    "notificationsBlockedSubtitle_android": "Permite-as nas Definições do telemóvel",
     "backupNote": "A cópia de segurança é um ficheiro guardado no teu telemóvel, na app Ficheiros. Podes copiá-la para onde quiseres. O Sottomano também funciona sem internet.",
+    "backupNote_android": "A cópia de segurança é um ficheiro guardado dentro do Sottomano, no teu telemóvel. Podes copiá-la para onde quiseres. O Sottomano também funciona sem internet.",
     "createBackup": "Fazer cópia agora",
     "restoreBackup": "Restaurar de uma cópia",
     "help": "Ajuda e contacto",
@@ -1434,6 +1463,7 @@
     "remindMe": "Lembrar-me de fazer cópia",
     "remindMeValue": "Lembrar-me de fazer cópia: {{value}}",
     "footnote": "A cópia é um único ficheiro protegido pela palavra-passe que escolheres: documentos, fotografias, cartões, pessoas e lembretes. Copia-a para outro sítio (Ficheiros, iCloud Drive, um computador) para a teres mesmo que percas o telemóvel.",
+    "footnote_android": "A cópia é um único ficheiro protegido pela palavra-passe que escolheres: documentos, fotografias, cartões, pessoas e lembretes. Copia-a para outro sítio (Google Drive, um computador) para a teres mesmo que percas o telemóvel.",
     "alerts": {
       "createFailed": "A cópia falhou",
       "copyFailed": "Não foi possível copiar",
@@ -1487,6 +1517,7 @@
     "details": "Cada prazo é um evento de dia inteiro «Expira: título», sem mais dados do documento. Se os lembretes do Sottomano estiverem desativados, o evento avisa-te às 9:00 do dia do lembrete; se estiverem ativados, só a app te avisa, para não receberes dois avisos.",
     "allowAccess": "Permitir acesso ao Calendário",
     "denied": "O acesso ao Calendário foi recusado. Podes ativá-lo nas Definições do iPhone.",
+    "denied_android": "O acesso ao Calendário foi recusado. Podes ativá-lo nas Definições do telemóvel.",
     "openSettings": "Abrir Definições",
     "switchLabel": "Prazos no calendário «Sottomano»",
     "enabled_one": "{{count}} prazo no calendário «Sottomano»",
@@ -1497,7 +1528,8 @@
   },
   "calendarSync": {
     "eventTitle": "Expira: {{title}}",
-    "cannotCreate": "Não foi possível criar o calendário «Sottomano» neste iPhone."
+    "cannotCreate": "Não foi possível criar o calendário «Sottomano» neste iPhone.",
+    "cannotCreate_android": "Não foi possível criar o calendário «Sottomano» neste telemóvel."
   },
   "appearance": {
     "intro": "As cores das categorias predefinidas. As categorias que criaste mantêm a sua cor.",
@@ -1519,12 +1551,14 @@
     "version": "Versão {{version}}",
     "privacy": "Privacidade",
     "privacyFooter": "Se ativares o Calendário, os prazos são escritos no calendário do iPhone que escolheres. Quando envias um documento, és tu que decides com quem o partilhas.",
+    "privacyFooter_android": "Se ativares o Calendário, os prazos são escritos no calendário do telemóvel que escolheres. Quando envias um documento, és tu que decides com quem o partilhas.",
     "onPhone": "Os teus documentos ficam no teu telemóvel",
     "offline": "Sem conta e sem servidor: também funciona offline",
     "noTracking": "Sem rastreio e sem anúncios"
   },
   "terms": {
     "intro": "Os termos de utilização completos serão publicados com a versão da App Store. Em resumo:",
+    "intro_android": "Os termos de utilização completos serão publicados com a versão do Google Play. Em resumo:",
     "free_one": "O Sottomano é grátis até {{count}} documento ou cartão",
     "free_other": "O Sottomano é grátis até {{count}} documentos e cartões",
     "oneTime": "O desbloqueio é uma compra única, sem subscrição",
@@ -1614,8 +1648,10 @@
     "shareText": "Recomendo-te o Sottomano: os documentos da casa, os cartões e os prazos sempre à mão, no telemóvel e mesmo sem internet.",
     "rateTitle": "Avaliar o Sottomano",
     "rateMessage": "Vais poder deixar uma avaliação quando o Sottomano estiver na App Store.",
+    "rateMessage_android": "Vais poder deixar uma avaliação quando o Sottomano estiver no Google Play.",
     "lockUnavailableTitle": "Bloqueio indisponível",
-    "lockUnavailableMessage": "Para bloquear o Sottomano precisas de um código no iPhone. Define-o em Definições › Face ID e código e tenta novamente."
+    "lockUnavailableMessage": "Para bloquear o Sottomano precisas de um código no iPhone. Define-o em Definições › Face ID e código e tenta novamente.",
+    "lockUnavailableMessage_android": "Para bloquear o Sottomano precisas de um bloqueio de ecrã no telemóvel (PIN, padrão ou palavra-passe). Define-o nas Definições do telemóvel e tenta novamente."
   },
   "a11y": {
     "browse": {
@@ -1731,8 +1767,15 @@
     "subject": "Sottomano – Ajuda",
     "footerTitle": "Informações para o suporte:",
     "noMailTitle": "Sem conta no Mail",
+    "noMailTitle_android": "Sem conta de email",
     "noMailMessage": "Podes escrever-nos para {{email}}.",
     "copyAddress": "Copiar endereço",
     "copied": "Endereço copiado"
+  },
+  "discardChanges": {
+    "title": "Descartar alterações?",
+    "message": "As alterações não guardadas serão perdidas.",
+    "keepEditing": "Continuar a editar",
+    "discard": "Descartar"
   }
 }

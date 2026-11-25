@@ -8,6 +8,7 @@ import { useIconRow } from '@/components/icon-row';
 import { Text } from '@/components/text';
 import { type Palette } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
+import { useAndroidBack } from '@/hooks/use-android-back';
 import { useI18n } from '@/i18n';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 
@@ -38,6 +39,8 @@ export function ConfirmDialog({
   const theme = useTheme();
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
+  // Android back while the delete runs: ignored, so the dialog stays until it is done
+  useAndroidBack(busy);
   return (
     // The outermost view is the modal one: VoiceOver never reaches the screen under the dim
     <Animated.View

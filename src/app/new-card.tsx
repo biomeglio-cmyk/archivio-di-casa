@@ -19,6 +19,7 @@ export default function NewCardScreen() {
     <CardForm
       heading={t('newCard.title')}
       onCancel={() => router.back()}
+      startsUnsaved={Boolean(params.front || params.barcode || params.code)}
       initial={{
         title: '',
         docType: null,

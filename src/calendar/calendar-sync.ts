@@ -1,6 +1,7 @@
 // In SDK 58 only the legacy API of expo-calendar is included in Expo Go
 import * as Calendar from 'expo-calendar/legacy';
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { Platform } from 'react-native';
 
 import { APP_CALENDAR_TITLE, getCalendarSettings, saveCalendarSettings } from '@/calendar/calendar-settings';
 import { t } from '@/i18n';
@@ -34,14 +35,31 @@ async function canWrite(): Promise<boolean> {
 }
 
 function eventDetails(doc: EventSource & { expires_at: string }) {
-  const day = parseISODate(doc.expires_at); // local midnight
   // relativeOffset is in minutes from the start of the event (midnight of the expiry day).
   // An empty list also REMOVES the alarm of an existing event when it is updated.
   const preferences = getPreferences();
   const days = reminderDaysFor(doc.reminder_days, preferences);
   // No alarm while the app reminds, or when "Ricordamelo" is off for this document (days < 0)
   const alarms = preferences.remindersEnabled || days < 0 ? [] : [{ relativeOffset: -days * 24 * 60 + REMINDER_HOUR * 60 }];
-  return { title: t('calendarSync.eventTitle', { title: doc.title }), startDate: day, endDate: day, allDay: true, alarms };
+  const title = t('calendarSync.eventTitle', { title: doc.title });
+  if (Platform.OS === 'android') {
+    // The Android calendar provider stores all-day events at UTC midnight, in the UTC time zone,
+    // ending at the next UTC midnight; a local midnight would be truncated to the day before
+    // east of Greenwich. Alarm minutes stay relative to the start: for all-day events the
+    // provider counts them from the LOCAL midnight of that day, so 9:00 is still 9:00 local.
+    const [year, month, date] = doc.expires_at.split('-').map(Number);
+    return {
+      title,
+      startDate: new Date(Date.UTC(year, month - 1, date)),
+      endDate: new Date(Date.UTC(year, month - 1, date + 1)),
+      timeZone: 'UTC',
+      endTimeZone: 'UTC',
+      allDay: true,
+      alarms,
+    };
+  }
+  const day = parseISODate(doc.expires_at); // local midnight
+  return { title, startDate: day, endDate: day, allDay: true, alarms };
 }
 
 async function setEventId(db: SQLiteDatabase, documentId: number, eventId: string | null) {
@@ -101,9 +119,26 @@ function activeCalendarId(): string | null {
   return settings.enabled && settings.dedicated && settings.calendarId ? settings.calendarId : null;
 }
 
+// Android: "Sottomano" as a local calendar on the phone (it is never synced to a Google account).
+// getDefaultCalendarAsync and getSourcesAsync exist only on iOS.
+function createAndroidAppCalendar(): Promise<string> {
+  return Calendar.createCalendarAsync({
+    title: APP_CALENDAR_TITLE,
+    name: APP_CALENDAR_TITLE,
+    color: APP_CALENDAR_COLOR,
+    accessLevel: Calendar.CalendarAccessLevel.OWNER,
+    ownerAccount: 'personal',
+    source: { isLocalAccount: true, name: APP_CALENDAR_TITLE, type: Calendar.SourceType.LOCAL },
+    // Without these the provider stores NULL, and calendar apps may hide the calendar
+    isVisible: true,
+    isSynced: true,
+  });
+}
+
 // Creates "Sottomano" in the default calendar account (usually iCloud); if that account doesn't
 // allow new calendars, on the phone only ("Sul mio iPhone")
 async function createAppCalendar(): Promise<string> {
+  if (Platform.OS === 'android') return createAndroidAppCalendar();
   const details = {
     title: APP_CALENDAR_TITLE,
     name: APP_CALENDAR_TITLE,

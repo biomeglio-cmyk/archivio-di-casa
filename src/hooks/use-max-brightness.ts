@@ -1,7 +1,7 @@
 import * as Brightness from 'expo-brightness';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 /**
  * Screen at full brightness while this screen is visible (and `enabled`: Tessere raises it only
@@ -29,7 +29,11 @@ export function useMaxBrightness(enabled = true) {
         if (saved === null) return;
         const previous = saved;
         saved = null;
-        Brightness.setBrightnessAsync(previous).catch(() => {});
+        // Android: drop the window override, so the system (adaptive) brightness comes back
+        // instead of a value pinned to what it was when the screen opened
+        const restored =
+          Platform.OS === 'android' ? Brightness.restoreSystemBrightnessAsync() : Brightness.setBrightnessAsync(previous);
+        restored.catch(() => {});
       }
 
       raise();

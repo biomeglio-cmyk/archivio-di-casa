@@ -6,7 +6,7 @@ import type { SFSymbol } from 'expo-symbols';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionSheet } from '@/components/action-sheet';
@@ -31,6 +31,7 @@ import {
 } from '@/db/categories';
 import { listPeople } from '@/db/people';
 import type { Category, CategoryColors } from '@/db/types';
+import { useConfirmDiscard, useHasChanged } from '@/hooks/use-confirm-discard';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { builtinColorsFor, getPalette } from '@/settings/palette';
 import { categoryShadowRgb, categoryTint, colorsFromHex, readableColors, readableGradient, tileFrame, tileGradientPoints } from '@/utils/colors';
@@ -118,6 +119,11 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
   const [peopleOpen, setPeopleOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [wheelDragging, setWheelDragging] = useState(false); // a finger on the color wheel: no scroll
+  const [restoring, setRestoring] = useState(false);
+  // Android: back asks before throwing away what was typed or chosen. Only on Android: on iOS this
+  // page sheet keeps its swipe-down as it is.
+  const fieldsChanged = useHasChanged({ name, symbol, colors, followPalette, personId });
+  useConfirmDiscard(fieldsChanged && !saving && !restoring);
 
   const builtinKey = category?.builtinKey ?? null;
   // The palette colors (light theme, what Aspetto chooses); in Tema notte the night folder
@@ -145,10 +151,12 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
 
   // "Ripristina": the built-in comes back as it was (its forms, color and icon), before "Altro"
   async function restore(builtin: Category) {
+    setRestoring(true);
     try {
       await restoreBuiltinCategory(db, builtin.id);
       router.back();
     } catch (error) {
+      setRestoring(false);
       Alert.alert(t('categoryForm.restoreFailed'), String(error));
     }
   }
@@ -179,7 +187,12 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
           scrollEnabled={!wheelDragging}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 36 }]}>
+          contentContainerStyle={[
+            styles.page,
+            // Android: 'modal' is a full-screen page, under the status bar (an iOS page sheet is below it)
+            Platform.OS === 'android' && { paddingTop: insets.top + 24 },
+            { paddingBottom: insets.bottom + 36 },
+          ]}>
           <View style={styles.bar}>
             <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
             <Text style={styles.heading} accessibilityRole="header">

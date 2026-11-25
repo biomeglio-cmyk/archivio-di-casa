@@ -1,8 +1,9 @@
+import { StatusBar } from 'expo-status-bar';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
 import { useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { announce } from '@/a11y/accessibility';
@@ -25,7 +26,17 @@ type Props = {
 // Full-screen camera with the guide frame, used when the iOS scanner is not available.
 // A document is N pages: after every shot "Rifai", "Aggiungi pagina" (keep it, shoot the next)
 // or "Fine" (keep it and stop). One page is enough.
-export function CameraCapture({ onDone, onCancel }: Props) {
+// Android: light clock and battery over the dark camera page (iOS keeps the app's status bar)
+export function CameraCapture(props: Props) {
+  return (
+    <>
+      {Platform.OS === 'android' && <StatusBar style="light" />}
+      <CameraCaptureContent {...props} />
+    </>
+  );
+}
+
+function CameraCaptureContent({ onDone, onCancel }: Props) {
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
   const [permission, requestPermission] = useCameraPermissions();

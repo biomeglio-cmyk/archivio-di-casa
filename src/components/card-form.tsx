@@ -23,6 +23,7 @@ import { onSoftTint, type Palette, softTint, Spacing } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { listPeople } from '@/db/people';
 import type { CoverMode } from '@/db/types';
+import { useConfirmDiscard, useHasChanged } from '@/hooks/use-confirm-discard';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useI18n } from '@/i18n';
@@ -51,6 +52,7 @@ type Props = {
   initial: CardFormValues;
   onSubmit: (values: CardFormValues, changed: { front: boolean; barcode: boolean }) => Promise<void>;
   onCancel: () => void;
+  startsUnsaved?: boolean; // a new card with its photos or code from the camera: leaving loses them
 };
 
 // "Nuova tessera" / "Modifica tessera" (docs/design/NuovaTessera.dc.html): on a dark top the photo of
@@ -61,7 +63,7 @@ type Props = {
 // colors, and the photo of the code (shown at the checkout when its format is unknown).
 // Expo Go cannot read text from a photo: the camera reads the code (its number goes in Numero);
 // Nome and Tipo are typed.
-export function CardForm({ heading, initial, onSubmit, onCancel }: Props) {
+export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved = false }: Props) {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
@@ -85,6 +87,9 @@ export function CardForm({ heading, initial, onSubmit, onCancel }: Props) {
   const [retake, setRetake] = useState<CardStep | null>(null); // full-screen camera for one photo
   const [saving, setSaving] = useState(false);
   const [wheelDragging, setWheelDragging] = useState(false); // a finger on the color wheel: no scroll
+  // Android: back asks before throwing away what was typed, chosen or photographed (no change on iOS)
+  const fieldsChanged = useHasChanged({ title, docType, personId, number, kind, cardColor, coverMode, frontUri, barcodeUri });
+  useConfirmDiscard((fieldsChanged || startsUnsaved) && !saving);
 
   const code = number.trim();
   // The camera's format while the number and the kind are the ones it read; else drawn from the kind

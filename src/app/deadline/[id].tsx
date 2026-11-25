@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { DateCalendar } from '@/components/date-calendar';
 import { Choice, Group, Row } from '@/components/grouped-list';
 import { SecondaryButton } from '@/components/secondary-button';
@@ -148,6 +149,7 @@ function DeadlineContent({ document }: { document: DocumentDetail }) {
             color={theme.error}
           />
         )}
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="left">

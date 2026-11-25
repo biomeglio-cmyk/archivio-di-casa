@@ -80,6 +80,7 @@
     "autoSubtitle": "Volgt de taal van de telefoon",
     "search": "Zoek talen",
     "autoDetail": "iPhone-taal: {{language}}",
+    "autoDetail_android": "Taal van de telefoon: {{language}}",
     "noResults": "Geen talen voor “{{query}}”"
   },
   "palettes": {
@@ -317,11 +318,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Meerdere pagina’s",
-      "text": "Je kunt meerdere pagina’s achter elkaar scannen: richt op de volgende pagina voordat je op “Bewaar” tikt."
+      "text": "Je kunt meerdere pagina’s achter elkaar scannen: richt op de volgende pagina voordat je op “Bewaar” tikt.",
+      "text_android": "Je kunt meerdere pagina’s achter elkaar scannen: richt steeds op de volgende pagina en tik daarna op de knop om ze allemaal te bewaren."
     },
     "cardTip": {
       "title": "Echte kleuren",
-      "text": "Voor de echte kleuren van de pas tik je in de scanner op de filterknop en kies je “Foto”."
+      "text": "Voor de echte kleuren van de pas tik je in de scanner op de filterknop en kies je “Foto”.",
+      "text_android": "Voor de echte kleuren van de pas tik je in de scanner op de filterknop en kies je de optie zonder filter."
     },
     "gotIt": "Begrepen"
   },
@@ -451,6 +454,7 @@
     "password": "Wachtwoord",
     "passwordUnchanged": "•••••••• (ongewijzigd)",
     "passwordNote": "Het wachtwoord blijft alleen in de iPhone-sleutelhanger.",
+    "passwordNote_android": "Het wachtwoord blijft alleen op deze telefoon, versleuteld door Android.",
     "numberSection": "Documentnummer",
     "numberPlaceholder": "Bijv. NX1234AB5",
     "saveChanges": "Bewaar wijzigingen",
@@ -475,6 +479,7 @@
     "flashOff": "Zet flitser uit",
     "flashOn": "Zet flitser aan",
     "scanWithIos": "Scan met de iOS-scanner",
+    "scanWithIos_android": "Scan met de Google-scanner",
     "tapToScan": "Tik om te scannen: de randen worden vanzelf gevonden",
     "permissionTitle": "Cameratoegang nodig",
     "permissionText": "Sottomano gebruikt hem alleen om je documenten te fotograferen.",
@@ -860,7 +865,9 @@
     "unlockWith": {
       "faceId": "Ontgrendel met Face ID",
       "touchId": "Ontgrendel met Touch ID",
-      "passcode": "Ontgrendel met toegangscode"
+      "biometrics": "Ontgrendel met vingerafdruk of gezicht",
+      "passcode": "Ontgrendel met toegangscode",
+      "passcode_android": "Ontgrendel met schermvergrendeling"
     },
     "message": "Je documenten zijn beschermd"
   },
@@ -875,6 +882,7 @@
     "editTitle": "Wijzig wachtwoord",
     "newTitle": "Nieuw wachtwoord",
     "privacy": "Ze blijven alleen op deze telefoon en openen met Face ID.",
+    "privacy_android": "Ze blijven alleen op deze telefoon en openen met je vingerafdruk of gezicht.",
     "sections": {
       "what": "Wat je bewaart",
       "name": "Naam",
@@ -957,9 +965,11 @@
     "hide": "Verberg",
     "copy": "Kopieer",
     "locked": "Zichtbaar na Face ID of de iPhone-toegangscode",
+    "locked_android": "Zichtbaar na vingerafdruk, gezicht of schermvergrendeling",
     "wifiQrLabel": "QR-code van het wifinetwerk",
     "qrHint": "Ze scannen hem met de camera en zijn verbonden.",
     "qrLocked": "De QR-code bevat het wachtwoord: hij is zichtbaar na Face ID of de iPhone-toegangscode.",
+    "qrLocked_android": "De QR-code bevat het wachtwoord: hij is zichtbaar na vingerafdruk, gezicht of schermvergrendeling.",
     "qrNoNetwork": "Voeg de netwerknaam toe met Wijzig om de QR-code te krijgen.",
     "showQr": "Toon QR-code",
     "hideQr": "Verberg QR-code",
@@ -1100,6 +1110,7 @@
   },
   "unlock": {
     "storeOnly": "Beschikbaar in de App Store-versie",
+    "storeOnly_android": "Beschikbaar in de Google Play-versie",
     "remainingNone": "Je hebt alle gratis plekken gebruikt.",
     "remaining_one": "Je kunt er nog {{count}} toevoegen.",
     "remaining_other": "Je kunt er nog {{count}} toevoegen.",
@@ -1185,11 +1196,13 @@
       "whatsapp": "WhatsApp",
       "print": "Druk af",
       "save": "Bewaar in Bestanden",
+      "save_android": "Bewaar in een map",
       "copy": "Kopieer",
       "other": "Meer"
     },
     "alerts": {
       "savedToFiles": "Bewaard in Bestanden",
+      "savedToFiles_android": "Bewaard in de map",
       "imageCopied": "Afbeelding gekopieerd",
       "textCopied": "Tekst gekopieerd",
       "firstPageCopied": "De eerste pagina is gekopieerd: plak hem in een bericht.",
@@ -1206,6 +1219,12 @@
     },
     "includeNote": "Voeg de notitie van het document toe",
     "noNote": "Dit document heeft geen notitie.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Notitie gekopieerd",
+      "noteCopiedMessage": "Kies de app en plak de notitie daarna in het bericht.",
+      "nextTitle": "Volgende bestand delen?",
+      "nextMessage": "{{name}} ({{index}} van {{count}})"
+    },
     "frontBackPage": "Voor- en achterkant op één pagina",
     "frontBackImage": "Voor- en achterkant in één afbeelding",
     "maxSize": "Maximale grootte",
@@ -1248,8 +1267,11 @@
       "prepareFailed": "Kan PDF niet voorbereiden",
       "ready": "PDF klaar",
       "noMailTitle": "Mail is niet ingesteld",
+      "noMailTitle_android": "Geen e-mailaccount",
       "noMailMessage": "Voeg een account toe in Mail, of bewaar de PDF’s in Bestanden.",
+      "noMailMessage_android": "Voeg een e-mailaccount toe, of bewaar de PDF’s in een map.",
       "savedToFiles": "Bewaard in Bestanden",
+      "savedToFiles_android": "Bewaard in de map",
       "sendFailed": "Kan niet versturen"
     },
     "readyMany_one": "{{count}} PDF klaar",
@@ -1257,6 +1279,7 @@
     "choices": {
       "email": "E-mail: alle PDF’s in één bericht",
       "save": "Bewaar in Bestanden: alles in dezelfde map",
+      "save_android": "Bewaar in een map: allemaal samen",
       "oneByOne": "Deel één voor één"
     },
     "intro": "Alle documenten in {{category}}, per jaar verdeeld: één PDF per jaar, met een index (document, datum, persoon, bedrag, pagina) en het totaal. Het jaar is dat van de deadline of de betaling; als geen van beide is ingevuld, het jaar waarin je ze hebt toegevoegd.",
@@ -1338,7 +1361,8 @@
   "deadlineReminders": {
     "title": "Komende deadline",
     "hiddenBody": "Een document verloopt {{date}} ({{distance}}). Open Sottomano om het te zien.",
-    "body": "{{name}} verloopt {{date}} ({{distance}})"
+    "body": "{{name}} verloopt {{date}} ({{distance}})",
+    "channelName": "Deadlineherinneringen"
   },
   "settings": {
     "sections": {
@@ -1352,6 +1376,7 @@
     "alerts": {
       "notificationsOffTitle": "Meldingen staan uit",
       "notificationsOffMessage": "Sta meldingen voor Sottomano toe in Instellingen op de iPhone om herinneringen te krijgen.",
+      "notificationsOffMessage_android": "Sta meldingen voor Sottomano toe in de Instellingen van je telefoon om herinneringen te krijgen.",
       "openSettings": "Open Instellingen"
     },
     "lastBackup": {
@@ -1363,7 +1388,9 @@
     },
     "categoryColors": "Kleuren van categorieën",
     "faceId": "Vergrendel met Face ID",
+    "faceId_android": "Vergrendel met vingerafdruk of gezicht",
     "faceIdSubtitle": "Vraagt elke keer om je gezicht als je de app opent",
+    "faceIdSubtitle_android": "Vraagt elke keer om je vingerafdruk of gezicht als je de app opent",
     "hidePreviews": "Verberg voorvertoningen",
     "hidePreviewsSubtitle": "Meldingen tonen het document niet",
     "notifications": "Meldingen",
@@ -1374,7 +1401,9 @@
     "calendar": "Agenda “Sottomano”",
     "notificationsBlocked": "Meldingen zijn geblokkeerd",
     "notificationsBlockedSubtitle": "Sta ze toe in Instellingen op de iPhone",
+    "notificationsBlockedSubtitle_android": "Sta ze toe in de Instellingen van je telefoon",
     "backupNote": "De reservekopie is een bestand op je telefoon, in de Bestanden-app. Je kunt het kopiëren waarheen je wilt. Sottomano werkt ook zonder internet.",
+    "backupNote_android": "De reservekopie is een bestand dat in Sottomano op je telefoon staat. Je kunt het kopiëren waarheen je wilt. Sottomano werkt ook zonder internet.",
     "createBackup": "Maak nu een reservekopie",
     "restoreBackup": "Zet terug uit reservekopie",
     "help": "Hulp en contact",
@@ -1434,6 +1463,7 @@
     "remindMe": "Herinner me aan reservekopie",
     "remindMeValue": "Herinner me aan reservekopie: {{value}}",
     "footnote": "De reservekopie is één bestand, beveiligd met het wachtwoord dat je kiest: documenten, foto’s, pasjes, personen en herinneringen. Kopieer het naar elders (Bestanden, iCloud Drive, een computer), zodat je het nog hebt als je je telefoon kwijtraakt.",
+    "footnote_android": "De reservekopie is één bestand, beveiligd met het wachtwoord dat je kiest: documenten, foto’s, pasjes, personen en herinneringen. Kopieer het naar elders (Google Drive, een computer), zodat je het nog hebt als je je telefoon kwijtraakt.",
     "alerts": {
       "createFailed": "Reservekopie mislukt",
       "copyFailed": "Kan niet kopiëren",
@@ -1487,6 +1517,7 @@
     "details": "Elke deadline is een gebeurtenis voor de hele dag “Verloopt: titel”, zonder andere gegevens uit het document. Als de herinneringen van Sottomano uit staan, waarschuwt de gebeurtenis je om 9:00 op de herinneringsdag; staan ze aan, dan waarschuwt alleen de app, zodat je geen twee meldingen krijgt.",
     "allowAccess": "Sta toegang tot Agenda toe",
     "denied": "Toegang tot Agenda is geweigerd. Je kunt het aanzetten in Instellingen op de iPhone.",
+    "denied_android": "Toegang tot Agenda is geweigerd. Je kunt het aanzetten in de Instellingen van je telefoon.",
     "openSettings": "Open Instellingen",
     "switchLabel": "Deadlines in de agenda “Sottomano”",
     "enabled_one": "{{count}} deadline in de agenda “Sottomano”",
@@ -1497,7 +1528,8 @@
   },
   "calendarSync": {
     "eventTitle": "Verloopt: {{title}}",
-    "cannotCreate": "Kan de agenda “Sottomano” niet maken op deze iPhone."
+    "cannotCreate": "Kan de agenda “Sottomano” niet maken op deze iPhone.",
+    "cannotCreate_android": "Kan de agenda “Sottomano” niet maken op deze telefoon."
   },
   "appearance": {
     "intro": "De kleuren van de standaardcategorieën. Categorieën die je zelf hebt gemaakt, houden hun eigen kleur.",
@@ -1519,12 +1551,14 @@
     "version": "Versie {{version}}",
     "privacy": "Privacy",
     "privacyFooter": "Als je Agenda aanzet, worden deadlines in de iPhone-agenda gezet die je kiest. Als je een document stuurt, bepaal jij met wie je het deelt.",
+    "privacyFooter_android": "Als je Agenda aanzet, worden deadlines in de agenda op je telefoon gezet die je kiest. Als je een document stuurt, bepaal jij met wie je het deelt.",
     "onPhone": "Je documenten blijven op je telefoon",
     "offline": "Geen account en geen server: werkt ook offline",
     "noTracking": "Geen tracking en geen advertenties"
   },
   "terms": {
     "intro": "De volledige gebruiksvoorwaarden worden gepubliceerd met de App Store-versie. In het kort:",
+    "intro_android": "De volledige gebruiksvoorwaarden worden gepubliceerd met de Google Play-versie. In het kort:",
     "free_one": "Sottomano is gratis voor maximaal {{count}} document of pasje",
     "free_other": "Sottomano is gratis voor maximaal {{count}} documenten en pasjes",
     "oneTime": "Ontgrendelen is een eenmalige aankoop, zonder abonnement",
@@ -1614,8 +1648,10 @@
     "shareText": "Ik raad je Sottomano aan: je documenten, pasjes en deadlines van thuis altijd bij de hand, op je telefoon en ook zonder internet.",
     "rateTitle": "Beoordeel Sottomano",
     "rateMessage": "Je kunt een beoordeling geven zodra Sottomano in de App Store staat.",
+    "rateMessage_android": "Je kunt een beoordeling geven zodra Sottomano in Google Play staat.",
     "lockUnavailableTitle": "Vergrendeling niet beschikbaar",
-    "lockUnavailableMessage": "Om Sottomano te vergrendelen heb je een toegangscode op je iPhone nodig. Stel er een in via Instellingen › Face ID en toegangscode en probeer het opnieuw."
+    "lockUnavailableMessage": "Om Sottomano te vergrendelen heb je een toegangscode op je iPhone nodig. Stel er een in via Instellingen › Face ID en toegangscode en probeer het opnieuw.",
+    "lockUnavailableMessage_android": "Om Sottomano te vergrendelen heb je een schermvergrendeling op je telefoon nodig (pincode, patroon of wachtwoord). Stel er een in via de Instellingen van je telefoon en probeer het opnieuw."
   },
   "a11y": {
     "browse": {
@@ -1731,8 +1767,15 @@
     "subject": "Sottomano – Hulp",
     "footerTitle": "Informatie voor support:",
     "noMailTitle": "Geen Mail-account",
+    "noMailTitle_android": "Geen e-mailaccount",
     "noMailMessage": "Je kunt ons mailen op {{email}}.",
     "copyAddress": "Adres kopiëren",
     "copied": "Adres gekopieerd"
+  },
+  "discardChanges": {
+    "title": "Wijzigingen weggooien?",
+    "message": "Niet-opgeslagen wijzigingen gaan verloren.",
+    "keepEditing": "Verder bewerken",
+    "discard": "Weggooien"
   }
 }

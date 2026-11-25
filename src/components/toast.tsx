@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
@@ -48,7 +48,7 @@ export function ToastHost() {
 
   if (!message) return null;
   return (
-    <FullWindowOverlay>
+    <Overlay>
       <View style={[styles.place, { bottom: insets.bottom + 96 }]} pointerEvents="none">
         <Animated.View
           key={shownAt}
@@ -61,9 +61,29 @@ export function ToastHost() {
           <Text style={styles.text}>{message}</Text>
         </Animated.View>
       </View>
-    </FullWindowOverlay>
+    </Overlay>
   );
 }
+
+// What lifts the toast above everything: its own window on iOS (FullWindowOverlay, above sheets
+// and modals). On Android FullWindowOverlay is a plain View laid out after the Stack, so the toast
+// covers the whole app instead (absolute, never touchable, drawn last). It can't rise above an RN
+// Modal there: a Modal is a separate window (dialog) on top of the app's.
+function Overlay({ children }: Pick<ViewProps, 'children'>) {
+  if (Platform.OS === 'ios') return <FullWindowOverlay>{children}</FullWindowOverlay>;
+  return (
+    <View style={[StyleSheet.absoluteFill, overlayStyles.android]} pointerEvents="none">
+      {children}
+    </View>
+  );
+}
+
+const overlayStyles = StyleSheet.create({
+  android: {
+    zIndex: 1000,
+    elevation: 1000,
+  },
+});
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({

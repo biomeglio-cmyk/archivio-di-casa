@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { Icon } from '@/components/icon';
 import { Fragment, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -114,6 +115,7 @@ export default function LanguageScreen() {
             })}
           </WhiteCard>
         )}
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="right">

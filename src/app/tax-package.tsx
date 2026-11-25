@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { announce } from '@/a11y/accessibility';
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { PrimaryButton } from '@/components/primary-button';
 import { Choice, Group, Row } from '@/components/grouped-list';
 import { Segmented } from '@/components/segmented';
@@ -171,6 +172,7 @@ export default function TaxPackageScreen() {
             onPress={prepare}
           />
         )}
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="right">

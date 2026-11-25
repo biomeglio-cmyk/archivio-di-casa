@@ -59,6 +59,9 @@ function EditDocumentContent({
   const { t } = useI18n();
   const db = useSQLiteContext();
   const [files, setFiles] = useState<EditableFile[]>(() => savedFiles.map(fromExisting));
+  // Pages added, removed or moved: lost when leaving without saving (Android asks first)
+  const [savedKeys] = useState(() => files.map((f) => f.key).join());
+  const pagesUnsaved = files.map((f) => f.key).join() !== savedKeys;
 
   return (
     <DocumentForm
@@ -68,6 +71,7 @@ function EditDocumentContent({
       onDelete={() => confirmDeleteDocument(document)}
       files={(category) => <FilesEditor files={files} category={category} onChange={setFiles} />}
       hasSavedPassword={hasPassword}
+      pagesUnsaved={pagesUnsaved}
       // A photo, or an imported PDF whose page 1 becomes the image (not a protected or damaged one)
       hasPhoto={files.some(
         (f) =>

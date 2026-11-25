@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { LogoMark } from '@/components/logo-mark';
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
 import { Group, Row } from '@/components/grouped-list';
@@ -38,6 +39,7 @@ export default function AboutScreen() {
         <Group title={t('contact.title')}>
           <Row label={t('contact.writeUs')} value={SUPPORT_EMAIL} symbol="envelope" onPress={() => void writeToSupport()} first />
         </Group>
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="right">

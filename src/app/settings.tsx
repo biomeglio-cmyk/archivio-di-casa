@@ -6,7 +6,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
 import { Fragment, useCallback, useState, type ReactNode } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
@@ -219,7 +219,26 @@ export default function SettingsScreen() {
           expanded={timeOpen}
           onPress={() => setTimeOpen((value) => !value)}
         />
-        {timeOpen && (
+        {/* Android: the Material time dialog, opened by the row and closed by OK or Cancel (an
+            inline Material picker is a large clock dial, and display="spinner" is a text input) */}
+        {timeOpen && Platform.OS === 'android' && (
+          <DateTimePicker
+            value={reminderTime}
+            mode="time"
+            presentation="dialog"
+            is24Hour
+            accentColor={BRAND_COLOR(theme)}
+            themeVariant={theme.isDark ? 'dark' : 'light'}
+            positiveButton={{ label: t('common.ok') }}
+            negativeButton={{ label: t('common.cancel') }}
+            onValueChange={(_, date) => {
+              setTimeOpen(false);
+              update({ reminderHour: date.getHours(), reminderMinute: date.getMinutes() });
+            }}
+            onDismiss={() => setTimeOpen(false)}
+          />
+        )}
+        {timeOpen && Platform.OS !== 'android' && (
           <View style={styles.timePicker}>
             {/* Used on its own: this component creates its own Host */}
             <DateTimePicker

@@ -93,6 +93,7 @@
     "autoSubtitle": "Prati jezik telefona",
     "search": "Traži jezike",
     "autoDetail": "Jezik iPhonea: {{language}}",
+    "autoDetail_android": "Jezik telefona: {{language}}",
     "noResults": "Nema jezika za „{{query}}“"
   },
   "palettes": {
@@ -337,11 +338,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Više stranica",
-      "text": "Možeš skenirati više stranica zaredom: namjesti sljedeću stranicu prije nego dodirneš Spremi."
+      "text": "Možeš skenirati više stranica zaredom: namjesti sljedeću stranicu prije nego dodirneš Spremi.",
+      "text_android": "Možeš skenirati više stranica zaredom: namještaj stranice jednu za drugom, a zatim dodirni gumb da ih sve spremiš."
     },
     "cardTip": {
       "title": "Prave boje",
-      "text": "Za prave boje kartice dodirni gumb filtara u skeneru i odaberi „Fotografija“."
+      "text": "Za prave boje kartice dodirni gumb filtara u skeneru i odaberi „Fotografija“.",
+      "text_android": "Za prave boje kartice dodirni gumb filtara u skeneru i odaberi opciju bez filtra."
     },
     "gotIt": "Razumijem"
   },
@@ -474,6 +477,7 @@
     "password": "Lozinka",
     "passwordUnchanged": "•••••••• (nepromijenjeno)",
     "passwordNote": "Lozinka ostaje samo u Privjesku ključeva na iPhoneu.",
+    "passwordNote_android": "Lozinka ostaje samo na ovom telefonu, šifrirana od strane Androida.",
     "numberSection": "Broj dokumenta",
     "numberPlaceholder": "Npr. 123456789",
     "saveChanges": "Spremi promjene",
@@ -498,6 +502,7 @@
     "flashOff": "Isključi bljeskalicu",
     "flashOn": "Uključi bljeskalicu",
     "scanWithIos": "Skeniraj iOS skenerom",
+    "scanWithIos_android": "Skeniraj Googleovim skenerom",
     "tapToScan": "Dodirni za skeniranje: sam pronalazi rubove",
     "permissionTitle": "Potreban je pristup kameri",
     "permissionText": "Sottomano je koristi samo za fotografiranje tvojih dokumenata.",
@@ -914,7 +919,9 @@
     "unlockWith": {
       "faceId": "Otključaj pomoću Face ID-ja",
       "touchId": "Otključaj pomoću Touch ID-ja",
-      "passcode": "Otključaj šifrom"
+      "biometrics": "Otključaj otiskom prsta ili licem",
+      "passcode": "Otključaj šifrom",
+      "passcode_android": "Otključaj zaključavanjem zaslona"
     },
     "message": "Tvoji su dokumenti zaštićeni"
   },
@@ -929,6 +936,7 @@
     "editTitle": "Uredi lozinku",
     "newTitle": "Nova lozinka",
     "privacy": "Ostaju samo na ovom telefonu i otvaraju se pomoću Face ID-ja.",
+    "privacy_android": "Ostaju samo na ovom telefonu i otvaraju se otiskom prsta ili licem.",
     "sections": {
       "what": "Što spremaš",
       "name": "Naziv",
@@ -1011,9 +1019,11 @@
     "hide": "Sakrij",
     "copy": "Kopiraj",
     "locked": "Vidljivo nakon Face ID-ja ili šifre iPhonea",
+    "locked_android": "Vidljivo nakon otiska prsta, lica ili zaključavanja zaslona",
     "wifiQrLabel": "QR kôd Wi‑Fi mreže",
     "qrHint": "Skeniraju ga kamerom i spoje se.",
     "qrLocked": "QR kôd sadrži lozinku: vidljiv je nakon Face ID-ja ili šifre iPhonea.",
+    "qrLocked_android": "QR kôd sadrži lozinku: vidljiv je nakon otiska prsta, lica ili zaključavanja zaslona.",
     "qrNoNetwork": "Dodaj naziv mreže pomoću Uredi da dobiješ QR kôd.",
     "showQr": "Prikaži QR kôd",
     "hideQr": "Sakrij QR kôd",
@@ -1155,6 +1165,7 @@
   },
   "unlock": {
     "storeOnly": "Dostupno u verziji iz App Storea",
+    "storeOnly_android": "Dostupno u verziji s Google Playa",
     "remainingNone": "Sva besplatna mjesta su iskorištena.",
     "remaining_one": "Možeš dodati još {{count}}.",
     "remaining_few": "Možeš dodati još {{count}}.",
@@ -1242,11 +1253,13 @@
       "whatsapp": "WhatsApp",
       "print": "Ispis",
       "save": "Spremi u Datoteke",
+      "save_android": "Spremi u mapu",
       "copy": "Kopiraj",
       "other": "Više"
     },
     "alerts": {
       "savedToFiles": "Spremljeno u Datoteke",
+      "savedToFiles_android": "Spremljeno u mapu",
       "imageCopied": "Slika kopirana",
       "textCopied": "Tekst kopiran",
       "firstPageCopied": "Prva stranica je kopirana: zalijepi je u poruku.",
@@ -1264,6 +1277,12 @@
     },
     "includeNote": "Uključi bilješku dokumenta",
     "noNote": "Ovaj dokument nema bilješku.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Bilješka je kopirana",
+      "noteCopiedMessage": "Odaberi aplikaciju, a zatim zalijepi bilješku u poruku.",
+      "nextTitle": "Podijeliti sljedeću datoteku?",
+      "nextMessage": "{{name}} ({{index}} od {{count}})"
+    },
     "frontBackPage": "Prednja i stražnja strana na jednoj stranici",
     "frontBackImage": "Prednja i stražnja strana na jednoj slici",
     "maxSize": "Najveća veličina",
@@ -1308,8 +1327,11 @@
       "prepareFailed": "PDF nije moguće pripremiti",
       "ready": "PDF je spreman",
       "noMailTitle": "Mail nije postavljen",
+      "noMailTitle_android": "Nema računa e-pošte",
       "noMailMessage": "Dodaj račun u Mailu ili spremi PDF-ove u Datoteke.",
+      "noMailMessage_android": "Dodaj račun e-pošte ili spremi PDF-ove u mapu.",
       "savedToFiles": "Spremljeno u Datoteke",
+      "savedToFiles_android": "Spremljeno u mapu",
       "sendFailed": "Slanje nije uspjelo"
     },
     "readyMany_one": "Spreman {{count}} PDF",
@@ -1318,6 +1340,7 @@
     "choices": {
       "email": "E-pošta: svi PDF-ovi u jednoj poruci",
       "save": "Spremi u Datoteke: svi u istu mapu",
+      "save_android": "Spremi u mapu: sve zajedno",
       "oneByOne": "Dijeli jedan po jedan"
     },
     "intro": "Svi dokumenti u kategoriji {{category}}, podijeljeni po godinama: jedan PDF za svaku godinu, s popisom (dokument, datum, osoba, iznos, stranica) i ukupnim iznosom. Godina je ona roka ili plaćanja; ako nijedno nije postavljeno, godina dodavanja.",
@@ -1403,7 +1426,8 @@
   "deadlineReminders": {
     "title": "Nadolazeći rok",
     "hiddenBody": "Jedan dokument ističe {{date}} ({{distance}}). Otvori Sottomano da ga vidiš.",
-    "body": "{{name}} ističe {{date}} ({{distance}})"
+    "body": "{{name}} ističe {{date}} ({{distance}})",
+    "channelName": "Podsjetnici na rokove"
   },
   "settings": {
     "sections": {
@@ -1417,6 +1441,7 @@
     "alerts": {
       "notificationsOffTitle": "Obavijesti su isključene",
       "notificationsOffMessage": "Za podsjetnike dopusti obavijesti za Sottomano u Postavkama iPhonea.",
+      "notificationsOffMessage_android": "Za podsjetnike dopusti obavijesti za Sottomano u Postavkama telefona.",
       "openSettings": "Otvori Postavke"
     },
     "lastBackup": {
@@ -1429,7 +1454,9 @@
     },
     "categoryColors": "Boje kategorija",
     "faceId": "Zaključaj pomoću Face ID-ja",
+    "faceId_android": "Zaključaj otiskom prsta ili licem",
     "faceIdSubtitle": "Traži tvoje lice svaki put kada otvoriš aplikaciju",
+    "faceIdSubtitle_android": "Traži otisak prsta ili lice svaki put kada otvoriš aplikaciju",
     "hidePreviews": "Sakrij pretpreglede",
     "hidePreviewsSubtitle": "Obavijesti ne prikazuju dokument",
     "notifications": "Obavijesti",
@@ -1440,7 +1467,9 @@
     "calendar": "Kalendar „Sottomano“",
     "notificationsBlocked": "Obavijesti su blokirane",
     "notificationsBlockedSubtitle": "Dopusti ih u Postavkama iPhonea",
+    "notificationsBlockedSubtitle_android": "Dopusti ih u Postavkama telefona",
     "backupNote": "Sigurnosna kopija je datoteka spremljena na telefonu, u aplikaciji Datoteke. Možeš je kopirati kamo god želiš. Sottomano radi i bez interneta.",
+    "backupNote_android": "Sigurnosna kopija je datoteka spremljena u Sottomanu, na tvom telefonu. Možeš je kopirati kamo god želiš. Sottomano radi i bez interneta.",
     "createBackup": "Izradi kopiju sada",
     "restoreBackup": "Vrati iz sigurnosne kopije",
     "help": "Pomoć i kontakt",
@@ -1500,6 +1529,7 @@
     "remindMe": "Podsjeti me na kopiju",
     "remindMeValue": "Podsjeti me na kopiju: {{value}}",
     "footnote": "Sigurnosna kopija je jedna datoteka zaštićena lozinkom koju odabereš: dokumenti, fotografije, kartice, osobe i podsjetnici. Kopiraj je negdje drugdje (Datoteke, iCloud Drive, računalo) da je imaš i ako izgubiš telefon.",
+    "footnote_android": "Sigurnosna kopija je jedna datoteka zaštićena lozinkom koju odabereš: dokumenti, fotografije, kartice, osobe i podsjetnici. Kopiraj je negdje drugdje (Google disk, računalo) da je imaš i ako izgubiš telefon.",
     "alerts": {
       "createFailed": "Izrada kopije nije uspjela",
       "copyFailed": "Kopiranje nije uspjelo",
@@ -1556,6 +1586,7 @@
     "details": "Svaki rok je cjelodnevni događaj „Ističe: naziv“, bez drugih podataka iz dokumenta. Ako su podsjetnici Sottomana isključeni, događaj te upozorava u 9:00 na dan podsjetnika; ako su uključeni, upozorava samo aplikacija, pa ne dobivaš dva upozorenja.",
     "allowAccess": "Dopusti pristup Kalendaru",
     "denied": "Pristup Kalendaru je odbijen. Možeš ga uključiti u Postavkama iPhonea.",
+    "denied_android": "Pristup Kalendaru je odbijen. Možeš ga uključiti u Postavkama telefona.",
     "openSettings": "Otvori Postavke",
     "switchLabel": "Rokovi u kalendaru „Sottomano“",
     "enabled_one": "{{count}} rok u kalendaru „Sottomano“",
@@ -1567,7 +1598,8 @@
   },
   "calendarSync": {
     "eventTitle": "Ističe: {{title}}",
-    "cannotCreate": "Kalendar „Sottomano“ nije moguće izraditi na ovom iPhoneu."
+    "cannotCreate": "Kalendar „Sottomano“ nije moguće izraditi na ovom iPhoneu.",
+    "cannotCreate_android": "Kalendar „Sottomano“ nije moguće izraditi na ovom telefonu."
   },
   "appearance": {
     "intro": "Boje zadanih kategorija. Tvoje vlastite kategorije zadržavaju svoju boju.",
@@ -1590,12 +1622,14 @@
     "version": "Verzija {{version}}",
     "privacy": "Privatnost",
     "privacyFooter": "Ako uključiš Kalendar, rokovi se upisuju u kalendar iPhonea koji odabereš. Kad šalješ dokument, ti odlučuješ s kim ga dijeliš.",
+    "privacyFooter_android": "Ako uključiš Kalendar, rokovi se upisuju u kalendar na telefonu koji odabereš. Kad šalješ dokument, ti odlučuješ s kim ga dijeliš.",
     "onPhone": "Tvoji dokumenti ostaju na tvom telefonu",
     "offline": "Bez računa i bez poslužitelja: radi i izvanmrežno",
     "noTracking": "Bez praćenja i bez oglasa"
   },
   "terms": {
     "intro": "Potpuni uvjeti korištenja bit će objavljeni s verzijom iz App Storea. Ukratko:",
+    "intro_android": "Potpuni uvjeti korištenja bit će objavljeni s verzijom s Google Playa. Ukratko:",
     "free_one": "Sottomano je besplatan do {{count}} dokumenta ili kartice",
     "free_few": "Sottomano je besplatan do {{count}} dokumenta i kartice",
     "free_other": "Sottomano je besplatan do {{count}} dokumenata i kartica",
@@ -1688,8 +1722,10 @@
     "shareText": "Preporučujem Sottomano: kućni dokumenti, kartice i rokovi uvijek pri ruci, na telefonu i bez interneta.",
     "rateTitle": "Ocijeni Sottomano",
     "rateMessage": "Ocjenu ćeš moći ostaviti kad Sottomano bude u App Storeu.",
+    "rateMessage_android": "Ocjenu ćeš moći ostaviti kad Sottomano bude na Google Playu.",
     "lockUnavailableTitle": "Zaključavanje nije dostupno",
-    "lockUnavailableMessage": "Za zaključavanje Sottomana potrebna je šifra na iPhoneu. Postavi je u Postavke › Face ID i šifra, zatim pokušaj ponovno."
+    "lockUnavailableMessage": "Za zaključavanje Sottomana potrebna je šifra na iPhoneu. Postavi je u Postavke › Face ID i šifra, zatim pokušaj ponovno.",
+    "lockUnavailableMessage_android": "Za zaključavanje Sottomana potrebno je zaključavanje zaslona na telefonu (PIN, uzorak ili zaporka). Postavi ga u Postavkama telefona, zatim pokušaj ponovno."
   },
   "a11y": {
     "browse": {
@@ -1808,8 +1844,15 @@
     "subject": "Sottomano – Pomoć",
     "footerTitle": "Podaci za podršku:",
     "noMailTitle": "Nema računa u Mailu",
+    "noMailTitle_android": "Nema računa e-pošte",
     "noMailMessage": "Možeš nam pisati na {{email}}.",
     "copyAddress": "Kopiraj adresu",
     "copied": "Adresa kopirana"
+  },
+  "discardChanges": {
+    "title": "Odbaciti promjene?",
+    "message": "Nespremljene promjene bit će izgubljene.",
+    "keepEditing": "Nastavi uređivati",
+    "discard": "Odbaci"
   }
 }

@@ -3,6 +3,7 @@ import { Stack } from 'expo-router/stack';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { Group, Row } from '@/components/grouped-list';
 import { ThemedText } from '@/components/themed-text';
 import { type Palette, Spacing } from '@/constants/theme';
@@ -31,6 +32,7 @@ export default function TermsScreen() {
         <Group title={t('contact.title')}>
           <Row label={t('contact.writeUs')} value={SUPPORT_EMAIL} symbol="envelope" onPress={() => void writeToSupport()} first />
         </Group>
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="right">

@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { pickPersonPhoto } from '@/capture/pick-files';
@@ -17,6 +17,7 @@ import { cardSurface, type Palette, Spacing } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { getPerson, insertPerson, updatePerson } from '@/db/people';
 import type { Person, PersonRole } from '@/db/types';
+import { useConfirmDiscard, useHasChanged } from '@/hooks/use-confirm-discard';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { deletePersonPhoto, storePersonPhoto } from '@/storage/person-photos';
 import { useLargeText } from '@/hooks/use-large-text';
@@ -52,6 +53,10 @@ function PersonForm({ person }: { person: Person | null }) {
   const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
   const [rolesOpen, setRolesOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Android: back asks before throwing away what was typed or chosen. Only on Android: on iOS this
+  // page sheet keeps its swipe-down as it is.
+  const fieldsChanged = useHasChanged({ name, role, photo });
+  useConfirmDiscard(fieldsChanged && !saving);
 
   const canSave = name.trim().length > 0 && !saving;
   const hasPhoto = photo.kind === 'new' || (photo.kind === 'keep' && Boolean(person?.photoPath));
@@ -101,7 +106,12 @@ function PersonForm({ person }: { person: Person | null }) {
           style={styles.screen}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 36 }]}>
+          contentContainerStyle={[
+            styles.page,
+            // Android: 'modal' is a full-screen page, under the status bar (an iOS page sheet is below it)
+            Platform.OS === 'android' && { paddingTop: insets.top + 24 },
+            { paddingBottom: insets.bottom + 36 },
+          ]}>
           <View style={styles.bar}>
             <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
             <Text style={styles.heading} accessibilityRole="header">

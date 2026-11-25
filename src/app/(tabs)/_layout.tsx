@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 
 
 import { countUrgentDeadlines } from '@/db/urgent-count';
@@ -7,6 +8,12 @@ import { useDbQuery } from '@/hooks/use-db-query';
 import { useI18n } from '@/i18n';
 import { useFreeLimit, whenBelowLimit } from '@/settings/free-limit';
 import { useTheme } from '@/hooks/use-theme';
+
+const ADD_ICON_ANDROID = {
+  type: 'imageSource' as const,
+  imageSource: require('@/assets/images/tab-add.png'),
+  tinting: 'original' as const,
+};
 
 // Home is the tab the app starts on, at every launch and for every deep link into the tabs
 export const unstable_settings = { anchor: '(archive)' };
@@ -25,8 +32,22 @@ export default function TabsLayout() {
   // At the free limit the "+" is grey with a lock and opens the limit panel (docs/design/HomeLimite.dc.html)
   const { reached } = useFreeLimit();
 
+  // Android (Material bottom navigation): our palette instead of the wallpaper colors (Material
+  // You), icons only. iOS keeps the system bar as it is.
+  const android =
+    Platform.OS === 'android'
+      ? {
+          backgroundColor: theme.surface,
+          indicatorColor: theme.lilac,
+          rippleColor: theme.backgroundSelected,
+          iconColor: { default: theme.iconGrey, selected: theme.indigo },
+          badgeTextColor: '#FFFFFF',
+          labelVisibilityMode: 'unlabeled' as const,
+        }
+      : {};
+
   return (
-    <NativeTabs tintColor={theme.indigo} badgeBackgroundColor={theme.badge}>
+    <NativeTabs tintColor={theme.indigo} badgeBackgroundColor={theme.badge} {...android}>
       <NativeTabs.Trigger name="(archive)" accessibilityLabel={t('navigation.home')}>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         <NativeTabs.Trigger.Label hidden>{t('navigation.home')}</NativeTabs.Trigger.Label>
@@ -57,7 +78,10 @@ export default function TabsLayout() {
         name="add"
         disabled
         accessibilityLabel={reached ? t('navigation.addLocked') : t('navigation.addDocument')}
-        listeners={{ tabPress: () => whenBelowLimit(() => router.push('/add-document')) }}>
+        listeners={{ tabPress: () => whenBelowLimit(() => router.push('/add-document')) }}
+        // Android: the same blue circle as on iOS, in its own colors. `md` would win over `src`
+        // there, and renderingMode is iOS-only: the native icon with tinting "original" does it.
+        {...(Platform.OS === 'android' && !reached && { unstable_nativeProps: { android: { icon: ADD_ICON_ANDROID } } })}>
         {/* A blue circle with a white plus (assets/images/tab-add*.png), drawn with its own colors
             ("original"): the tab is never selected, so the tint would leave it black.
             At the limit: a grey circle with a lock (the unselected tab color) */}

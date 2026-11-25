@@ -22,7 +22,7 @@ import { SortableTileGrid } from '@/components/sortable-tile-grid';
 import { Text } from '@/components/text';
 import { TileGrid } from '@/components/tile-grid';
 import { roleLabel } from '@/constants/person-roles';
-import { type Palette, Spacing } from '@/constants/theme';
+import { type Palette, Spacing, floatingBarBottom, FLOATING_BAR_ROOM } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { listDocumentsByPerson, saveDocumentOrder } from '@/db/documents';
 import { getPerson, setPersonPhoto } from '@/db/people';
@@ -130,7 +130,7 @@ function PersonContent({ person, documents }: { person: Person; documents: Docum
       <Animated.ScrollView
         ref={scrollRef}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: Spacing.belowContent }]}>
+        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: Spacing.belowContent + (selection.selecting ? FLOATING_BAR_ROOM : 0) }]}>
         <View style={styles.bar}>
           <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
           {selection.selecting ? (
@@ -204,7 +204,7 @@ function PersonContent({ person, documents }: { person: Person; documents: Docum
       </Animated.ScrollView>
 
       {selection.selecting && (
-        <View style={[styles.sendBar, { bottom: insets.bottom + 90 }]}>
+        <View style={[styles.sendBar, { bottom: floatingBarBottom(insets.bottom) }]}>
           <PrimaryButton
             label={t('personScreen.sendTogether', { count: selectedIds.length })}
             symbol="square.and.arrow.up"

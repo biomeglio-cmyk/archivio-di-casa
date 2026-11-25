@@ -1,4 +1,6 @@
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
+
+import { currentLanguage } from '@/i18n';
 
 // Onest (Google Fonts, SIL OFL), loaded at runtime by useFonts in the root layout (so it works in
 // Expo Go). Each weight is its own family: the keys below are the names useFonts registers.
@@ -52,10 +54,29 @@ export function withOnest(style: TextStyle, defaultSize: number | undefined = 17
   const { fontWeight, fontFamily, letterSpacing, textTransform } = style;
   const fontSize = style.fontSize ?? defaultSize;
   const ours = fontFamily === undefined || OUR_FAMILIES.has(fontFamily);
+  const family = ours ? (boldFamily(fontFamily, bold) ?? fontForWeight(fontWeight, bold)) : undefined;
   return {
     ...style,
-    ...(ours && { fontFamily: boldFamily(fontFamily, bold) ?? fontForWeight(fontWeight, bold), fontWeight: undefined }),
+    ...(ours && family !== undefined && familyStyle(family, style)),
     ...(letterSpacing === undefined &&
       fontSize !== undefined && { letterSpacing: letterSpacingFor(fontSize, textTransform === 'uppercase') }),
   };
+}
+
+const WEIGHT_OF: Record<string, TextStyle['fontWeight']> = {
+  [FONTS.regular]: '400',
+  [FONTS.medium]: '500',
+  [FONTS.semiBold]: '600',
+  [FONTS.bold]: '700',
+};
+
+// The style of one of our families. iOS: just the family (each weight is its own font).
+// Android: no extra font padding above and below the letters (Onest's tall ascent would push the
+// text down in fixed-height pills and chips), and in Greek the system font at the same weight:
+// Onest has no Greek letters, and Android would mix them with Roboto glyph by glyph.
+function familyStyle(family: string, style: TextStyle): TextStyle {
+  if (Platform.OS !== 'android') return { fontFamily: family, fontWeight: undefined };
+  const includeFontPadding = style.includeFontPadding ?? false;
+  if (currentLanguage() === 'el') return { fontFamily: undefined, fontWeight: WEIGHT_OF[family], includeFontPadding };
+  return { fontFamily: family, fontWeight: undefined, includeFontPadding };
 }

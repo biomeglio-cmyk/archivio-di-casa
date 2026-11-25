@@ -1,6 +1,7 @@
 import Storage from 'expo-sqlite/kv-store';
-import { createContext, useState, type ReactNode } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
+import { createContext, useEffect, useState, type ReactNode } from 'react';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 
 import { useAccessibilitySettings } from '@/a11y/accessibility';
 import { setActiveDark } from '@/theme/active-theme';
@@ -40,6 +41,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const { increaseContrast } = useAccessibilitySettings();
   setActiveDark(dark); // for mapCategory (night tiles of Pastello), before the screens render
   const palette = increaseContrast ? (dark ? DARK_HIGH_CONTRAST : LIGHT_HIGH_CONTRAST) : dark ? DARK : LIGHT;
+
+  // Android: the window behind every screen in the page color, so the night theme never flashes
+  // white during transitions or behind the keyboard (edge-to-edge: the window shows through)
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    SystemUI.setBackgroundColorAsync(palette.background).catch(() => undefined);
+  }, [palette.background]);
 
   function setMode(next: ThemeMode) {
     try {

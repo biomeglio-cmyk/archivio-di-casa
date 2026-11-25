@@ -47,6 +47,7 @@ import {
 } from '@/db/documents';
 import { listPeople } from '@/db/people';
 import type { DocumentDetail, PasswordPreview, PasswordType } from '@/db/types';
+import { useConfirmDiscard, useHasChanged } from '@/hooks/use-confirm-discard';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useI18n } from '@/i18n';
@@ -106,6 +107,13 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
   const [image, setImage] = useState<ImageChange>({ kind: 'keep' });
   const [saving, setSaving] = useState(false);
   const [wheelDragging, setWheelDragging] = useState(false); // a finger on the color wheel: no scroll
+  // Android: back asks before throwing away what was typed or chosen (no change on iOS). The saved
+  // password shown after authenticating is not a change.
+  const fieldsChanged = useHasChanged({
+    type, customType, title, user, password: loadedSaved ? '' : password, url, wifiQr, personId, notes, pinned,
+    color, hex, icon, image,
+  });
+  useConfirmDiscard(fieldsChanged && !saving);
 
   const meta = typeMeta(type);
   const isPin = type === 'pin';

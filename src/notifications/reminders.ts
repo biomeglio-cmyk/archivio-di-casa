@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import Storage from 'expo-sqlite/kv-store';
+import { Platform } from 'react-native';
 
 import { countUrgentDeadlines } from '@/db/urgent-count';
 import { t } from '@/i18n';
@@ -14,6 +16,8 @@ import { daysUntil } from '@/utils/deadlines';
 
 const IOS_PENDING_LIMIT = 64; // iOS keeps at most 64 scheduled local notifications per app
 const ASKED_KEY = 'notifications.asked';
+// Android: every reminder goes to this channel (its name is what the system settings show)
+const ANDROID_CHANNEL_ID = 'deadlines';
 
 type ReminderSource = {
   id: number;
@@ -35,6 +39,21 @@ export function configureNotificationHandler(): void {
   });
 }
 
+// Android only: creates the "Promemoria scadenze" channel, or renames it after a language
+// change (the name and description are the only things Android lets an app change later).
+// Must exist before the permission request and before scheduling. Never throws.
+export async function ensureNotificationChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  try {
+    await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
+      name: t('deadlineReminders.channelName'),
+      importance: AndroidImportance.HIGH,
+    });
+  } catch {
+    // the library falls back to its default channel
+  }
+}
+
 async function canNotify(): Promise<boolean> {
   const permission = await Notifications.getPermissionsAsync();
   return permission.granted;
@@ -47,6 +66,7 @@ export async function askPermissionForDeadline(): Promise<boolean> {
   if (current.granted) return true;
   if (!current.canAskAgain || Storage.getItemSync(ASKED_KEY) === '1') return false;
   Storage.setItemSync(ASKED_KEY, '1');
+  await ensureNotificationChannel();
   const result = await Notifications.requestPermissionsAsync({
     ios: { allowAlert: true, allowBadge: true, allowSound: true },
   });
@@ -77,7 +97,10 @@ function reminderDate(doc: ReminderSource, preferences: Preferences, now: Date):
 
 // The number on the app icon (same rule as the Scadenze tab), or 0 when switched off in Settings.
 // Without the badge permission iOS ignores it, so this never fails.
+// Not on Android: there setBadgeCountAsync(0) cancels every notification in the shade
+// (expo-notifications BadgeHelper.kt), and launchers show a dot for pending reminders anyway.
 export async function updateAppBadge(db: SQLiteDatabase): Promise<void> {
+  if (Platform.OS === 'android') return;
   try {
     const count = getPreferences().iconBadgeEnabled ? await countUrgentDeadlines(db) : 0;
     await Notifications.setBadgeCountAsync(count);
@@ -106,6 +129,8 @@ function reminderBody(doc: ReminderSource, at: Date, hidePreviews: boolean): str
 export async function rescheduleReminders(db: SQLiteDatabase): Promise<void> {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
+    // Also at app start and after a language change, so the channel name follows the language
+    await ensureNotificationChannel();
     const preferences = getPreferences();
     if (!preferences.remindersEnabled || !(await canNotify())) return;
 
@@ -142,7 +167,11 @@ export async function rescheduleReminders(db: SQLiteDatabase): Promise<void> {
           // Tapping the notification opens this document (see useNotificationTaps)
           data: { url: `/(tabs)/(deadlines)/document/${doc.id}` },
         },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: at,
+          ...(Platform.OS === 'android' ? { channelId: ANDROID_CHANNEL_ID } : {}),
+        },
       });
     }
   } catch (error) {

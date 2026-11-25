@@ -80,6 +80,7 @@
     "autoSubtitle": "Følger telefonens sprog",
     "search": "Søg efter sprog",
     "autoDetail": "iPhone-sprog: {{language}}",
+    "autoDetail_android": "Telefonens sprog: {{language}}",
     "noResults": "Ingen sprog for “{{query}}”"
   },
   "palettes": {
@@ -317,11 +318,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Flere sider",
-      "text": "Du kan scanne flere sider i træk: Ret næste side ind, før du trykker på Gem."
+      "text": "Du kan scanne flere sider i træk: Ret næste side ind, før du trykker på Gem.",
+      "text_android": "Du kan scanne flere sider i træk: Ret siderne ind én ad gangen, og tryk derefter på knappen for at gemme dem alle."
     },
     "cardTip": {
       "title": "Ægte farver",
-      "text": "For at få kortets ægte farver skal du trykke på filterknappen i scanneren og vælge “Foto”."
+      "text": "For at få kortets ægte farver skal du trykke på filterknappen i scanneren og vælge “Foto”.",
+      "text_android": "For at få kortets ægte farver skal du trykke på filterknappen i scanneren og vælge muligheden uden filter."
     },
     "gotIt": "Forstået"
   },
@@ -451,6 +454,7 @@
     "password": "Adgangskode",
     "passwordUnchanged": "•••••••• (uændret)",
     "passwordNote": "Adgangskoden ligger kun i iPhones nøglering.",
+    "passwordNote_android": "Adgangskoden ligger kun på denne telefon, krypteret af Android.",
     "numberSection": "Dokumentnummer",
     "numberPlaceholder": "F.eks. 123456789",
     "saveChanges": "Gem ændringer",
@@ -475,6 +479,7 @@
     "flashOff": "Slå blitz fra",
     "flashOn": "Slå blitz til",
     "scanWithIos": "Scan med iOS-scanneren",
+    "scanWithIos_android": "Scan med Googles scanner",
     "tapToScan": "Tryk for at scanne: Den finder selv kanterne",
     "permissionTitle": "Adgang til kamera kræves",
     "permissionText": "Sottomano bruger det kun til at fotografere dine dokumenter.",
@@ -860,7 +865,9 @@
     "unlockWith": {
       "faceId": "Lås op med Face ID",
       "touchId": "Lås op med Touch ID",
-      "passcode": "Lås op med kode"
+      "biometrics": "Lås op med fingeraftryk eller ansigt",
+      "passcode": "Lås op med kode",
+      "passcode_android": "Lås op med skærmlåsen"
     },
     "message": "Dine dokumenter er beskyttet"
   },
@@ -875,6 +882,7 @@
     "editTitle": "Rediger adgangskode",
     "newTitle": "Ny adgangskode",
     "privacy": "De bliver kun på denne telefon og åbnes med Face ID.",
+    "privacy_android": "De bliver kun på denne telefon og åbnes med fingeraftryk eller ansigt.",
     "sections": {
       "what": "Hvad du gemmer",
       "name": "Navn",
@@ -957,9 +965,11 @@
     "hide": "Skjul",
     "copy": "Kopier",
     "locked": "Synlig efter Face ID eller iPhone-koden",
+    "locked_android": "Synlig efter fingeraftryk, ansigt eller skærmlås",
     "wifiQrLabel": "QR-kode til Wi-Fi-netværket",
     "qrHint": "De scanner den med kameraet og opretter forbindelse.",
     "qrLocked": "QR-koden indeholder adgangskoden: Den er synlig efter Face ID eller iPhone-koden.",
+    "qrLocked_android": "QR-koden indeholder adgangskoden: Den er synlig efter fingeraftryk, ansigt eller skærmlås.",
     "qrNoNetwork": "Tilføj netværksnavnet med Rediger for at få QR-koden.",
     "showQr": "Vis QR-kode",
     "hideQr": "Skjul QR-kode",
@@ -1100,6 +1110,7 @@
   },
   "unlock": {
     "storeOnly": "Tilgængelig i App Store-versionen",
+    "storeOnly_android": "Tilgængelig i Google Play-versionen",
     "remainingNone": "Du har brugt alle de gratis pladser.",
     "remaining_one": "Du kan tilføje {{count}} mere.",
     "remaining_other": "Du kan tilføje {{count}} mere.",
@@ -1185,11 +1196,13 @@
       "whatsapp": "WhatsApp",
       "print": "Udskriv",
       "save": "Gem i Arkiver",
+      "save_android": "Gem i en mappe",
       "copy": "Kopier",
       "other": "Mere"
     },
     "alerts": {
       "savedToFiles": "Gemt i Arkiver",
+      "savedToFiles_android": "Gemt i mappen",
       "imageCopied": "Billede kopieret",
       "textCopied": "Tekst kopieret",
       "firstPageCopied": "Den første side er kopieret: Indsæt den i en besked.",
@@ -1206,6 +1219,12 @@
     },
     "includeNote": "Medtag dokumentets note",
     "noNote": "Dette dokument har ingen note.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Noten er kopieret",
+      "noteCopiedMessage": "Vælg appen, og indsæt derefter noten i beskeden.",
+      "nextTitle": "Del den næste fil?",
+      "nextMessage": "{{name}} ({{index}} af {{count}})"
+    },
     "frontBackPage": "For- og bagside på én side",
     "frontBackImage": "For- og bagside i ét billede",
     "maxSize": "Maksimal størrelse",
@@ -1248,8 +1267,11 @@
       "prepareFailed": "PDF’en kunne ikke klargøres",
       "ready": "PDF klar",
       "noMailTitle": "Mail er ikke indstillet",
+      "noMailTitle_android": "Ingen mailkonto",
       "noMailMessage": "Tilføj en konto i Mail, eller gem PDF’erne i Arkiver.",
+      "noMailMessage_android": "Tilføj en mailkonto, eller gem PDF’erne i en mappe.",
       "savedToFiles": "Gemt i Arkiver",
+      "savedToFiles_android": "Gemt i mappen",
       "sendFailed": "Kunne ikke sende"
     },
     "readyMany_one": "{{count}} PDF klar",
@@ -1257,6 +1279,7 @@
     "choices": {
       "email": "E-mail: alle PDF’er i én besked",
       "save": "Gem i Arkiver: alle i samme mappe",
+      "save_android": "Gem i en mappe: alle samlet",
       "oneByOne": "Del én ad gangen"
     },
     "intro": "Alle dokumenterne i {{category}}, opdelt efter år: én PDF for hvert år med indeks (dokument, dato, person, beløb, side) og total. Året er fristens eller betalingens; hvis ingen af dem er angivet, året hvor du tilføjede dem.",
@@ -1338,7 +1361,8 @@
   "deadlineReminders": {
     "title": "Kommende frist",
     "hiddenBody": "Et dokument udløber {{date}} ({{distance}}). Åbn Sottomano for at se det.",
-    "body": "{{name}} udløber {{date}} ({{distance}})"
+    "body": "{{name}} udløber {{date}} ({{distance}})",
+    "channelName": "Påmindelser om frister"
   },
   "settings": {
     "sections": {
@@ -1352,6 +1376,7 @@
     "alerts": {
       "notificationsOffTitle": "Meddelelser er slået fra",
       "notificationsOffMessage": "Tillad meddelelser for Sottomano i iPhones Indstillinger for at få påmindelser.",
+      "notificationsOffMessage_android": "Tillad notifikationer for Sottomano i telefonens Indstillinger for at få påmindelser.",
       "openSettings": "Åbn Indstillinger"
     },
     "lastBackup": {
@@ -1363,7 +1388,9 @@
     },
     "categoryColors": "Kategorifarver",
     "faceId": "Lås med Face ID",
+    "faceId_android": "Lås med fingeraftryk eller ansigt",
     "faceIdSubtitle": "Beder om dit ansigt, hver gang du åbner appen",
+    "faceIdSubtitle_android": "Beder om dit fingeraftryk eller ansigt, hver gang du åbner appen",
     "hidePreviews": "Skjul eksempler",
     "hidePreviewsSubtitle": "Meddelelser viser ikke dokumentet",
     "notifications": "Meddelelser",
@@ -1374,7 +1401,9 @@
     "calendar": "Kalenderen “Sottomano”",
     "notificationsBlocked": "Meddelelser er blokeret",
     "notificationsBlockedSubtitle": "Tillad dem i iPhones Indstillinger",
+    "notificationsBlockedSubtitle_android": "Tillad dem i telefonens Indstillinger",
     "backupNote": "Sikkerhedskopien er en fil på din telefon, i appen Arkiver. Du kan kopiere den, hvorhen du vil. Sottomano virker også uden internet.",
+    "backupNote_android": "Sikkerhedskopien er en fil, der gemmes i Sottomano på din telefon. Du kan kopiere den, hvorhen du vil. Sottomano virker også uden internet.",
     "createBackup": "Sikkerhedskopier nu",
     "restoreBackup": "Gendan fra sikkerhedskopi",
     "help": "Hjælp og kontakt",
@@ -1434,6 +1463,7 @@
     "remindMe": "Påmind mig om sikkerhedskopi",
     "remindMeValue": "Påmind mig om sikkerhedskopi: {{value}}",
     "footnote": "Sikkerhedskopien er én fil beskyttet med den adgangskode, du vælger: dokumenter, fotos, kort, personer og påmindelser. Kopier den et andet sted hen (Arkiver, iCloud Drive, en computer), så du stadig har den, hvis du mister telefonen.",
+    "footnote_android": "Sikkerhedskopien er én fil beskyttet med den adgangskode, du vælger: dokumenter, fotos, kort, personer og påmindelser. Kopier den et andet sted hen (Google Drev, en computer), så du stadig har den, hvis du mister telefonen.",
     "alerts": {
       "createFailed": "Sikkerhedskopiering mislykkedes",
       "copyFailed": "Kunne ikke kopiere",
@@ -1487,6 +1517,7 @@
     "details": "Hver frist er en heldagsbegivenhed “Udløber: titel” uden andre oplysninger fra dokumentet. Hvis Sottomanos påmindelser er slået fra, giver begivenheden besked kl. 9.00 på påmindelsesdagen; er de slået til, giver kun appen besked, så du ikke får to.",
     "allowAccess": "Giv adgang til Kalender",
     "denied": "Adgang til Kalender blev afvist. Du kan slå den til i iPhones Indstillinger.",
+    "denied_android": "Adgang til Kalender blev afvist. Du kan slå den til i telefonens Indstillinger.",
     "openSettings": "Åbn Indstillinger",
     "switchLabel": "Frister i kalenderen “Sottomano”",
     "enabled_one": "{{count}} frist i kalenderen “Sottomano”",
@@ -1497,7 +1528,8 @@
   },
   "calendarSync": {
     "eventTitle": "Udløber: {{title}}",
-    "cannotCreate": "Kalenderen “Sottomano” kunne ikke oprettes på denne iPhone."
+    "cannotCreate": "Kalenderen “Sottomano” kunne ikke oprettes på denne iPhone.",
+    "cannotCreate_android": "Kalenderen “Sottomano” kunne ikke oprettes på denne telefon."
   },
   "appearance": {
     "intro": "Farverne på standardkategorierne. Kategorier, du selv har oprettet, beholder deres egen farve.",
@@ -1519,12 +1551,14 @@
     "version": "Version {{version}}",
     "privacy": "Anonymitet",
     "privacyFooter": "Hvis du slår Kalender til, skrives fristerne i den iPhone-kalender, du vælger. Når du sender et dokument, bestemmer du, hvem du deler det med.",
+    "privacyFooter_android": "Hvis du slår Kalender til, skrives fristerne i den kalender på telefonen, du vælger. Når du sender et dokument, bestemmer du, hvem du deler det med.",
     "onPhone": "Dine dokumenter bliver på din telefon",
     "offline": "Ingen konto og ingen server: virker også offline",
     "noTracking": "Ingen sporing og ingen reklamer"
   },
   "terms": {
     "intro": "De fulde vilkår for brug offentliggøres med App Store-versionen. Kort fortalt:",
+    "intro_android": "De fulde vilkår for brug offentliggøres med Google Play-versionen. Kort fortalt:",
     "free_one": "Sottomano er gratis til op til {{count}} dokument eller kort",
     "free_other": "Sottomano er gratis til op til {{count}} dokumenter og kort",
     "oneTime": "Oplåsning er et engangskøb uden abonnement",
@@ -1614,8 +1648,10 @@
     "shareText": "Jeg kan anbefale Sottomano: husstandens dokumenter, kort og frister altid ved hånden, på telefonen og også uden internet.",
     "rateTitle": "Bedøm Sottomano",
     "rateMessage": "Du kan give en bedømmelse, når Sottomano er i App Store.",
+    "rateMessage_android": "Du kan give en bedømmelse, når Sottomano er på Google Play.",
     "lockUnavailableTitle": "Lås ikke tilgængelig",
-    "lockUnavailableMessage": "For at låse Sottomano skal du have en kode på din iPhone. Indstil en i Indstillinger › Face ID & kode, og prøv igen."
+    "lockUnavailableMessage": "For at låse Sottomano skal du have en kode på din iPhone. Indstil en i Indstillinger › Face ID & kode, og prøv igen.",
+    "lockUnavailableMessage_android": "For at låse Sottomano skal du have en skærmlås på telefonen (pinkode, mønster eller adgangskode). Indstil en i telefonens Indstillinger, og prøv igen."
   },
   "a11y": {
     "browse": {
@@ -1731,8 +1767,15 @@
     "subject": "Sottomano – Hjælp",
     "footerTitle": "Oplysninger til support:",
     "noMailTitle": "Ingen Mail-konto",
+    "noMailTitle_android": "Ingen mailkonto",
     "noMailMessage": "Du kan skrive til os på {{email}}.",
     "copyAddress": "Kopiér adresse",
     "copied": "Adresse kopieret"
+  },
+  "discardChanges": {
+    "title": "Kassér ændringerne?",
+    "message": "Ændringer, der ikke er gemt, går tabt.",
+    "keepEditing": "Fortsæt redigering",
+    "discard": "Kassér"
   }
 }

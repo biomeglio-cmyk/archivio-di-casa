@@ -11,14 +11,22 @@ import { languageInfo } from '@/settings/language';
 // The support address of Sottomano (never translated)
 export const SUPPORT_EMAIL = 'info@wknstudio.com';
 
-// What helps to answer, and nothing personal: app version, iOS version, iPhone model, app language.
+// What helps to answer, and nothing personal: app version, system version, phone model, app language.
 // No name, no documents, no data from the archive.
 function supportFooter(): string {
   const version = Constants.expoConfig?.version ?? '';
-  const ios = `${Platform.OS === 'ios' ? 'iOS' : Platform.OS} ${String(Platform.Version)}`;
   const model = Device.modelName ?? Device.deviceName ?? '';
   const language = languageInfo(currentLanguage()).english;
-  return `\n\n\n—\n${t('contact.footerTitle')}\nSottomano ${version} · ${ios} · ${model} · ${language}`; // i18n-ignore
+  return `\n\n\n—\n${t('contact.footerTitle')}\nSottomano ${version} · ${systemVersion()} · ${model} · ${language}`; // i18n-ignore
+}
+
+// "iOS 26.1"; on Android the release and the API level: "Android 14 (API 34)"
+function systemVersion(): string {
+  if (Platform.OS === 'android') {
+    const release = (Platform.constants as { Release?: string }).Release;
+    return release ? `Android ${release} (API ${Platform.Version})` : `Android (API ${Platform.Version})`; // i18n-ignore
+  }
+  return `${Platform.OS === 'ios' ? 'iOS' : Platform.OS} ${String(Platform.Version)}`;
 }
 
 // "Scrivici": a new email to the support address (Mail), else the mail app of the phone (mailto:),

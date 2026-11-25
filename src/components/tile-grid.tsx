@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
-import { StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { Platform, StyleSheet, View, type ScrollViewProps, type ViewStyle } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CARD_ASPECT_RATIO } from '@/capture/guide-frame';
 import { DashedAddTile } from '@/components/dashed-add-tile';
@@ -75,12 +76,21 @@ export function TileScrollView({
   ...props
 }: ScrollViewProps & { ref?: AnimatedRef<Animated.ScrollView> }) {
   const styles = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
+  // Android: "automatic" is iOS-only, and with edge-to-edge a page without a header (Home) would
+  // start under the status bar. The top inset is added to the page's own top padding instead.
+  let androidTop = null;
+  if (Platform.OS === 'android' && (props.contentInsetAdjustmentBehavior ?? 'automatic') === 'automatic') {
+    const flat: ViewStyle = StyleSheet.flatten([styles.page, contentContainerStyle]) ?? {};
+    const top = flat.paddingTop ?? flat.paddingVertical ?? flat.padding ?? 0;
+    androidTop = { paddingTop: insets.top + (typeof top === 'number' ? top : 0) };
+  }
   return (
     <Animated.ScrollView
       ref={ref}
       contentInsetAdjustmentBehavior="automatic"
       {...props}
-      contentContainerStyle={[styles.page, contentContainerStyle]}
+      contentContainerStyle={[styles.page, contentContainerStyle, androidTop]}
     />
   );
 }

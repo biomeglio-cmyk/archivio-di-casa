@@ -9,6 +9,7 @@ import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   PixelRatio,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -41,6 +42,7 @@ const ZOOM_MIN = 1;
 const ZOOM_MAX = 2;
 const ZOOM_STEP = 0.25;
 const A4_RATIO = 210 / 297;
+const PAPER_TEXT = '#6A6D80'; // grey text on a white page (5:1), as in the document preview
 
 // "Visualizza" (docs/design/Visualizza.dc.html): the pages one under the other on a dark
 // background; on top ✕, the name with "N pagine · scorri in basso" and Invia; at the bottom the
@@ -180,7 +182,7 @@ export default function ViewDocumentScreen() {
         scrollEventThrottle={32}>
         <View style={[styles.pages, { width: screenWidth, paddingTop: topBar, paddingBottom: bottomBar }]}>
           {pdf && nativePdf ? (
-            <PdfPage file={pdf} width={maxWidth} height={maxHeight} />
+            <PdfPage file={pdf} width={maxWidth} height={maxHeight} onOpenWith={openWith} />
           ) : pdf ? (
             sizes.map((size, index) => {
               const number = index + 1;
@@ -280,9 +282,35 @@ export default function ViewDocumentScreen() {
   );
 }
 
-// WKWebView draws the PDF; it may only read files inside our documents folder
-function PdfPage({ file, width, height }: { file: DocumentFile; width: number; height: number }) {
+type PdfPageProps = { file: DocumentFile; width: number; height: number; onOpenWith: () => void };
+
+// WKWebView draws the PDF; it may only read files inside our documents folder.
+// Android's WebView can't show PDFs: there a white page with the generic PDF icon, the note
+// ("Protetto da password", "Non leggibile") and "Apri con…" hands the file to a PDF app.
+function PdfPage({ file, width, height, onOpenWith }: PdfPageProps) {
   const styles = useThemedStyles(makeStyles);
+  const { t } = useI18n();
+  if (Platform.OS === 'android') {
+    const note = pdfNote(file, t);
+    const pageWidth = Math.min(width, 240);
+    return (
+      <View style={[styles.pdfFallback, { width, height }]}>
+        <View style={[styles.page, styles.pdfFallbackPage, { width: pageWidth, height: Math.min(height * 0.7, pageWidth / A4_RATIO) }]}>
+          <Icon name="doc.richtext" tintColor={PAPER_TEXT} size={48} />
+          {/* i18n-ignore */}
+          <Text style={styles.pdfFallbackLabel}>PDF</Text>
+          {note && <Text style={styles.pdfFallbackNote}>{note}</Text>}
+        </View>
+        <Pressable
+          onPress={onOpenWith}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.openWith, pressed && styles.dimmed]}>
+          <Icon name="arrow.up.forward.app" tintColor="#FFFFFF" size={18} accessibilityElementsHidden />
+          <Text style={styles.openWithLabel}>{t('viewDocument.openWith')}</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <WebView
       source={{ uri: resolveDocumentFile(file.path).uri }}
@@ -355,6 +383,42 @@ const makeStyles = (c: Palette) =>
   },
   pdfContainer: {
     backgroundColor: BACKGROUND,
+  },
+  pdfFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 22,
+  },
+  pdfFallbackPage: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+  },
+  pdfFallbackLabel: {
+    fontSize: 15,
+    fontFamily: FONTS.semiBold,
+    color: PAPER_TEXT,
+  },
+  pdfFallbackNote: {
+    fontSize: 13,
+    textAlign: 'center',
+    fontFamily: FONTS.medium,
+    color: PAPER_TEXT,
+  },
+  openWith: {
+    minHeight: 48,
+    paddingHorizontal: 20,
+    borderRadius: 24,
+    backgroundColor: '#3F4051',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  openWithLabel: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: FONTS.semiBold,
   },
   top: {
     position: 'absolute',

@@ -106,6 +106,7 @@
     "autoSubtitle": "Zgodnie z językiem telefonu",
     "search": "Szukaj języków",
     "autoDetail": "Język iPhone’a: {{language}}",
+    "autoDetail_android": "Język telefonu: {{language}}",
     "noResults": "Brak języków dla „{{query}}”"
   },
   "palettes": {
@@ -357,11 +358,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Wiele stron",
-      "text": "Możesz zeskanować kilka stron pod rząd: ustaw w kadrze kolejną stronę, zanim stukniesz Zapisz."
+      "text": "Możesz zeskanować kilka stron pod rząd: ustaw w kadrze kolejną stronę, zanim stukniesz Zapisz.",
+      "text_android": "Możesz zeskanować kilka stron pod rząd: ustawiaj w kadrze kolejne strony, a potem kliknij przycisk, aby zapisać wszystkie."
     },
     "cardTip": {
       "title": "Prawdziwe kolory",
-      "text": "Aby zachować prawdziwe kolory karty, stuknij w skanerze przycisk filtrów i wybierz „Zdjęcie”."
+      "text": "Aby zachować prawdziwe kolory karty, stuknij w skanerze przycisk filtrów i wybierz „Zdjęcie”.",
+      "text_android": "Aby zachować prawdziwe kolory karty, kliknij w skanerze przycisk filtrów i wybierz opcję bez filtra."
     },
     "gotIt": "Rozumiem"
   },
@@ -497,6 +500,7 @@
     "password": "Hasło",
     "passwordUnchanged": "•••••••• (bez zmian)",
     "passwordNote": "Hasło jest przechowywane tylko w pęku kluczy iPhone’a.",
+    "passwordNote_android": "Hasło zostaje tylko na tym telefonie, zaszyfrowane przez Androida.",
     "numberSection": "Numer dokumentu",
     "numberPlaceholder": "Np. ABC123456",
     "saveChanges": "Zapisz zmiany",
@@ -521,6 +525,7 @@
     "flashOff": "Wyłącz lampę błyskową",
     "flashOn": "Włącz lampę błyskową",
     "scanWithIos": "Skanuj skanerem iOS",
+    "scanWithIos_android": "Skanuj skanerem Google",
     "tapToScan": "Stuknij, aby skanować: sam wykryje krawędzie",
     "permissionTitle": "Potrzebny dostęp do aparatu",
     "permissionText": "Sottomano używa go tylko do fotografowania Twoich dokumentów.",
@@ -968,7 +973,9 @@
     "unlockWith": {
       "faceId": "Odblokuj za pomocą Face ID",
       "touchId": "Odblokuj za pomocą Touch ID",
-      "passcode": "Odblokuj kodem"
+      "biometrics": "Odblokuj odciskiem palca lub twarzą",
+      "passcode": "Odblokuj kodem",
+      "passcode_android": "Odblokuj blokadą ekranu"
     },
     "message": "Twoje dokumenty są chronione"
   },
@@ -983,6 +990,7 @@
     "editTitle": "Edytuj hasło",
     "newTitle": "Nowe hasło",
     "privacy": "Zostają tylko na tym telefonie i otwierają się za pomocą Face ID.",
+    "privacy_android": "Zostają tylko na tym telefonie i otwierają się odciskiem palca lub twarzą.",
     "sections": {
       "what": "Co zapisujesz",
       "name": "Nazwa",
@@ -1065,9 +1073,11 @@
     "hide": "Ukryj",
     "copy": "Kopiuj",
     "locked": "Widoczne po Face ID lub kodzie iPhone’a",
+    "locked_android": "Widoczne po odcisku palca, twarzy lub blokadzie ekranu",
     "wifiQrLabel": "Kod QR sieci Wi‑Fi",
     "qrHint": "Skanują go aparatem i się łączą.",
     "qrLocked": "Kod QR zawiera hasło: jest widoczny po Face ID lub kodzie iPhone’a.",
+    "qrLocked_android": "Kod QR zawiera hasło: jest widoczny po odcisku palca, twarzy lub blokadzie ekranu.",
     "qrNoNetwork": "Dodaj nazwę sieci przez Edytuj, aby uzyskać kod QR.",
     "showQr": "Pokaż kod QR",
     "hideQr": "Ukryj kod QR",
@@ -1210,6 +1220,7 @@
   },
   "unlock": {
     "storeOnly": "Dostępne w wersji z App Store",
+    "storeOnly_android": "Dostępne w wersji z Google Play",
     "remainingNone": "Wykorzystano wszystkie darmowe miejsca.",
     "remaining_one": "Możesz dodać jeszcze {{count}}.",
     "remaining_few": "Możesz dodać jeszcze {{count}}.",
@@ -1299,11 +1310,13 @@
       "whatsapp": "WhatsApp",
       "print": "Drukuj",
       "save": "Zachowaj w Plikach",
+      "save_android": "Zapisz w folderze",
       "copy": "Kopiuj",
       "other": "Więcej"
     },
     "alerts": {
       "savedToFiles": "Zachowano w Plikach",
+      "savedToFiles_android": "Zapisano w folderze",
       "imageCopied": "Skopiowano obraz",
       "textCopied": "Skopiowano tekst",
       "firstPageCopied": "Skopiowano pierwszą stronę: wklej ją do wiadomości.",
@@ -1322,6 +1335,12 @@
     },
     "includeNote": "Dołącz notatkę dokumentu",
     "noNote": "Ten dokument nie ma notatki.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Notatka skopiowana",
+      "noteCopiedMessage": "Wybierz aplikację, a potem wklej notatkę do wiadomości.",
+      "nextTitle": "Udostępnić następny plik?",
+      "nextMessage": "{{name}} ({{index}} z {{count}})"
+    },
     "frontBackPage": "Przód i tył na jednej stronie",
     "frontBackImage": "Przód i tył na jednym obrazie",
     "maxSize": "Maksymalny rozmiar",
@@ -1368,8 +1387,11 @@
       "prepareFailed": "Nie udało się przygotować PDF",
       "ready": "PDF gotowy",
       "noMailTitle": "Poczta nie jest skonfigurowana",
+      "noMailTitle_android": "Brak konta e-mail",
       "noMailMessage": "Dodaj konto w aplikacji Mail albo zachowaj pliki PDF w Plikach.",
+      "noMailMessage_android": "Dodaj konto e-mail albo zapisz pliki PDF w folderze.",
       "savedToFiles": "Zachowano w Plikach",
+      "savedToFiles_android": "Zapisano w folderze",
       "sendFailed": "Nie udało się wysłać"
     },
     "readyMany_one": "{{count}} plik PDF gotowy",
@@ -1379,6 +1401,7 @@
     "choices": {
       "email": "E-mail: wszystkie pliki PDF w jednej wiadomości",
       "save": "Zachowaj w Plikach: wszystko w jednym folderze",
+      "save_android": "Zapisz w folderze: wszystkie razem",
       "oneByOne": "Udostępniaj po jednym"
     },
     "intro": "Wszystkie dokumenty z kategorii {{category}}, podzielone według lat: jeden PDF na każdy rok, ze spisem (dokument, data, osoba, kwota, strona) i sumą. Rok to rok terminu lub płatności; jeśli żadnego nie ustawiono, rok dodania.",
@@ -1468,7 +1491,8 @@
   "deadlineReminders": {
     "title": "Zbliża się termin",
     "hiddenBody": "Termin dokumentu mija {{date}} ({{distance}}). Otwórz Sottomano, aby go zobaczyć.",
-    "body": "{{name}}: termin mija {{date}} ({{distance}})"
+    "body": "{{name}}: termin mija {{date}} ({{distance}})",
+    "channelName": "Przypomnienia o terminach"
   },
   "settings": {
     "sections": {
@@ -1482,6 +1506,7 @@
     "alerts": {
       "notificationsOffTitle": "Powiadomienia są wyłączone",
       "notificationsOffMessage": "Aby otrzymywać przypomnienia, zezwól na powiadomienia dla Sottomano w Ustawieniach iPhone’a.",
+      "notificationsOffMessage_android": "Aby otrzymywać przypomnienia, zezwól na powiadomienia dla Sottomano w Ustawieniach telefonu.",
       "openSettings": "Otwórz Ustawienia"
     },
     "lastBackup": {
@@ -1495,7 +1520,9 @@
     },
     "categoryColors": "Kolory kategorii",
     "faceId": "Blokada Face ID",
+    "faceId_android": "Blokada odciskiem palca lub twarzą",
     "faceIdSubtitle": "Prosi o twarz przy każdym otwarciu aplikacji",
+    "faceIdSubtitle_android": "Prosi o odcisk palca lub twarz przy każdym otwarciu aplikacji",
     "hidePreviews": "Ukryj podglądy",
     "hidePreviewsSubtitle": "Powiadomienia nie pokazują dokumentu",
     "notifications": "Powiadomienia",
@@ -1506,7 +1533,9 @@
     "calendar": "Kalendarz „Sottomano”",
     "notificationsBlocked": "Powiadomienia są zablokowane",
     "notificationsBlockedSubtitle": "Zezwól na nie w Ustawieniach iPhone’a",
+    "notificationsBlockedSubtitle_android": "Zezwól na nie w Ustawieniach telefonu",
     "backupNote": "Kopia zapasowa to plik zapisany na telefonie, w aplikacji Pliki. Możesz go skopiować, gdzie chcesz. Sottomano działa też bez internetu.",
+    "backupNote_android": "Kopia zapasowa to plik zapisany w Sottomano, na telefonie. Możesz go skopiować, gdzie chcesz. Sottomano działa też bez internetu.",
     "createBackup": "Utwórz kopię teraz",
     "restoreBackup": "Przywróć z kopii zapasowej",
     "help": "Pomoc i kontakt",
@@ -1566,6 +1595,7 @@
     "remindMe": "Przypominaj o kopii zapasowej",
     "remindMeValue": "Przypominaj o kopii zapasowej: {{value}}",
     "footnote": "Kopia zapasowa to jeden plik chroniony wybranym przez Ciebie hasłem: dokumenty, zdjęcia, karty, osoby i przypomnienia. Skopiuj go w inne miejsce (Pliki, iCloud Drive, komputer), aby mieć go nawet po utracie telefonu.",
+    "footnote_android": "Kopia zapasowa to jeden plik chroniony wybranym przez Ciebie hasłem: dokumenty, zdjęcia, karty, osoby i przypomnienia. Skopiuj go w inne miejsce (Google Drive, komputer), aby mieć go nawet po utracie telefonu.",
     "alerts": {
       "createFailed": "Nie udało się utworzyć kopii",
       "copyFailed": "Nie udało się skopiować",
@@ -1625,6 +1655,7 @@
     "details": "Każdy termin to całodniowe wydarzenie „Termin: tytuł”, bez innych danych z dokumentu. Jeśli przypomnienia Sottomano są wyłączone, wydarzenie powiadomi Cię o 9:00 w dniu przypomnienia; jeśli są włączone, powiadamia tylko aplikacja, więc nie dostaniesz dwóch powiadomień.",
     "allowAccess": "Zezwól na dostęp do Kalendarza",
     "denied": "Odmówiono dostępu do Kalendarza. Możesz go włączyć w Ustawieniach iPhone’a.",
+    "denied_android": "Odmówiono dostępu do Kalendarza. Możesz go włączyć w Ustawieniach telefonu.",
     "openSettings": "Otwórz Ustawienia",
     "switchLabel": "Terminy w kalendarzu „Sottomano”",
     "enabled_one": "{{count}} termin w kalendarzu „Sottomano”",
@@ -1637,7 +1668,8 @@
   },
   "calendarSync": {
     "eventTitle": "Termin: {{title}}",
-    "cannotCreate": "Nie udało się utworzyć kalendarza „Sottomano” na tym iPhonie."
+    "cannotCreate": "Nie udało się utworzyć kalendarza „Sottomano” na tym iPhonie.",
+    "cannotCreate_android": "Nie udało się utworzyć kalendarza „Sottomano” na tym telefonie."
   },
   "appearance": {
     "intro": "Kolory domyślnych kategorii. Kategorie utworzone przez Ciebie zachowują własny kolor.",
@@ -1661,12 +1693,14 @@
     "version": "Wersja {{version}}",
     "privacy": "Prywatność",
     "privacyFooter": "Jeśli włączysz Kalendarz, terminy zostaną zapisane w wybranym kalendarzu iPhone’a. Gdy wysyłasz dokument, to Ty decydujesz, komu go udostępnić.",
+    "privacyFooter_android": "Jeśli włączysz Kalendarz, terminy zostaną zapisane w wybranym kalendarzu telefonu. Gdy wysyłasz dokument, to Ty decydujesz, komu go udostępnić.",
     "onPhone": "Twoje dokumenty zostają na telefonie",
     "offline": "Bez konta i bez serwera: działa też offline",
     "noTracking": "Bez śledzenia i bez reklam"
   },
   "terms": {
     "intro": "Pełne warunki korzystania zostaną opublikowane wraz z wersją z App Store. W skrócie:",
+    "intro_android": "Pełne warunki korzystania zostaną opublikowane wraz z wersją z Google Play. W skrócie:",
     "free_one": "Sottomano jest darmowe do {{count}} dokumentu lub karty",
     "free_few": "Sottomano jest darmowe do {{count}} dokumentów i kart",
     "free_many": "Sottomano jest darmowe do {{count}} dokumentów i kart",
@@ -1762,8 +1796,10 @@
     "shareText": "Polecam Sottomano: domowe dokumenty, karty i terminy zawsze pod ręką, na telefonie, nawet bez internetu.",
     "rateTitle": "Oceń Sottomano",
     "rateMessage": "Ocenę wystawisz, gdy Sottomano pojawi się w App Store.",
+    "rateMessage_android": "Ocenę wystawisz, gdy Sottomano pojawi się w Google Play.",
     "lockUnavailableTitle": "Blokada niedostępna",
-    "lockUnavailableMessage": "Aby zablokować Sottomano, potrzebujesz kodu na iPhonie. Ustaw go w Ustawienia › Face ID i kod, a potem spróbuj ponownie."
+    "lockUnavailableMessage": "Aby zablokować Sottomano, potrzebujesz kodu na iPhonie. Ustaw go w Ustawienia › Face ID i kod, a potem spróbuj ponownie.",
+    "lockUnavailableMessage_android": "Aby zablokować Sottomano, potrzebujesz blokady ekranu na telefonie (PIN, wzór lub hasło). Ustaw ją w Ustawieniach telefonu, a potem spróbuj ponownie."
   },
   "a11y": {
     "browse": {
@@ -1885,8 +1921,15 @@
     "subject": "Sottomano – Pomoc",
     "footerTitle": "Informacje dla pomocy technicznej:",
     "noMailTitle": "Brak konta w Mailu",
+    "noMailTitle_android": "Brak konta e-mail",
     "noMailMessage": "Możesz napisać do nas na {{email}}.",
     "copyAddress": "Kopiuj adres",
     "copied": "Adres skopiowany"
+  },
+  "discardChanges": {
+    "title": "Odrzucić zmiany?",
+    "message": "Niezapisane zmiany zostaną utracone.",
+    "keepEditing": "Kontynuuj edycję",
+    "discard": "Odrzuć"
   }
 }

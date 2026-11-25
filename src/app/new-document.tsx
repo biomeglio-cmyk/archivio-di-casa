@@ -74,6 +74,8 @@ export default function NewDocumentScreen() {
       hasPhoto={files.some((f) => f.kind === 'image' || f.kind === 'pdf')}
       notice={notice ? <ReadNotice title={notice.title} text={notice.text} /> : null}
       autoFocusTitle={captured.length === 0}
+      // Captured or added pages are lost when leaving without saving (Android asks first)
+      pagesUnsaved={files.length > 0}
       onSubmit={async (input, password, { pinned }) => {
         const id = await insertDocument(db, input, filesToSave(files).added);
         if (pinned) await setPinned(db, id, true);

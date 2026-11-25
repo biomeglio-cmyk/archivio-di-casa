@@ -80,6 +80,7 @@
     "autoSubtitle": "Segueix l’idioma del telèfon",
     "search": "Cercar idiomes",
     "autoDetail": "Idioma de l’iPhone: {{language}}",
+    "autoDetail_android": "Idioma del telèfon: {{language}}",
     "noResults": "Cap idioma per a «{{query}}»"
   },
   "palettes": {
@@ -317,11 +318,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Diverses pàgines",
-      "text": "Pots escanejar diverses pàgines seguides: enquadra la pàgina següent abans de tocar Desar."
+      "text": "Pots escanejar diverses pàgines seguides: enquadra la pàgina següent abans de tocar Desar.",
+      "text_android": "Pots escanejar diverses pàgines seguides: continua enquadrant les pàgines i després toca el botó per desar-les totes."
     },
     "cardTip": {
       "title": "Colors reals",
-      "text": "Per tenir els colors reals de la targeta, toca el botó de filtres de l’escàner i tria «Foto»."
+      "text": "Per tenir els colors reals de la targeta, toca el botó de filtres de l’escàner i tria «Foto».",
+      "text_android": "Per tenir els colors reals de la targeta, toca el botó de filtres de l’escàner i tria l’opció sense filtre."
     },
     "gotIt": "Entesos"
   },
@@ -451,6 +454,7 @@
     "password": "Contrasenya",
     "passwordUnchanged": "•••••••• (sense canvis)",
     "passwordNote": "La contrasenya només es queda al clauer de l’iPhone.",
+    "passwordNote_android": "La contrasenya només es queda en aquest telèfon, xifrada per Android.",
     "numberSection": "Número del document",
     "numberPlaceholder": "P. ex., 12345678Z",
     "saveChanges": "Desar els canvis",
@@ -475,6 +479,7 @@
     "flashOff": "Apagar el flaix",
     "flashOn": "Encendre el flaix",
     "scanWithIos": "Escanejar amb l’escàner d’iOS",
+    "scanWithIos_android": "Escanejar amb l’escàner de Google",
     "tapToScan": "Toca per escanejar: detecta les vores tot sol",
     "permissionTitle": "Cal accés a la càmera",
     "permissionText": "Sottomano la fa servir només per fotografiar els teus documents.",
@@ -860,7 +865,9 @@
     "unlockWith": {
       "faceId": "Desbloquejar amb Face ID",
       "touchId": "Desbloquejar amb Touch ID",
-      "passcode": "Desbloquejar amb el codi"
+      "biometrics": "Desbloquejar amb empremta o cara",
+      "passcode": "Desbloquejar amb el codi",
+      "passcode_android": "Desbloquejar amb el bloqueig de pantalla"
     },
     "message": "Els teus documents estan protegits"
   },
@@ -875,6 +882,7 @@
     "editTitle": "Editar la contrasenya",
     "newTitle": "Nova contrasenya",
     "privacy": "Només es queden en aquest telèfon i s’obren amb Face ID.",
+    "privacy_android": "Només es queden en aquest telèfon i s’obren amb l’empremta o la cara.",
     "sections": {
       "what": "Què deses",
       "name": "Nom",
@@ -957,9 +965,11 @@
     "hide": "Amagar",
     "copy": "Copiar",
     "locked": "Visible després de Face ID o del codi de l’iPhone",
+    "locked_android": "Visible després de l’empremta, la cara o el bloqueig de pantalla",
     "wifiQrLabel": "Codi QR de la xarxa Wi-Fi",
     "qrHint": "L’escanegen amb la càmera i es connecten.",
     "qrLocked": "El codi QR conté la contrasenya: és visible després de Face ID o del codi de l’iPhone.",
+    "qrLocked_android": "El codi QR conté la contrasenya: és visible després de l’empremta, la cara o el bloqueig de pantalla.",
     "qrNoNetwork": "Afegeix el nom de la xarxa amb Editar per obtenir el codi QR.",
     "showQr": "Mostrar el codi QR",
     "hideQr": "Amagar el codi QR",
@@ -1100,6 +1110,7 @@
   },
   "unlock": {
     "storeOnly": "Disponible a la versió de l’App Store",
+    "storeOnly_android": "Disponible a la versió de Google Play",
     "remainingNone": "Has fet servir tots els espais gratuïts.",
     "remaining_one": "Encara en pots afegir {{count}}.",
     "remaining_other": "Encara en pots afegir {{count}}.",
@@ -1185,11 +1196,13 @@
       "whatsapp": "WhatsApp",
       "print": "Imprimir",
       "save": "Desar a Fitxers",
+      "save_android": "Desar en una carpeta",
       "copy": "Copiar",
       "other": "Més"
     },
     "alerts": {
       "savedToFiles": "Desat a Fitxers",
+      "savedToFiles_android": "Desat a la carpeta",
       "imageCopied": "Imatge copiada",
       "textCopied": "Text copiat",
       "firstPageCopied": "S’ha copiat la primera pàgina: enganxa-la en un missatge.",
@@ -1206,6 +1219,12 @@
     },
     "includeNote": "Incloure la nota del document",
     "noNote": "Aquest document no té nota.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Nota copiada",
+      "noteCopiedMessage": "Tria l’app i després enganxa la nota al missatge.",
+      "nextTitle": "Vols compartir el fitxer següent?",
+      "nextMessage": "{{name}} ({{index}} de {{count}})"
+    },
     "frontBackPage": "Anvers i revers en una pàgina",
     "frontBackImage": "Anvers i revers en una imatge",
     "maxSize": "Mida màxima",
@@ -1248,8 +1267,11 @@
       "prepareFailed": "No s’ha pogut preparar el PDF",
       "ready": "PDF a punt",
       "noMailTitle": "Mail no està configurat",
+      "noMailTitle_android": "No hi ha cap compte de correu",
       "noMailMessage": "Afegeix un compte a Mail o desa els PDF a Fitxers.",
+      "noMailMessage_android": "Afegeix un compte de correu o desa els PDF en una carpeta.",
       "savedToFiles": "Desat a Fitxers",
+      "savedToFiles_android": "Desats a la carpeta",
       "sendFailed": "No s’ha pogut enviar"
     },
     "readyMany_one": "{{count}} PDF a punt",
@@ -1257,6 +1279,7 @@
     "choices": {
       "email": "Correu: tots els PDF en un missatge",
       "save": "Desar a Fitxers: tots a la mateixa carpeta",
+      "save_android": "Desar en una carpeta: tots junts",
       "oneByOne": "Compartir-los d’un en un"
     },
     "intro": "Tots els documents de {{category}}, dividits per any: un PDF per a cada any, amb el seu índex (document, data, persona, import, pàgina) i el total. L’any és el del venciment o el del pagament; si no n’hi ha cap, l’any en què els vas afegir.",
@@ -1338,7 +1361,8 @@
   "deadlineReminders": {
     "title": "Venciment proper",
     "hiddenBody": "Un document venç {{date}} ({{distance}}). Obre Sottomano per veure’l.",
-    "body": "{{name}} venç {{date}} ({{distance}})"
+    "body": "{{name}} venç {{date}} ({{distance}})",
+    "channelName": "Recordatoris de venciments"
   },
   "settings": {
     "sections": {
@@ -1352,6 +1376,7 @@
     "alerts": {
       "notificationsOffTitle": "Les notificacions estan desactivades",
       "notificationsOffMessage": "Per rebre avisos, permet les notificacions de Sottomano a la Configuració de l’iPhone.",
+      "notificationsOffMessage_android": "Per rebre avisos, permet les notificacions de Sottomano a la Configuració del telèfon.",
       "openSettings": "Obrir Configuració"
     },
     "lastBackup": {
@@ -1363,7 +1388,9 @@
     },
     "categoryColors": "Colors de les categories",
     "faceId": "Bloquejar amb Face ID",
+    "faceId_android": "Bloquejar amb empremta o cara",
     "faceIdSubtitle": "Et reconeix cada vegada que obres l’app",
+    "faceIdSubtitle_android": "Et demana l’empremta o la cara cada vegada que obres l’app",
     "hidePreviews": "Amagar les previsualitzacions",
     "hidePreviewsSubtitle": "Les notificacions no mostren el document",
     "notifications": "Notificacions",
@@ -1374,7 +1401,9 @@
     "calendar": "Calendari «Sottomano»",
     "notificationsBlocked": "Les notificacions estan bloquejades",
     "notificationsBlockedSubtitle": "Permet-les a la Configuració de l’iPhone",
+    "notificationsBlockedSubtitle_android": "Permet-les a la Configuració del telèfon",
     "backupNote": "La còpia de seguretat és un fitxer desat al teu telèfon, a l’app Fitxers. La pots copiar on vulguis. Sottomano també funciona sense internet.",
+    "backupNote_android": "La còpia de seguretat és un fitxer desat dins de Sottomano, al teu telèfon. La pots copiar on vulguis. Sottomano també funciona sense internet.",
     "createBackup": "Fer una còpia ara",
     "restoreBackup": "Restaurar des d’una còpia",
     "help": "Ajuda i contacte",
@@ -1434,6 +1463,7 @@
     "remindMe": "Recordar-me de fer còpia",
     "remindMeValue": "Recordar-me de fer còpia: {{value}}",
     "footnote": "La còpia és un sol fitxer protegit amb la contrasenya que triïs: documents, fotos, targetes, persones i avisos. Copia-la en un altre lloc (Fitxers, iCloud Drive, un ordinador) perquè la tinguis encara que perdis el telèfon.",
+    "footnote_android": "La còpia és un sol fitxer protegit amb la contrasenya que triïs: documents, fotos, targetes, persones i avisos. Copia-la en un altre lloc (Google Drive, un ordinador) perquè la tinguis encara que perdis el telèfon.",
     "alerts": {
       "createFailed": "No s’ha pogut fer la còpia",
       "copyFailed": "No s’ha pogut copiar",
@@ -1487,6 +1517,7 @@
     "details": "Cada venciment és un esdeveniment de tot el dia «Venç: títol», sense cap altra dada del document. Si els avisos de Sottomano estan desactivats, l’esdeveniment t’avisa a les 9:00 del dia de l’avís; si estan activats, només t’avisa l’app, perquè no rebis dos avisos.",
     "allowAccess": "Permetre l’accés a Calendari",
     "denied": "S’ha denegat l’accés a Calendari. El pots activar a la Configuració de l’iPhone.",
+    "denied_android": "S’ha denegat l’accés a Calendari. El pots activar a la Configuració del telèfon.",
     "openSettings": "Obrir Configuració",
     "switchLabel": "Venciments al calendari «Sottomano»",
     "enabled_one": "{{count}} venciment al calendari «Sottomano»",
@@ -1497,7 +1528,8 @@
   },
   "calendarSync": {
     "eventTitle": "Venç: {{title}}",
-    "cannotCreate": "No s’ha pogut crear el calendari «Sottomano» en aquest iPhone."
+    "cannotCreate": "No s’ha pogut crear el calendari «Sottomano» en aquest iPhone.",
+    "cannotCreate_android": "No s’ha pogut crear el calendari «Sottomano» en aquest telèfon."
   },
   "appearance": {
     "intro": "Els colors de les categories predeterminades. Les categories que has creat conserven el seu color.",
@@ -1519,12 +1551,14 @@
     "version": "Versió {{version}}",
     "privacy": "Privadesa",
     "privacyFooter": "Si actives Calendari, els venciments s’escriuen al calendari de l’iPhone que triïs. Quan envies un document, tu decideixes amb qui el comparteixes.",
+    "privacyFooter_android": "Si actives Calendari, els venciments s’escriuen al calendari del telèfon que triïs. Quan envies un document, tu decideixes amb qui el comparteixes.",
     "onPhone": "Els teus documents es queden al teu telèfon",
     "offline": "Sense compte i sense servidor: també funciona sense connexió",
     "noTracking": "Sense seguiment i sense anuncis"
   },
   "terms": {
     "intro": "Les condicions d’ús completes es publicaran amb la versió de l’App Store. En resum:",
+    "intro_android": "Les condicions d’ús completes es publicaran amb la versió de Google Play. En resum:",
     "free_one": "Sottomano és gratis fins a {{count}} document o targeta",
     "free_other": "Sottomano és gratis fins a {{count}} documents i targetes",
     "oneTime": "El desbloqueig és una compra única, sense subscripció",
@@ -1614,8 +1648,10 @@
     "shareText": "Et recomano Sottomano: els documents de casa, les targetes i els venciments sempre a mà, al telèfon i fins i tot sense internet.",
     "rateTitle": "Valorar Sottomano",
     "rateMessage": "Podràs deixar una valoració quan Sottomano sigui a l’App Store.",
+    "rateMessage_android": "Podràs deixar una valoració quan Sottomano sigui a Google Play.",
     "lockUnavailableTitle": "Bloqueig no disponible",
-    "lockUnavailableMessage": "Per bloquejar Sottomano necessites un codi a l’iPhone. Configura’l a Configuració › Face ID i codi i torna-ho a provar."
+    "lockUnavailableMessage": "Per bloquejar Sottomano necessites un codi a l’iPhone. Configura’l a Configuració › Face ID i codi i torna-ho a provar.",
+    "lockUnavailableMessage_android": "Per bloquejar Sottomano necessites un bloqueig de pantalla al telèfon (PIN, patró o contrasenya). Configura’l a la Configuració del telèfon i torna-ho a provar."
   },
   "a11y": {
     "browse": {
@@ -1731,8 +1767,15 @@
     "subject": "Sottomano – Ajuda",
     "footerTitle": "Informació per al suport:",
     "noMailTitle": "No hi ha cap compte de Mail",
+    "noMailTitle_android": "No hi ha cap compte de correu",
     "noMailMessage": "Ens pots escriure a {{email}}.",
     "copyAddress": "Copiar l’adreça",
     "copied": "Adreça copiada"
+  },
+  "discardChanges": {
+    "title": "Vols descartar els canvis?",
+    "message": "Els canvis que no has desat es perdran.",
+    "keepEditing": "Continua editant",
+    "discard": "Descarta"
   }
 }

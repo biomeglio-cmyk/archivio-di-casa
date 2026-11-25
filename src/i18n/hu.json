@@ -80,6 +80,7 @@
     "autoSubtitle": "A telefon nyelvét követi",
     "search": "Nyelvek keresése",
     "autoDetail": "iPhone nyelve: {{language}}",
+    "autoDetail_android": "A telefon nyelve: {{language}}",
     "noResults": "Nincs nyelv erre: „{{query}}”"
   },
   "palettes": {
@@ -317,11 +318,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Több oldal",
-      "text": "Több oldalt is beszkennelhetsz egymás után: a Mentés előtt igazítsd be a következő oldalt."
+      "text": "Több oldalt is beszkennelhetsz egymás után: a Mentés előtt igazítsd be a következő oldalt.",
+      "text_android": "Több oldalt is beszkennelhetsz egymás után: igazítsd be az oldalakat egymás után, majd koppints a gombra, hogy mindet elmentsd."
     },
     "cardTip": {
       "title": "Valódi színek",
-      "text": "A kártya valódi színeiért koppints a szkenner szűrők gombjára, és válaszd a „Fotó” lehetőséget."
+      "text": "A kártya valódi színeiért koppints a szkenner szűrők gombjára, és válaszd a „Fotó” lehetőséget.",
+      "text_android": "A kártya valódi színeiért koppints a szkenner szűrők gombjára, és válaszd a szűrő nélküli lehetőséget."
     },
     "gotIt": "Értem"
   },
@@ -451,6 +454,7 @@
     "password": "Jelszó",
     "passwordUnchanged": "•••••••• (változatlan)",
     "passwordNote": "A jelszó csak az iPhone Kulcskarikájában marad.",
+    "passwordNote_android": "A jelszó csak ezen a telefonon marad, az Android titkosításával.",
     "numberSection": "Dokumentumszám",
     "numberPlaceholder": "Pl. 123456AB",
     "saveChanges": "Módosítások mentése",
@@ -475,6 +479,7 @@
     "flashOff": "Vaku kikapcsolása",
     "flashOn": "Vaku bekapcsolása",
     "scanWithIos": "Szkennelés az iOS szkennerrel",
+    "scanWithIos_android": "Szkennelés a Google szkennerével",
     "tapToScan": "Koppints a szkenneléshez: magától megtalálja a széleket",
     "permissionTitle": "Kamera-hozzáférés szükséges",
     "permissionText": "A Sottomano csak a dokumentumaid lefotózására használja.",
@@ -860,7 +865,9 @@
     "unlockWith": {
       "faceId": "Feloldás Face ID-val",
       "touchId": "Feloldás Touch ID-val",
-      "passcode": "Feloldás jelkóddal"
+      "biometrics": "Feloldás ujjlenyomattal vagy arccal",
+      "passcode": "Feloldás jelkóddal",
+      "passcode_android": "Feloldás képernyőzárral"
     },
     "message": "A dokumentumaid védve vannak"
   },
@@ -875,6 +882,7 @@
     "editTitle": "Jelszó szerkesztése",
     "newTitle": "Új jelszó",
     "privacy": "Csak ezen a telefonon maradnak, és Face ID-val nyílnak meg.",
+    "privacy_android": "Csak ezen a telefonon maradnak, és ujjlenyomattal vagy arccal nyílnak meg.",
     "sections": {
       "what": "Mit mentesz",
       "name": "Név",
@@ -957,9 +965,11 @@
     "hide": "Elrejtés",
     "copy": "Másolás",
     "locked": "Face ID vagy az iPhone jelkódja után látható",
+    "locked_android": "Ujjlenyomat, arc vagy képernyőzár után látható",
     "wifiQrLabel": "Wi‑Fi-hálózat QR-kódja",
     "qrHint": "Beolvassák a kamerával, és csatlakoznak.",
     "qrLocked": "A QR-kód tartalmazza a jelszót: Face ID vagy az iPhone jelkódja után látható.",
+    "qrLocked_android": "A QR-kód tartalmazza a jelszót: ujjlenyomat, arc vagy képernyőzár után látható.",
     "qrNoNetwork": "Add meg a hálózat nevét a Szerkesztéssel, hogy QR-kódot kapj.",
     "showQr": "QR-kód megjelenítése",
     "hideQr": "QR-kód elrejtése",
@@ -1100,6 +1110,7 @@
   },
   "unlock": {
     "storeOnly": "Az App Store-verzióban érhető el",
+    "storeOnly_android": "A Google Play-verzióban érhető el",
     "remainingNone": "Elhasználtad az összes ingyenes helyet.",
     "remaining_one": "Még {{count}} elemet adhatsz hozzá.",
     "remaining_other": "Még {{count}} elemet adhatsz hozzá.",
@@ -1185,11 +1196,13 @@
       "whatsapp": "WhatsApp",
       "print": "Nyomtatás",
       "save": "Mentés a Fájlokba",
+      "save_android": "Mentés egy mappába",
       "copy": "Másolás",
       "other": "Továbbiak"
     },
     "alerts": {
       "savedToFiles": "Elmentve a Fájlokba",
+      "savedToFiles_android": "Elmentve a mappába",
       "imageCopied": "Kép kimásolva",
       "textCopied": "Szöveg kimásolva",
       "firstPageCopied": "Az első oldal kimásolva: illeszd be egy üzenetbe.",
@@ -1206,6 +1219,12 @@
     },
     "includeNote": "A dokumentum jegyzetének csatolása",
     "noNote": "Ennek a dokumentumnak nincs jegyzete.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Jegyzet kimásolva",
+      "noteCopiedMessage": "Válaszd ki az appot, majd illeszd be a jegyzetet az üzenetbe.",
+      "nextTitle": "Megosztod a következő fájlt?",
+      "nextMessage": "{{name}} ({{index}}/{{count}})"
+    },
     "frontBackPage": "Elő- és hátlap egy oldalon",
     "frontBackImage": "Elő- és hátlap egy képen",
     "maxSize": "Maximális méret",
@@ -1248,8 +1267,11 @@
       "prepareFailed": "Nem sikerült előkészíteni a PDF-et",
       "ready": "A PDF kész",
       "noMailTitle": "A Mail nincs beállítva",
+      "noMailTitle_android": "Nincs e-mail-fiók",
       "noMailMessage": "Adj hozzá egy fiókot a Mailben, vagy mentsd a PDF-eket a Fájlokba.",
+      "noMailMessage_android": "Adj hozzá egy e-mail-fiókot, vagy mentsd a PDF-eket egy mappába.",
       "savedToFiles": "Elmentve a Fájlokba",
+      "savedToFiles_android": "Elmentve a mappába",
       "sendFailed": "Nem sikerült elküldeni"
     },
     "readyMany_one": "{{count}} PDF kész",
@@ -1257,6 +1279,7 @@
     "choices": {
       "email": "E-mail: minden PDF egy üzenetben",
       "save": "Mentés a Fájlokba: mind ugyanabba a mappába",
+      "save_android": "Mentés egy mappába: mind együtt",
       "oneByOne": "Megosztás egyenként"
     },
     "intro": "A(z) {{category}} összes dokumentuma évek szerint: évente egy PDF, tartalomjegyzékkel (dokumentum, dátum, személy, összeg, oldal) és végösszeggel. Az év a határidő vagy a fizetés éve; ha egyik sincs megadva, a hozzáadás éve.",
@@ -1338,7 +1361,8 @@
   "deadlineReminders": {
     "title": "Közelgő határidő",
     "hiddenBody": "Egy dokumentum lejár: {{date}} ({{distance}}). Nyisd meg a Sottomanót a megtekintéshez.",
-    "body": "{{name}} lejár: {{date}} ({{distance}})"
+    "body": "{{name}} lejár: {{date}} ({{distance}})",
+    "channelName": "Határidő-emlékeztetők"
   },
   "settings": {
     "sections": {
@@ -1352,6 +1376,7 @@
     "alerts": {
       "notificationsOffTitle": "Az értesítések ki vannak kapcsolva",
       "notificationsOffMessage": "Az emlékeztetőkhöz engedélyezd a Sottomano értesítéseit az iPhone Beállításaiban.",
+      "notificationsOffMessage_android": "Az emlékeztetőkhöz engedélyezd a Sottomano értesítéseit a telefon Beállításaiban.",
       "openSettings": "Beállítások megnyitása"
     },
     "lastBackup": {
@@ -1363,7 +1388,9 @@
     },
     "categoryColors": "Kategóriák színei",
     "faceId": "Zárolás Face ID-val",
+    "faceId_android": "Zárolás ujjlenyomattal vagy arccal",
     "faceIdSubtitle": "Az app minden megnyitásakor kéri az arcodat",
+    "faceIdSubtitle_android": "Az app minden megnyitásakor kéri az ujjlenyomatodat vagy az arcodat",
     "hidePreviews": "Előnézetek elrejtése",
     "hidePreviewsSubtitle": "Az értesítések nem mutatják a dokumentumot",
     "notifications": "Értesítések",
@@ -1374,7 +1401,9 @@
     "calendar": "„Sottomano” naptár",
     "notificationsBlocked": "Az értesítések le vannak tiltva",
     "notificationsBlockedSubtitle": "Engedélyezd őket az iPhone Beállításaiban",
+    "notificationsBlockedSubtitle_android": "Engedélyezd őket a telefon Beállításaiban",
     "backupNote": "A biztonsági mentés egy fájl a telefonodon, a Fájlok appban. Bárhová átmásolhatod. A Sottomano internet nélkül is működik.",
+    "backupNote_android": "A biztonsági mentés egy fájl, amelyet a Sottomano tárol a telefonodon. Bárhová átmásolhatod. A Sottomano internet nélkül is működik.",
     "createBackup": "Mentés most",
     "restoreBackup": "Visszaállítás mentésből",
     "help": "Súgó és kapcsolat",
@@ -1434,6 +1463,7 @@
     "remindMe": "Emlékeztess a mentésre",
     "remindMeValue": "Emlékeztess a mentésre: {{value}}",
     "footnote": "A mentés egyetlen fájl, amelyet a választott jelszó véd: dokumentumok, fotók, kártyák, személyek és emlékeztetők. Másold máshová is (Fájlok, iCloud Drive, számítógép), hogy akkor is meglegyen, ha elveszíted a telefonod.",
+    "footnote_android": "A mentés egyetlen fájl, amelyet a választott jelszó véd: dokumentumok, fotók, kártyák, személyek és emlékeztetők. Másold máshová is (Google Drive, számítógép), hogy akkor is meglegyen, ha elveszíted a telefonod.",
     "alerts": {
       "createFailed": "A mentés nem sikerült",
       "copyFailed": "Nem sikerült másolni",
@@ -1487,6 +1517,7 @@
     "details": "Minden határidő egy egész napos esemény „Lejár: cím” néven, a dokumentum egyéb adatai nélkül. Ha a Sottomano emlékeztetői ki vannak kapcsolva, az esemény az emlékeztető napján 9:00-kor jelez; ha be vannak kapcsolva, csak az app jelez, így nem kapsz két értesítést.",
     "allowAccess": "Hozzáférés engedélyezése a Naptárhoz",
     "denied": "A Naptárhoz való hozzáférés el lett utasítva. Az iPhone Beállításaiban bekapcsolhatod.",
+    "denied_android": "A Naptárhoz való hozzáférés el lett utasítva. A telefon Beállításaiban bekapcsolhatod.",
     "openSettings": "Beállítások megnyitása",
     "switchLabel": "Határidők a „Sottomano” naptárban",
     "enabled_one": "{{count}} határidő a „Sottomano” naptárban",
@@ -1497,7 +1528,8 @@
   },
   "calendarSync": {
     "eventTitle": "Lejár: {{title}}",
-    "cannotCreate": "Nem sikerült létrehozni a „Sottomano” naptárt ezen az iPhone-on."
+    "cannotCreate": "Nem sikerült létrehozni a „Sottomano” naptárt ezen az iPhone-on.",
+    "cannotCreate_android": "Nem sikerült létrehozni a „Sottomano” naptárt ezen a telefonon."
   },
   "appearance": {
     "intro": "Az alapkategóriák színei. Az általad létrehozott kategóriák megtartják a saját színüket.",
@@ -1519,12 +1551,14 @@
     "version": "Verzió: {{version}}",
     "privacy": "Adatvédelem",
     "privacyFooter": "Ha bekapcsolod a Naptárat, a határidők a választott iPhone-naptárba kerülnek. Amikor dokumentumot küldesz, te döntöd el, kivel osztod meg.",
+    "privacyFooter_android": "Ha bekapcsolod a Naptárat, a határidők a telefon választott naptárába kerülnek. Amikor dokumentumot küldesz, te döntöd el, kivel osztod meg.",
     "onPhone": "A dokumentumaid a telefonodon maradnak",
     "offline": "Nincs fiók és nincs szerver: offline is működik",
     "noTracking": "Nincs követés és nincsenek hirdetések"
   },
   "terms": {
     "intro": "A teljes felhasználási feltételek az App Store-verzióval együtt jelennek meg. Röviden:",
+    "intro_android": "A teljes felhasználási feltételek a Google Play-verzióval együtt jelennek meg. Röviden:",
     "free_one": "A Sottomano ingyenes legfeljebb {{count}} dokumentumig vagy kártyáig",
     "free_other": "A Sottomano ingyenes legfeljebb {{count}} dokumentumig és kártyáig",
     "oneTime": "A feloldás egyszeri vásárlás, előfizetés nélkül",
@@ -1614,8 +1648,10 @@
     "shareText": "Ajánlom a Sottomanót: a háztartás iratai, kártyái és határidői mindig kéznél, a telefonodon, internet nélkül is.",
     "rateTitle": "Sottomano értékelése",
     "rateMessage": "Értékelést akkor hagyhatsz, amikor a Sottomano megjelenik az App Store-ban.",
+    "rateMessage_android": "Értékelést akkor hagyhatsz, amikor a Sottomano megjelenik a Google Playen.",
     "lockUnavailableTitle": "A zár nem érhető el",
-    "lockUnavailableMessage": "A Sottomano zárolásához jelkód kell az iPhone-odon. Állíts be egyet a Beállítások › Face ID és jelkód menüben, majd próbáld újra."
+    "lockUnavailableMessage": "A Sottomano zárolásához jelkód kell az iPhone-odon. Állíts be egyet a Beállítások › Face ID és jelkód menüben, majd próbáld újra.",
+    "lockUnavailableMessage_android": "A Sottomano zárolásához képernyőzár kell a telefonodon (PIN-kód, minta vagy jelszó). Állíts be egyet a telefon Beállításaiban, majd próbáld újra."
   },
   "a11y": {
     "browse": {
@@ -1731,8 +1767,15 @@
     "subject": "Sottomano – Súgó",
     "footerTitle": "Információ az ügyfélszolgálatnak:",
     "noMailTitle": "Nincs Mail-fiók",
+    "noMailTitle_android": "Nincs e-mail-fiók",
     "noMailMessage": "Írhatsz nekünk ide: {{email}}.",
     "copyAddress": "Cím másolása",
     "copied": "Cím kimásolva"
+  },
+  "discardChanges": {
+    "title": "Elveted a módosításokat?",
+    "message": "A nem mentett módosítások elvesznek.",
+    "keepEditing": "Szerkesztés folytatása",
+    "discard": "Elvetés"
   }
 }

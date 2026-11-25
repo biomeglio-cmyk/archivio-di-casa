@@ -93,6 +93,7 @@
     "autoSubtitle": "Urmează limba telefonului",
     "search": "Caută limbi",
     "autoDetail": "Limba iPhone-ului: {{language}}",
+    "autoDetail_android": "Limba telefonului: {{language}}",
     "noResults": "Nicio limbă pentru „{{query}}”"
   },
   "palettes": {
@@ -337,11 +338,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Mai multe pagini",
-      "text": "Poți scana mai multe pagini la rând: încadrează pagina următoare înainte să atingi Salvează."
+      "text": "Poți scana mai multe pagini la rând: încadrează pagina următoare înainte să atingi Salvează.",
+      "text_android": "Poți scana mai multe pagini la rând: încadrează paginile una după alta, apoi atinge butonul ca să le salvezi pe toate."
     },
     "cardTip": {
       "title": "Culori reale",
-      "text": "Pentru culorile reale ale cardului, atinge butonul de filtre din scaner și alege „Poză”."
+      "text": "Pentru culorile reale ale cardului, atinge butonul de filtre din scaner și alege „Poză”.",
+      "text_android": "Pentru culorile reale ale cardului, atinge butonul de filtre din scaner și alege opțiunea fără filtru."
     },
     "gotIt": "Am înțeles"
   },
@@ -474,6 +477,7 @@
     "password": "Parolă",
     "passwordUnchanged": "•••••••• (neschimbată)",
     "passwordNote": "Parola rămâne doar în Portchei pe iPhone.",
+    "passwordNote_android": "Parola rămâne doar pe acest telefon, criptată de Android.",
     "numberSection": "Numărul documentului",
     "numberPlaceholder": "Ex. RX123456",
     "saveChanges": "Salvează modificările",
@@ -498,6 +502,7 @@
     "flashOff": "Dezactivează blițul",
     "flashOn": "Activează blițul",
     "scanWithIos": "Scanează cu scanerul iOS",
+    "scanWithIos_android": "Scanează cu scanerul Google",
     "tapToScan": "Atinge pentru a scana: găsește singur marginile",
     "permissionTitle": "Este necesar accesul la cameră",
     "permissionText": "Sottomano o folosește doar pentru a fotografia documentele tale.",
@@ -914,7 +919,9 @@
     "unlockWith": {
       "faceId": "Deblochează cu Face ID",
       "touchId": "Deblochează cu Touch ID",
-      "passcode": "Deblochează cu codul de acces"
+      "biometrics": "Deblochează cu amprenta sau fața",
+      "passcode": "Deblochează cu codul de acces",
+      "passcode_android": "Deblochează cu blocarea ecranului"
     },
     "message": "Documentele tale sunt protejate"
   },
@@ -929,6 +936,7 @@
     "editTitle": "Editează parola",
     "newTitle": "Parolă nouă",
     "privacy": "Rămân doar pe acest telefon și se deschid cu Face ID.",
+    "privacy_android": "Rămân doar pe acest telefon și se deschid cu amprenta sau fața.",
     "sections": {
       "what": "Ce salvezi",
       "name": "Nume",
@@ -1011,9 +1019,11 @@
     "hide": "Ascunde",
     "copy": "Copiază",
     "locked": "Vizibilă după Face ID sau codul de acces al iPhone-ului",
+    "locked_android": "Vizibilă după amprentă, față sau blocarea ecranului",
     "wifiQrLabel": "Codul QR al rețelei Wi-Fi",
     "qrHint": "Îl scanează cu camera și se conectează.",
     "qrLocked": "Codul QR conține parola: e vizibil după Face ID sau codul de acces al iPhone-ului.",
+    "qrLocked_android": "Codul QR conține parola: e vizibil după amprentă, față sau blocarea ecranului.",
     "qrNoNetwork": "Adaugă numele rețelei cu Editează pentru a obține codul QR.",
     "showQr": "Afișează codul QR",
     "hideQr": "Ascunde codul QR",
@@ -1155,6 +1165,7 @@
   },
   "unlock": {
     "storeOnly": "Disponibil în versiunea din App Store",
+    "storeOnly_android": "Disponibil în versiunea din Google Play",
     "remainingNone": "Ai folosit toate locurile gratuite.",
     "remaining_one": "Mai poți adăuga {{count}}.",
     "remaining_few": "Mai poți adăuga {{count}}.",
@@ -1242,11 +1253,13 @@
       "whatsapp": "WhatsApp",
       "print": "Tipărește",
       "save": "Salvează în Fișiere",
+      "save_android": "Salvează într-un dosar",
       "copy": "Copiază",
       "other": "Altele"
     },
     "alerts": {
       "savedToFiles": "Salvat în Fișiere",
+      "savedToFiles_android": "Salvat în dosar",
       "imageCopied": "Imagine copiată",
       "textCopied": "Text copiat",
       "firstPageCopied": "Prima pagină a fost copiată: lipește-o într-un mesaj.",
@@ -1264,6 +1277,12 @@
     },
     "includeNote": "Include nota documentului",
     "noNote": "Acest document nu are notă.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Notă copiată",
+      "noteCopiedMessage": "Alege aplicația, apoi lipește nota în mesaj.",
+      "nextTitle": "Partajezi următorul fișier?",
+      "nextMessage": "{{name}} ({{index}} din {{count}})"
+    },
     "frontBackPage": "Fața și versoul pe o pagină",
     "frontBackImage": "Fața și versoul într-o imagine",
     "maxSize": "Dimensiune maximă",
@@ -1308,8 +1327,11 @@
       "prepareFailed": "PDF-ul nu a putut fi pregătit",
       "ready": "PDF gata",
       "noMailTitle": "Mail nu este configurat",
+      "noMailTitle_android": "Niciun cont de e-mail",
       "noMailMessage": "Adaugă un cont în Mail sau salvează PDF-urile în Fișiere.",
+      "noMailMessage_android": "Adaugă un cont de e-mail sau salvează PDF-urile într-un dosar.",
       "savedToFiles": "Salvat în Fișiere",
+      "savedToFiles_android": "Salvate în dosar",
       "sendFailed": "Nu s-a putut trimite"
     },
     "readyMany_one": "{{count}} PDF gata",
@@ -1318,6 +1340,7 @@
     "choices": {
       "email": "Email: toate PDF-urile într-un singur mesaj",
       "save": "Salvează în Fișiere: toate în același dosar",
+      "save_android": "Salvează într-un dosar: toate împreună",
       "oneByOne": "Partajează pe rând"
     },
     "intro": "Toate documentele din {{category}}, împărțite pe ani: câte un PDF pentru fiecare an, cu indexul său (document, dată, persoană, sumă, pagină) și totalul. Anul este cel al termenului sau al plății; dacă niciunul nu e setat, anul în care le-ai adăugat.",
@@ -1403,7 +1426,8 @@
   "deadlineReminders": {
     "title": "Termen apropiat",
     "hiddenBody": "Un document expiră {{date}} ({{distance}}). Deschide Sottomano pentru a-l vedea.",
-    "body": "{{name}} expiră {{date}} ({{distance}})"
+    "body": "{{name}} expiră {{date}} ({{distance}})",
+    "channelName": "Mementouri pentru termene"
   },
   "settings": {
     "sections": {
@@ -1417,6 +1441,7 @@
     "alerts": {
       "notificationsOffTitle": "Notificările sunt dezactivate",
       "notificationsOffMessage": "Pentru a primi mementouri, permite notificările pentru Sottomano în Configurări pe iPhone.",
+      "notificationsOffMessage_android": "Pentru a primi mementouri, permite notificările pentru Sottomano în Setările telefonului.",
       "openSettings": "Deschide Configurări"
     },
     "lastBackup": {
@@ -1429,7 +1454,9 @@
     },
     "categoryColors": "Culorile categoriilor",
     "faceId": "Blocare cu Face ID",
+    "faceId_android": "Blocare cu amprentă sau față",
     "faceIdSubtitle": "Îți cere fața de fiecare dată când deschizi aplicația",
+    "faceIdSubtitle_android": "Îți cere amprenta sau fața de fiecare dată când deschizi aplicația",
     "hidePreviews": "Ascunde previzualizările",
     "hidePreviewsSubtitle": "Notificările nu afișează documentul",
     "notifications": "Notificări",
@@ -1440,7 +1467,9 @@
     "calendar": "Calendarul „Sottomano”",
     "notificationsBlocked": "Notificările sunt blocate",
     "notificationsBlockedSubtitle": "Permite-le în Configurări pe iPhone",
+    "notificationsBlockedSubtitle_android": "Permite-le în Setările telefonului",
     "backupNote": "Backupul este un fișier salvat pe telefon, în aplicația Fișiere. Îl poți copia unde vrei. Sottomano funcționează și fără internet.",
+    "backupNote_android": "Backupul este un fișier salvat în Sottomano, pe telefonul tău. Îl poți copia unde vrei. Sottomano funcționează și fără internet.",
     "createBackup": "Fă backup acum",
     "restoreBackup": "Restaurează dintr-un backup",
     "help": "Ajutor și contact",
@@ -1500,6 +1529,7 @@
     "remindMe": "Amintește-mi să fac backup",
     "remindMeValue": "Amintește-mi să fac backup: {{value}}",
     "footnote": "Backupul este un singur fișier protejat de parola pe care o alegi: documente, poze, carduri, persoane și mementouri. Copiază-l în altă parte (Fișiere, iCloud Drive, un computer) ca să-l ai chiar dacă pierzi telefonul.",
+    "footnote_android": "Backupul este un singur fișier protejat de parola pe care o alegi: documente, poze, carduri, persoane și mementouri. Copiază-l în altă parte (Google Drive, un computer) ca să-l ai chiar dacă pierzi telefonul.",
     "alerts": {
       "createFailed": "Backupul nu a reușit",
       "copyFailed": "Nu s-a putut copia",
@@ -1556,6 +1586,7 @@
     "details": "Fiecare termen este un eveniment de o zi întreagă „Expiră: titlu”, fără alte detalii din document. Dacă mementourile Sottomano sunt dezactivate, evenimentul te anunță la 9:00 în ziua mementoului; dacă sunt activate, te anunță doar aplicația, ca să nu primești două alerte.",
     "allowAccess": "Permite accesul la Calendar",
     "denied": "Accesul la Calendar a fost refuzat. Îl poți activa în Configurări pe iPhone.",
+    "denied_android": "Accesul la Calendar a fost refuzat. Îl poți activa în Setările telefonului.",
     "openSettings": "Deschide Configurări",
     "switchLabel": "Termene în calendarul „Sottomano”",
     "enabled_one": "{{count}} termen în calendarul „Sottomano”",
@@ -1567,7 +1598,8 @@
   },
   "calendarSync": {
     "eventTitle": "Expiră: {{title}}",
-    "cannotCreate": "Calendarul „Sottomano” nu a putut fi creat pe acest iPhone."
+    "cannotCreate": "Calendarul „Sottomano” nu a putut fi creat pe acest iPhone.",
+    "cannotCreate_android": "Calendarul „Sottomano” nu a putut fi creat pe acest telefon."
   },
   "appearance": {
     "intro": "Culorile categoriilor implicite. Categoriile create de tine își păstrează culoarea.",
@@ -1590,12 +1622,14 @@
     "version": "Versiunea {{version}}",
     "privacy": "Confidențialitate",
     "privacyFooter": "Dacă activezi Calendarul, termenele sunt scrise în calendarul iPhone-ului pe care îl alegi. Când trimiți un document, tu decizi cu cine îl partajezi.",
+    "privacyFooter_android": "Dacă activezi Calendarul, termenele sunt scrise în calendarul telefonului pe care îl alegi. Când trimiți un document, tu decizi cu cine îl partajezi.",
     "onPhone": "Documentele tale rămân pe telefon",
     "offline": "Fără cont și fără server: funcționează și offline",
     "noTracking": "Fără urmărire și fără reclame"
   },
   "terms": {
     "intro": "Condițiile complete de utilizare vor fi publicate odată cu versiunea din App Store. Pe scurt:",
+    "intro_android": "Condițiile complete de utilizare vor fi publicate odată cu versiunea din Google Play. Pe scurt:",
     "free_one": "Sottomano este gratuit pentru până la {{count}} document sau card",
     "free_few": "Sottomano este gratuit pentru până la {{count}} documente și carduri",
     "free_other": "Sottomano este gratuit pentru până la {{count}} de documente și carduri",
@@ -1688,8 +1722,10 @@
     "shareText": "Îți recomand Sottomano: documentele casei, cardurile și termenele mereu la îndemână, pe telefon și chiar fără internet.",
     "rateTitle": "Evaluează Sottomano",
     "rateMessage": "Vei putea lăsa o evaluare după ce Sottomano va fi în App Store.",
+    "rateMessage_android": "Vei putea lăsa o evaluare după ce Sottomano va fi în Google Play.",
     "lockUnavailableTitle": "Blocarea nu este disponibilă",
-    "lockUnavailableMessage": "Pentru a bloca Sottomano ai nevoie de un cod de acces pe iPhone. Setează unul în Configurări › Face ID și cod, apoi încearcă din nou."
+    "lockUnavailableMessage": "Pentru a bloca Sottomano ai nevoie de un cod de acces pe iPhone. Setează unul în Configurări › Face ID și cod, apoi încearcă din nou.",
+    "lockUnavailableMessage_android": "Pentru a bloca Sottomano ai nevoie de blocarea ecranului pe telefon (PIN, model sau parolă). Seteaz-o în Setările telefonului, apoi încearcă din nou."
   },
   "a11y": {
     "browse": {
@@ -1808,8 +1844,15 @@
     "subject": "Sottomano – Ajutor",
     "footerTitle": "Informații pentru asistență:",
     "noMailTitle": "Niciun cont Mail",
+    "noMailTitle_android": "Niciun cont de e-mail",
     "noMailMessage": "Ne poți scrie la {{email}}.",
     "copyAddress": "Copiază adresa",
     "copied": "Adresă copiată"
+  },
+  "discardChanges": {
+    "title": "Renunți la modificări?",
+    "message": "Modificările nesalvate se vor pierde.",
+    "keepEditing": "Continuă editarea",
+    "discard": "Renunță"
   }
 }

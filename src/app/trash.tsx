@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { Icon } from '@/components/icon';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -154,6 +155,7 @@ export default function TrashScreen() {
             })}
           </WhiteCard>
         )}
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="left">

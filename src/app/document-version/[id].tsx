@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { ScrollView, StyleSheet } from 'react-native';
 
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { filesLabel, Preview } from '@/components/document-detail';
 import { ThemedText } from '@/components/themed-text';
 import { type Palette, Spacing } from '@/constants/theme';
@@ -58,6 +59,7 @@ export default function DocumentVersionScreen() {
             />
           </>
         )}
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="right">

@@ -6,6 +6,10 @@
  *  2. a t('key') in src/ points to a key that isn't in it.json;
  *  3. a hardcoded user-facing string is left in src/: JSX text, a string in a user-facing prop
  *     (label, title, placeholder, accessibilityLabel…) or Alert, or any string that looks Italian.
+ *  4. an Android variant ("key_android", "key_android_one"…, see src/i18n/index.ts) has no base
+ *     key next to it, uses other {{variables}} than its base, or is called directly with t().
+ *     A variant in it.json must be in every language (like any key); a language may also have a
+ *     variant of its own (German says iPhone where the others say phone).
  *
  * Exceptions: a line with `i18n-ignore` (or the line before it) is skipped; a file with
  * `i18n-ignore-file` is skipped (database seeds and migrations keep their Italian data).
@@ -128,13 +132,36 @@ function compareLocale(lang, map, reference) {
       }
     }
   }
+  // A variant of this language only: allowed when the reference has its base key
+  const ownVariant = (key) => {
+    const base = ANDROID.exec(key)?.[1];
+    return base !== undefined && (ref.plain.has(base) || ref.plurals.has(base));
+  };
   for (const key of own.plain.keys()) {
-    if (!ref.plain.has(key) && !ref.plurals.has(key)) errors.push(`${file}: unknown key "${key}"`);
+    if (!ref.plain.has(key) && !ref.plurals.has(key) && !ownVariant(key)) errors.push(`${file}: unknown key "${key}"`);
   }
   for (const base of own.plurals.keys()) {
-    if (!ref.plurals.has(base) && !ref.plain.has(base)) errors.push(`${file}: unknown plural key "${base}_…"`);
+    if (!ref.plurals.has(base) && !ref.plain.has(base) && !ownVariant(base)) errors.push(`${file}: unknown plural key "${base}_…"`);
   }
+  checkVariants(file, own);
   for (const [key, value] of map) if (String(value).trim() === '') errors.push(`${file}: empty value "${key}"`);
+}
+
+// "a.b_android" (plain, or the base of "a.b_android_one"…) → "a.b"
+const ANDROID = /^(.+)_android$/;
+
+// Every Android variant of a file needs its base key in the same file, with the same {{variables}}
+// ({{count}} aside: plural forms may leave it out)
+function checkVariants(file, own) {
+  const textsOf = (key) => (own.plain.has(key) ? [own.plain.get(key)] : own.plurals.has(key) ? [...own.plurals.get(key).values()] : null);
+  const vars = (texts) => [...new Set(texts.flatMap((text) => variables(text).split(',')).filter((v) => v && v !== 'count'))].sort().join(',');
+  for (const key of [...own.plain.keys(), ...own.plurals.keys()]) {
+    const base = ANDROID.exec(key)?.[1];
+    if (base === undefined) continue;
+    const baseTexts = textsOf(base);
+    if (!baseTexts) errors.push(`${file}: Android variant "${key}" has no base key "${base}"`);
+    else if (vars(textsOf(key)) !== vars(baseTexts)) errors.push(`${file}: "${key}" has other {{variables}} than "${base}"`);
+  }
 }
 
 compareLocale('en', en, it);
@@ -267,6 +294,7 @@ function checkFile(file, reportStrings) {
       const arg = node.arguments[0];
       if (arg && (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg))) {
         if (!keyExists(arg.text)) errors.push(`${where(arg)}: key "${arg.text}" is not in it.json`);
+        else if (/_android(?:_[a-z]+)?$/.test(arg.text)) errors.push(`${where(arg)}: use the base key, not the Android variant "${arg.text}"`);
       } else if (arg && ts.isTemplateExpression(arg)) {
         if (!prefixExists(arg.head.text)) errors.push(`${where(arg)}: no key starts with "${arg.head.text}"`);
       }

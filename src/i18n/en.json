@@ -80,6 +80,7 @@
     "autoSubtitle": "Follows the phone language",
     "search": "Search languages",
     "autoDetail": "iPhone language: {{language}}",
+    "autoDetail_android": "Phone language: {{language}}",
     "noResults": "No languages for “{{query}}”"
   },
   "palettes": {
@@ -317,11 +318,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Multiple pages",
-      "text": "You can scan several pages in a row: frame the next page before tapping Save."
+      "text": "You can scan several pages in a row: frame the next page before tapping Save.",
+      "text_android": "You can scan several pages in a row: keep framing the pages, then tap the button to save them all."
     },
     "cardTip": {
       "title": "True colors",
-      "text": "For the card’s true colors, tap the filters button in the scanner and choose “Photo”."
+      "text": "For the card’s true colors, tap the filters button in the scanner and choose “Photo”.",
+      "text_android": "For the card’s true colors, tap the filters button in the scanner and choose the option with no filter."
     },
     "gotIt": "Got it"
   },
@@ -451,6 +454,7 @@
     "password": "Password",
     "passwordUnchanged": "•••••••• (unchanged)",
     "passwordNote": "The password stays only in the iPhone Keychain.",
+    "passwordNote_android": "The password stays only on this phone, encrypted by Android.",
     "numberSection": "Document number",
     "numberPlaceholder": "E.g. CA12345AB",
     "saveChanges": "Save changes",
@@ -475,6 +479,7 @@
     "flashOff": "Turn off flash",
     "flashOn": "Turn on flash",
     "scanWithIos": "Scan with the iOS scanner",
+    "scanWithIos_android": "Scan with the Google scanner",
     "tapToScan": "Tap to scan: it finds the edges by itself",
     "permissionTitle": "Camera access needed",
     "permissionText": "Sottomano uses it only to photograph your documents.",
@@ -860,7 +865,9 @@
     "unlockWith": {
       "faceId": "Unlock with Face ID",
       "touchId": "Unlock with Touch ID",
-      "passcode": "Unlock with passcode"
+      "biometrics": "Unlock with fingerprint or face",
+      "passcode": "Unlock with passcode",
+      "passcode_android": "Unlock with screen lock"
     },
     "message": "Your documents are protected"
   },
@@ -875,6 +882,7 @@
     "editTitle": "Edit password",
     "newTitle": "New password",
     "privacy": "They stay only on this phone and open with Face ID.",
+    "privacy_android": "They stay only on this phone and open with your fingerprint or face.",
     "sections": {
       "what": "What you’re saving",
       "name": "Name",
@@ -957,9 +965,11 @@
     "hide": "Hide",
     "copy": "Copy",
     "locked": "Visible after Face ID or the iPhone passcode",
+    "locked_android": "Visible after your fingerprint, face or screen lock",
     "wifiQrLabel": "Wi-Fi network QR code",
     "qrHint": "They scan it with the camera and connect.",
     "qrLocked": "The QR code contains the password: it’s visible after Face ID or the iPhone passcode.",
+    "qrLocked_android": "The QR code contains the password: it’s visible after your fingerprint, face or screen lock.",
     "qrNoNetwork": "Add the network name with Edit to get the QR code.",
     "showQr": "Show QR code",
     "hideQr": "Hide QR code",
@@ -1100,6 +1110,7 @@
   },
   "unlock": {
     "storeOnly": "Available in the App Store version",
+    "storeOnly_android": "Available in the Google Play version",
     "remainingNone": "You’ve used all the free slots.",
     "remaining_one": "You can add {{count}} more.",
     "remaining_other": "You can add {{count}} more.",
@@ -1185,11 +1196,13 @@
       "whatsapp": "WhatsApp",
       "print": "Print",
       "save": "Save to Files",
+      "save_android": "Save to a folder",
       "copy": "Copy",
       "other": "More"
     },
     "alerts": {
       "savedToFiles": "Saved to Files",
+      "savedToFiles_android": "Saved to the folder",
       "imageCopied": "Image copied",
       "textCopied": "Text copied",
       "firstPageCopied": "The first page was copied: paste it into a message.",
@@ -1206,6 +1219,12 @@
     },
     "includeNote": "Include the document’s note",
     "noNote": "This document has no note.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Note copied",
+      "noteCopiedMessage": "Choose the app, then paste the note into your message.",
+      "nextTitle": "Share the next file?",
+      "nextMessage": "{{name}} ({{index}} of {{count}})"
+    },
     "frontBackPage": "Front and back on one page",
     "frontBackImage": "Front and back in one image",
     "maxSize": "Maximum size",
@@ -1248,8 +1267,11 @@
       "prepareFailed": "Couldn’t prepare the PDF",
       "ready": "PDF ready",
       "noMailTitle": "Mail isn’t set up",
+      "noMailTitle_android": "No email account",
       "noMailMessage": "Add an account in Mail, or save the PDFs to Files.",
+      "noMailMessage_android": "Add an email account, or save the PDFs to a folder.",
       "savedToFiles": "Saved to Files",
+      "savedToFiles_android": "Saved to the folder",
       "sendFailed": "Couldn’t send"
     },
     "readyMany_one": "{{count}} PDF ready",
@@ -1257,6 +1279,7 @@
     "choices": {
       "email": "Email: all the PDFs in one message",
       "save": "Save to Files: all in the same folder",
+      "save_android": "Save to a folder: all of them together",
       "oneByOne": "Share one at a time"
     },
     "intro": "All the documents in {{category}}, divided by year: one PDF for each year, with its index (document, date, person, amount, page) and the total. The year is that of the deadline or the payment; if neither is set, the year you added them.",
@@ -1338,7 +1361,8 @@
   "deadlineReminders": {
     "title": "Upcoming deadline",
     "hiddenBody": "A document expires {{date}} ({{distance}}). Open Sottomano to see it.",
-    "body": "{{name}} expires {{date}} ({{distance}})"
+    "body": "{{name}} expires {{date}} ({{distance}})",
+    "channelName": "Deadline reminders"
   },
   "settings": {
     "sections": {
@@ -1352,6 +1376,7 @@
     "alerts": {
       "notificationsOffTitle": "Notifications are off",
       "notificationsOffMessage": "To get reminders, allow notifications for Sottomano in the iPhone Settings.",
+      "notificationsOffMessage_android": "To get reminders, allow notifications for Sottomano in the phone Settings.",
       "openSettings": "Open Settings"
     },
     "lastBackup": {
@@ -1363,7 +1388,9 @@
     },
     "categoryColors": "Category colors",
     "faceId": "Lock with Face ID",
+    "faceId_android": "Lock with fingerprint or face",
     "faceIdSubtitle": "Asks for your face every time you open the app",
+    "faceIdSubtitle_android": "Asks for your fingerprint or face every time you open the app",
     "hidePreviews": "Hide previews",
     "hidePreviewsSubtitle": "Notifications don’t show the document",
     "notifications": "Notifications",
@@ -1374,7 +1401,9 @@
     "calendar": "“Sottomano” calendar",
     "notificationsBlocked": "Notifications are blocked",
     "notificationsBlockedSubtitle": "Allow them in the iPhone Settings",
+    "notificationsBlockedSubtitle_android": "Allow them in the phone Settings",
     "backupNote": "The backup is a file saved on your phone, in the Files app. You can copy it wherever you like. Sottomano works without internet too.",
+    "backupNote_android": "The backup is a file saved inside Sottomano, on your phone. You can copy it wherever you like. Sottomano works without internet too.",
     "createBackup": "Back up now",
     "restoreBackup": "Restore from a backup",
     "help": "Help and contact",
@@ -1434,6 +1463,7 @@
     "remindMe": "Remind me to back up",
     "remindMeValue": "Remind me to back up: {{value}}",
     "footnote": "The backup is a single file protected by the password you choose: documents, photos, cards, people and reminders. Copy it elsewhere (Files, iCloud Drive, a computer) so you still have it if you lose your phone.",
+    "footnote_android": "The backup is a single file protected by the password you choose: documents, photos, cards, people and reminders. Copy it elsewhere (Google Drive, a computer) so you still have it if you lose your phone.",
     "alerts": {
       "createFailed": "Backup failed",
       "copyFailed": "Couldn’t copy",
@@ -1487,6 +1517,7 @@
     "details": "Each deadline is an all-day event “Expires: title”, with no other details from the document. If Sottomano’s reminders are off, the event alerts you at 9:00 on the reminder day; if they’re on, only the app alerts you, so you don’t get two alerts.",
     "allowAccess": "Allow access to Calendar",
     "denied": "Access to Calendar was denied. You can turn it on in the iPhone Settings.",
+    "denied_android": "Access to Calendar was denied. You can turn it on in the phone Settings.",
     "openSettings": "Open Settings",
     "switchLabel": "Deadlines in the “Sottomano” calendar",
     "enabled_one": "{{count}} deadline in the “Sottomano” calendar",
@@ -1497,7 +1528,8 @@
   },
   "calendarSync": {
     "eventTitle": "Expires: {{title}}",
-    "cannotCreate": "Couldn’t create the “Sottomano” calendar on this iPhone."
+    "cannotCreate": "Couldn’t create the “Sottomano” calendar on this iPhone.",
+    "cannotCreate_android": "Couldn’t create the “Sottomano” calendar on this phone."
   },
   "appearance": {
     "intro": "The colors of the default categories. Categories you created keep their own color.",
@@ -1519,12 +1551,14 @@
     "version": "Version {{version}}",
     "privacy": "Privacy",
     "privacyFooter": "If you turn on Calendar, deadlines are written to the iPhone calendar you choose. When you send a document, you decide who to share it with.",
+    "privacyFooter_android": "If you turn on Calendar, deadlines are written to the phone calendar you choose. When you send a document, you decide who to share it with.",
     "onPhone": "Your documents stay on your phone",
     "offline": "No account and no server: it works offline too",
     "noTracking": "No tracking and no ads"
   },
   "terms": {
     "intro": "The full terms of use will be published with the App Store version. In short:",
+    "intro_android": "The full terms of use will be published with the Google Play version. In short:",
     "free_one": "Sottomano is free for up to {{count}} document or card",
     "free_other": "Sottomano is free for up to {{count}} documents and cards",
     "oneTime": "Unlocking is a one-time purchase, with no subscription",
@@ -1614,8 +1648,10 @@
     "shareText": "I recommend Sottomano: your household documents, cards and deadlines always at hand, on your phone and even without internet.",
     "rateTitle": "Rate Sottomano",
     "rateMessage": "You’ll be able to leave a rating once Sottomano is on the App Store.",
+    "rateMessage_android": "You’ll be able to leave a rating once Sottomano is on Google Play.",
     "lockUnavailableTitle": "Lock not available",
-    "lockUnavailableMessage": "To lock Sottomano you need a passcode on your iPhone. Set one in Settings › Face ID & Passcode, then try again."
+    "lockUnavailableMessage": "To lock Sottomano you need a passcode on your iPhone. Set one in Settings › Face ID & Passcode, then try again.",
+    "lockUnavailableMessage_android": "To lock Sottomano you need a screen lock on your phone (PIN, pattern or password). Set one in the phone Settings, then try again."
   },
   "a11y": {
     "browse": {
@@ -1731,8 +1767,15 @@
     "subject": "Sottomano – Help",
     "footerTitle": "Information for support:",
     "noMailTitle": "No Mail account",
+    "noMailTitle_android": "No email account",
     "noMailMessage": "You can write to us at {{email}}.",
     "copyAddress": "Copy address",
     "copied": "Address copied"
+  },
+  "discardChanges": {
+    "title": "Discard changes?",
+    "message": "The changes you haven't saved will be lost.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
   }
 }

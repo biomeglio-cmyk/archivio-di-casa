@@ -1,5 +1,24 @@
+/*
+ * Android wording
+ * ---------------
+ * A text can have an Android variant: a sibling key with "_android" after the key name, in the same
+ * object of the locale file. On Android the variant replaces the base text when the texts are
+ * loaded, so every t('key') — in components and outside them — gets the Android wording with no
+ * change at the call site. On iOS the files are used exactly as they are.
+ *
+ *   "passcode": "Sblocca con il codice",
+ *   "passcode_android": "Sblocca con il blocco schermo",
+ *
+ * Plurals: the variant goes on the base key, before the plural suffix, and replaces all the plural
+ * forms of the base ("note_one"/"note_other" ← "note_android_one"/"note_android_other"; a plain
+ * "note_android" also replaces plural forms, and plural forms can replace a plain text).
+ *
+ * A variant in it.json must exist in every language (scripts/check-i18n.js); a language may also
+ * add a variant of its own, e.g. German, which says iPhone where the others just say phone.
+ */
 import { createInstance } from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
 
 import { pluralCategory, pluralCategories } from '@/i18n/plural-rules';
 import { isLanguage, readLanguageSetting, resolveLanguage, type Language } from '@/settings/language';
@@ -24,6 +43,33 @@ if (typeof Intl.PluralRules === 'undefined') {
 
 // The texts of each language, loaded only when needed (Metro evaluates a require lazily)
 type Texts = Record<string, unknown>;
+
+const ANDROID_VARIANT = /^(.+)_android(?:_(zero|one|two|few|many|other))?$/;
+const PLURAL_FORM = /^(.+)_(zero|one|two|few|many|other)$/;
+
+// Android: each "key_android" (or "key_android_one"…) takes the place of "key" (and its plural forms)
+function withAndroidVariants(texts: Texts): Texts {
+  const entries = Object.entries(texts);
+  const replaced = new Set<string>();
+  for (const [key] of entries) {
+    const match = ANDROID_VARIANT.exec(key);
+    if (match) replaced.add(match[1]);
+  }
+  const out: Texts = {};
+  for (const [key, value] of entries) {
+    if (ANDROID_VARIANT.test(key)) continue;
+    if (replaced.has(key) || replaced.has(PLURAL_FORM.exec(key)?.[1] ?? '')) continue;
+    out[key] = value && typeof value === 'object' && !Array.isArray(value) ? withAndroidVariants(value as Texts) : value;
+  }
+  for (const [key, value] of entries) {
+    const match = ANDROID_VARIANT.exec(key);
+    if (match) out[match[2] ? `${match[1]}_${match[2]}` : match[1]] = value;
+  }
+  return out;
+}
+
+const forPlatform = (texts: Texts): Texts => (Platform.OS === 'android' ? withAndroidVariants(texts) : texts);
+
 const LOADERS: Record<Language, () => Texts> = {
   it: () => require('./it.json'),
   en: () => require('./en.json'),
@@ -57,8 +103,8 @@ const startLanguage = resolveLanguage(readLanguageSetting());
 const i18n = createInstance();
 void i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: LOADERS.en() },
-    ...(startLanguage === 'en' ? {} : { [startLanguage]: { translation: LOADERS[startLanguage]() } }),
+    en: { translation: forPlatform(LOADERS.en()) },
+    ...(startLanguage === 'en' ? {} : { [startLanguage]: { translation: forPlatform(LOADERS[startLanguage]()) } }),
   },
   lng: startLanguage,
   fallbackLng: 'en',
@@ -81,7 +127,7 @@ export default i18n;
 // Switches the app language: loads its texts first, then every screen re-renders in place
 export async function changeAppLanguage(language: Language): Promise<void> {
   if (!i18n.hasResourceBundle(language, 'translation')) {
-    i18n.addResourceBundle(language, 'translation', LOADERS[language]());
+    i18n.addResourceBundle(language, 'translation', forPlatform(LOADERS[language]()));
   }
   await i18n.changeLanguage(language);
 }

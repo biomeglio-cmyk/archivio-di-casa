@@ -1,6 +1,7 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 import { t } from '@/i18n';
 
@@ -69,13 +70,16 @@ export function disableAppLock(): void {
   setAppLockEnabled(false);
 }
 
-export type UnlockMethod = 'faceId' | 'touchId' | 'passcode';
+export type UnlockMethod = 'faceId' | 'touchId' | 'biometrics' | 'passcode';
 
-// What unlocks this iPhone, for the label of the button on the lock screen
+// What unlocks this iPhone, for the label of the button on the lock screen.
+// Android: "face" is reported from the hardware, not from what is enrolled, so a phone with a
+// face sensor but only a fingerprint set up would say "face": one neutral "fingerprint or face".
 export async function unlockMethod(): Promise<UnlockMethod> {
   try {
     const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
     const enrolled = await LocalAuthentication.isEnrolledAsync();
+    if (Platform.OS === 'android') return enrolled && types.length > 0 ? 'biometrics' : 'passcode';
     if (enrolled && types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) return 'faceId';
     if (enrolled && types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) return 'touchId';
   } catch {

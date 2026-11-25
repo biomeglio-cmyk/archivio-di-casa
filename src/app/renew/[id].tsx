@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { FilesEditor, filesToSave, type EditableFile } from '@/components/files-editor';
 import { Group, Row } from '@/components/grouped-list';
 import { ThemedText } from '@/components/themed-text';
@@ -106,6 +107,7 @@ function RenewContent({ document, expiresAt }: { document: DocumentDetail; expir
         </Group>
 
         {withScan && <FilesEditor files={pages} category={document.category} onChange={setPages} autoAdd />}
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="left">

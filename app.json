@@ -14,15 +14,18 @@
     "android": {
       "package": "com.wknstudio.sottomano",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FF5D64",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.wknstudio.sottomano",
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.DETECT_SCREEN_CAPTURE"
+        "android.permission.DETECT_SCREEN_CAPTURE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
@@ -64,7 +67,13 @@
           "remindersPermission": false
         }
       ],
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#4A5CF0"
+        }
+      ],
       [
         "expo-local-authentication",
         {

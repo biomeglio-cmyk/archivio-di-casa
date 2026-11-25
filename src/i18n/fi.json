@@ -80,6 +80,7 @@
     "autoSubtitle": "Seuraa puhelimen kieltä",
     "search": "Etsi kieliä",
     "autoDetail": "iPhonen kieli: {{language}}",
+    "autoDetail_android": "Puhelimen kieli: {{language}}",
     "noResults": "Ei kieliä haulla ”{{query}}”"
   },
   "palettes": {
@@ -317,11 +318,13 @@
   "scanDocument": {
     "documentTip": {
       "title": "Useita sivuja",
-      "text": "Voit skannata useita sivuja peräkkäin: rajaa seuraava sivu ennen kuin napautat Tallenna."
+      "text": "Voit skannata useita sivuja peräkkäin: rajaa seuraava sivu ennen kuin napautat Tallenna.",
+      "text_android": "Voit skannata useita sivuja peräkkäin: rajaa sivut yksi kerrallaan ja napauta sitten painiketta tallentaaksesi ne kaikki."
     },
     "cardTip": {
       "title": "Aidot värit",
-      "text": "Saat kortin aidot värit napauttamalla skannerin suodatinpainiketta ja valitsemalla ”Valokuva”."
+      "text": "Saat kortin aidot värit napauttamalla skannerin suodatinpainiketta ja valitsemalla ”Valokuva”.",
+      "text_android": "Saat kortin aidot värit napauttamalla skannerin suodatinpainiketta ja valitsemalla vaihtoehdon ilman suodatinta."
     },
     "gotIt": "Selvä"
   },
@@ -451,6 +454,7 @@
     "password": "Salasana",
     "passwordUnchanged": "•••••••• (ei muutettu)",
     "passwordNote": "Salasana tallennetaan vain iPhonen avainnippuun.",
+    "passwordNote_android": "Salasana pysyy vain tässä puhelimessa Androidin salaamana.",
     "numberSection": "Asiakirjan numero",
     "numberPlaceholder": "Esim. AB1234567",
     "saveChanges": "Tallenna muutokset",
@@ -475,6 +479,7 @@
     "flashOff": "Salama pois",
     "flashOn": "Salama päälle",
     "scanWithIos": "Skannaa iOS-skannerilla",
+    "scanWithIos_android": "Skannaa Googlen skannerilla",
     "tapToScan": "Skannaa napauttamalla: reunat löytyvät itsestään",
     "permissionTitle": "Kameran käyttöoikeus tarvitaan",
     "permissionText": "Sottomano käyttää sitä vain asiakirjojesi kuvaamiseen.",
@@ -860,7 +865,9 @@
     "unlockWith": {
       "faceId": "Avaa Face ID:llä",
       "touchId": "Avaa Touch ID:llä",
-      "passcode": "Avaa pääsykoodilla"
+      "biometrics": "Avaa sormenjäljellä tai kasvoilla",
+      "passcode": "Avaa pääsykoodilla",
+      "passcode_android": "Avaa näytön lukituksella"
     },
     "message": "Asiakirjasi ovat suojassa"
   },
@@ -875,6 +882,7 @@
     "editTitle": "Muokkaa salasanaa",
     "newTitle": "Uusi salasana",
     "privacy": "Ne pysyvät vain tässä puhelimessa ja avautuvat Face ID:llä.",
+    "privacy_android": "Ne pysyvät vain tässä puhelimessa ja avautuvat sormenjäljellä tai kasvoilla.",
     "sections": {
       "what": "Mitä tallennat",
       "name": "Nimi",
@@ -957,9 +965,11 @@
     "hide": "Piilota",
     "copy": "Kopioi",
     "locked": "Näkyy Face ID:n tai iPhonen pääsykoodin jälkeen",
+    "locked_android": "Näkyy sormenjäljen, kasvojen tai näytön lukituksen jälkeen",
     "wifiQrLabel": "Wi-Fi-verkon QR-koodi",
     "qrHint": "He skannaavat sen kameralla ja yhdistävät.",
     "qrLocked": "QR-koodi sisältää salasanan: se näkyy Face ID:n tai iPhonen pääsykoodin jälkeen.",
+    "qrLocked_android": "QR-koodi sisältää salasanan: se näkyy sormenjäljen, kasvojen tai näytön lukituksen jälkeen.",
     "qrNoNetwork": "Lisää verkon nimi Muokkaa-kohdasta saadaksesi QR-koodin.",
     "showQr": "Näytä QR-koodi",
     "hideQr": "Piilota QR-koodi",
@@ -1100,6 +1110,7 @@
   },
   "unlock": {
     "storeOnly": "Saatavilla App Store ‑versiossa",
+    "storeOnly_android": "Saatavilla Google Play ‑versiossa",
     "remainingNone": "Olet käyttänyt kaikki ilmaiset paikat.",
     "remaining_one": "Voit lisätä vielä {{count}}.",
     "remaining_other": "Voit lisätä vielä {{count}}.",
@@ -1185,11 +1196,13 @@
       "whatsapp": "WhatsApp",
       "print": "Tulosta",
       "save": "Tallenna Tiedostoihin",
+      "save_android": "Tallenna kansioon",
       "copy": "Kopioi",
       "other": "Lisää"
     },
     "alerts": {
       "savedToFiles": "Tallennettu Tiedostoihin",
+      "savedToFiles_android": "Tallennettu kansioon",
       "imageCopied": "Kuva kopioitu",
       "textCopied": "Teksti kopioitu",
       "firstPageCopied": "Ensimmäinen sivu kopioitiin: liitä se viestiin.",
@@ -1206,6 +1219,12 @@
     },
     "includeNote": "Liitä asiakirjan muistiinpano",
     "noNote": "Tässä asiakirjassa ei ole muistiinpanoa.",
+    "shareAndroid": {
+      "noteCopiedTitle": "Muistiinpano kopioitu",
+      "noteCopiedMessage": "Valitse sovellus ja liitä muistiinpano sitten viestiin.",
+      "nextTitle": "Jaetaanko seuraava tiedosto?",
+      "nextMessage": "{{name}} ({{index}}/{{count}})"
+    },
     "frontBackPage": "Etu- ja takapuoli samalle sivulle",
     "frontBackImage": "Etu- ja takapuoli samaan kuvaan",
     "maxSize": "Enimmäiskoko",
@@ -1248,8 +1267,11 @@
       "prepareFailed": "PDF:n valmistelu epäonnistui",
       "ready": "PDF valmis",
       "noMailTitle": "Mailia ei ole määritetty",
+      "noMailTitle_android": "Ei sähköpostitiliä",
       "noMailMessage": "Lisää tili Mailiin tai tallenna PDF:t Tiedostoihin.",
+      "noMailMessage_android": "Lisää sähköpostitili tai tallenna PDF:t kansioon.",
       "savedToFiles": "Tallennettu Tiedostoihin",
+      "savedToFiles_android": "Tallennettu kansioon",
       "sendFailed": "Lähetys epäonnistui"
     },
     "readyMany_one": "{{count}} PDF valmiina",
@@ -1257,6 +1279,7 @@
     "choices": {
       "email": "Sähköposti: kaikki PDF:t yhdessä viestissä",
       "save": "Tallenna Tiedostoihin: kaikki samaan kansioon",
+      "save_android": "Tallenna kansioon: kaikki yhdessä",
       "oneByOne": "Jaa yksi kerrallaan"
     },
     "intro": "Kaikki kategorian {{category}} asiakirjat vuosittain jaettuina: yksi PDF kultakin vuodelta luetteloineen (asiakirja, päivämäärä, henkilö, summa, sivu) ja loppusummineen. Vuosi on eräpäivän tai maksun vuosi; jos kumpaakaan ei ole, lisäysvuosi.",
@@ -1338,7 +1361,8 @@
   "deadlineReminders": {
     "title": "Lähestyvä eräpäivä",
     "hiddenBody": "Asiakirja vanhenee {{date}} ({{distance}}). Avaa Sottomano nähdäksesi sen.",
-    "body": "{{name}} vanhenee {{date}} ({{distance}})"
+    "body": "{{name}} vanhenee {{date}} ({{distance}})",
+    "channelName": "Eräpäivämuistutukset"
   },
   "settings": {
     "sections": {
@@ -1352,6 +1376,7 @@
     "alerts": {
       "notificationsOffTitle": "Ilmoitukset ovat pois päältä",
       "notificationsOffMessage": "Saat muistutukset sallimalla Sottomanon ilmoitukset iPhonen Asetuksissa.",
+      "notificationsOffMessage_android": "Saat muistutukset sallimalla Sottomanon ilmoitukset puhelimen Asetuksissa.",
       "openSettings": "Avaa Asetukset"
     },
     "lastBackup": {
@@ -1363,7 +1388,9 @@
     },
     "categoryColors": "Kategorioiden värit",
     "faceId": "Lukitse Face ID:llä",
+    "faceId_android": "Lukitse sormenjäljellä tai kasvoilla",
     "faceIdSubtitle": "Kysyy kasvojasi aina, kun avaat apin",
+    "faceIdSubtitle_android": "Kysyy sormenjälkeä tai kasvoja aina, kun avaat apin",
     "hidePreviews": "Piilota esikatselut",
     "hidePreviewsSubtitle": "Ilmoitukset eivät näytä asiakirjaa",
     "notifications": "Ilmoitukset",
@@ -1374,7 +1401,9 @@
     "calendar": "”Sottomano”-kalenteri",
     "notificationsBlocked": "Ilmoitukset on estetty",
     "notificationsBlockedSubtitle": "Salli ne iPhonen Asetuksissa",
+    "notificationsBlockedSubtitle_android": "Salli ne puhelimen Asetuksissa",
     "backupNote": "Varmuuskopio on puhelimeen Tiedostot-appiin tallennettu tiedosto. Voit kopioida sen minne haluat. Sottomano toimii myös ilman internetiä.",
+    "backupNote_android": "Varmuuskopio on tiedosto, joka tallennetaan Sottomanoon puhelimessasi. Voit kopioida sen minne haluat. Sottomano toimii myös ilman internetiä.",
     "createBackup": "Varmuuskopioi nyt",
     "restoreBackup": "Palauta varmuuskopiosta",
     "help": "Ohjeet ja yhteystiedot",
@@ -1434,6 +1463,7 @@
     "remindMe": "Muistuta varmuuskopioinnista",
     "remindMeValue": "Muistuta varmuuskopioinnista: {{value}}",
     "footnote": "Varmuuskopio on yksi tiedosto, jonka suojaa valitsemasi salasana: asiakirjat, kuvat, kortit, henkilöt ja muistutukset. Kopioi se muualle (Tiedostot, iCloud Drive, tietokone), niin se säilyy, vaikka kadottaisit puhelimen.",
+    "footnote_android": "Varmuuskopio on yksi tiedosto, jonka suojaa valitsemasi salasana: asiakirjat, kuvat, kortit, henkilöt ja muistutukset. Kopioi se muualle (Google Drive, tietokone), niin se säilyy, vaikka kadottaisit puhelimen.",
     "alerts": {
       "createFailed": "Varmuuskopiointi epäonnistui",
       "copyFailed": "Kopiointi epäonnistui",
@@ -1487,6 +1517,7 @@
     "details": "Jokainen eräpäivä on koko päivän tapahtuma ”Vanhenee: otsikko” ilman muita asiakirjan tietoja. Jos Sottomanon muistutukset ovat pois päältä, tapahtuma hälyttää klo 9.00 muistutuspäivänä; jos ne ovat päällä, vain appi hälyttää, jotta et saa kahta hälytystä.",
     "allowAccess": "Salli Kalenterin käyttö",
     "denied": "Kalenterin käyttö estettiin. Voit sallia sen iPhonen Asetuksissa.",
+    "denied_android": "Kalenterin käyttö estettiin. Voit sallia sen puhelimen Asetuksissa.",
     "openSettings": "Avaa Asetukset",
     "switchLabel": "Eräpäivät ”Sottomano”-kalenteriin",
     "enabled_one": "{{count}} eräpäivä ”Sottomano”-kalenterissa",
@@ -1497,7 +1528,8 @@
   },
   "calendarSync": {
     "eventTitle": "Vanhenee: {{title}}",
-    "cannotCreate": "”Sottomano”-kalenteria ei voitu luoda tähän iPhoneen."
+    "cannotCreate": "”Sottomano”-kalenteria ei voitu luoda tähän iPhoneen.",
+    "cannotCreate_android": "”Sottomano”-kalenteria ei voitu luoda tähän puhelimeen."
   },
   "appearance": {
     "intro": "Oletuskategorioiden värit. Itse luomasi kategoriat säilyttävät oman värinsä.",
@@ -1519,12 +1551,14 @@
     "version": "Versio {{version}}",
     "privacy": "Yksityisyys",
     "privacyFooter": "Jos otat Kalenterin käyttöön, eräpäivät kirjoitetaan valitsemaasi iPhonen kalenteriin. Kun lähetät asiakirjan, päätät itse, kenen kanssa jaat sen.",
+    "privacyFooter_android": "Jos otat Kalenterin käyttöön, eräpäivät kirjoitetaan valitsemaasi puhelimen kalenteriin. Kun lähetät asiakirjan, päätät itse, kenen kanssa jaat sen.",
     "onPhone": "Asiakirjasi pysyvät puhelimessasi",
     "offline": "Ei tiliä eikä palvelinta: toimii myös offline-tilassa",
     "noTracking": "Ei seurantaa eikä mainoksia"
   },
   "terms": {
     "intro": "Täydelliset käyttöehdot julkaistaan App Store ‑version yhteydessä. Lyhyesti:",
+    "intro_android": "Täydelliset käyttöehdot julkaistaan Google Play ‑version yhteydessä. Lyhyesti:",
     "free_one": "Sottomano on ilmainen enintään {{count}} asiakirjalle tai kortille",
     "free_other": "Sottomano on ilmainen enintään {{count}} asiakirjalle ja kortille",
     "oneTime": "Avaaminen on kertaostos ilman tilausta",
@@ -1614,8 +1648,10 @@
     "shareText": "Suosittelen Sottomanoa: kodin asiakirjat, kortit ja eräpäivät aina käden ulottuvilla, puhelimessa ja ilman internetiäkin.",
     "rateTitle": "Arvioi Sottomano",
     "rateMessage": "Voit antaa arvion, kun Sottomano on App Storessa.",
+    "rateMessage_android": "Voit antaa arvion, kun Sottomano on Google Playssa.",
     "lockUnavailableTitle": "Lukitus ei ole käytettävissä",
-    "lockUnavailableMessage": "Sottomanon lukitseminen vaatii iPhoneen pääsykoodin. Aseta se kohdassa Asetukset › Face ID ja pääsykoodi ja yritä uudelleen."
+    "lockUnavailableMessage": "Sottomanon lukitseminen vaatii iPhoneen pääsykoodin. Aseta se kohdassa Asetukset › Face ID ja pääsykoodi ja yritä uudelleen.",
+    "lockUnavailableMessage_android": "Sottomanon lukitseminen vaatii puhelimeen näytön lukituksen (PIN-koodi, kuvio tai salasana). Ota se käyttöön puhelimen Asetuksissa ja yritä uudelleen."
   },
   "a11y": {
     "browse": {
@@ -1731,8 +1767,15 @@
     "subject": "Sottomano – Ohje",
     "footerTitle": "Tiedot tukea varten:",
     "noMailTitle": "Ei Mail-tiliä",
+    "noMailTitle_android": "Ei sähköpostitiliä",
     "noMailMessage": "Voit kirjoittaa meille osoitteeseen {{email}}.",
     "copyAddress": "Kopioi osoite",
     "copied": "Osoite kopioitu"
+  },
+  "discardChanges": {
+    "title": "Hylätäänkö muutokset?",
+    "message": "Tallentamattomat muutokset menetetään.",
+    "keepEditing": "Jatka muokkausta",
+    "discard": "Hylkää"
   }
 }

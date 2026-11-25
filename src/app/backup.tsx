@@ -9,7 +9,7 @@ import type { SFSymbol } from 'expo-symbols';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { announce } from '@/a11y/accessibility';
@@ -47,6 +47,7 @@ import { BRAND_COLOR, DANGER_COLOR, GRADIENT_END, GRADIENT_START } from '@/const
 import { type Palette, softTint, Spacing } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { formatBytes } from '@/send/send-preferences';
+import { useAndroidBack } from '@/hooks/use-android-back';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { t, useI18n } from '@/i18n';
 import { intlLocale } from '@/i18n/format';
@@ -126,6 +127,12 @@ export default function BackupScreen() {
   }, [action]);
 
   const working = step.kind === 'working';
+  // Android back (button or gesture): ignored while working (gestureEnabled: false is iOS-only); on the
+  // password steps it goes back to the start of the page, like the back button on screen
+  useAndroidBack(step.kind !== 'idle', () => {
+    if (!working) reset();
+    return true;
+  });
 
   // VoiceOver: each phase of the work ("Protezione con la password…", "Creazione…", "Ripristino…")
   const workingLabel = step.kind === 'working' ? step.label : null;
@@ -479,7 +486,7 @@ export default function BackupScreen() {
           style={styles.screen}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[styles.content, { paddingTop: 24, paddingBottom: insets.bottom + 40 }]}>
+          contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? insets.top + 24 : 24, paddingBottom: insets.bottom + 40 }]}>
           <View>
             {!working && (
               <RoundIconButton

@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
 
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { FilesEditor, filesToSave, fromExisting, type EditableFile } from '@/components/files-editor';
 import { type Palette, Spacing } from '@/constants/theme';
 import { getDocumentDetail, listDocumentFiles, saveDocumentPages } from '@/db/documents';
@@ -57,6 +58,7 @@ function PagesContent({ document, savedFiles }: { document: DocumentDetail; save
     <>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <FilesEditor files={files} category={document.category} onChange={setFiles} autoAdd />
+        <AndroidBottomInset />
       </ScrollView>
 
       <Stack.Toolbar placement="left">

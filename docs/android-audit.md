@@ -1,5 +1,7 @@
 # Android readiness audit (step 1)
 
+> **Update 2026-11-25:** the items of §7 have been fixed on `feature/android`. See the status in §7. The sections below describe the state *before* the fixes.
+
 Audit of the whole codebase for a first Android build. Status on 2026-11-25: Expo SDK 58 (expo ~58.0.25, React Native 0.88, expo-router ~58). The app has been built and tested only on iPhone in Expo Go.
 
 Every finding was checked against the code in `src/` and against the installed libraries in `node_modules` (`.d.ts` `@platform` tags, Kotlin sources, config plugins). None of it has been run on an Android device yet. Items marked *(to verify on device)* are reasoned from the sources only.
@@ -327,28 +329,87 @@ Expo Go on Android can run the JS for quick checks, because all the modules we u
 
 ---
 
-## 7. Work list, by priority
+## 7. Work list, by priority — status
+
+Fixed on `feature/android` on 2026-11-25, with one commit per step. Everything Android-specific sits behind `Platform.OS === 'android'` or in a `.android.tsx` file, so iPhone behaviour is unchanged. The one deliberate exception is item 2, where both platforms now use our own sheet. The tsc, lint, check:i18n and check:icons checks pass, and Android and iOS bundles export. **Nothing has been run on an Android device yet**: the "verify" notes below are still open.
 
 **Blockers (crash, security, or the app is unusable):**
-1. SF Symbols → add a Material map for every icon (about 158 uses).
-2. `ActionSheetIOS` / `Alert.prompt` crash → use our own action sheet and an input dialog.
-3. App lock: it does not cover the app, back bypasses it, and Recents shows documents.
-4. Password clipboard: never cleared, and shown in the preview.
-5. Keyboard covers the form fields.
-6. Home and header-less modals draw under the status bar.
-7. Notifications: `setBadgeCountAsync(0)` wipes reminders.
+
+1. ✅ **SF Symbols.**
+   - One `Icon` component (`src/components/icon.tsx` and `icon.android.tsx`) and one map, `src/constants/android-icons.ts` (133 symbols, Material Symbols outlined or filled).
+   - `npm run check:icons` fails when a symbol has no Android glyph.
+   - iOS still draws `SymbolView`. The Material Symbols fonts ship only in the Android bundle.
+2. ✅ **ActionSheetIOS / Alert.prompt.**
+   - `chooseAction()` and `promptText()` (`src/utils/action-sheet.ts`) are drawn by `<DialogHost />`, using our ActionSheet and a text dialog in the app's style, on both platforms.
+   - The ActionSheet and the quick menu now run the chosen action on Android, where RN `Modal` has no `onDismiss`. Before this, no choice in those sheets did anything on Android.
+   - Long lists scroll inside the sheet.
+3. ✅ **App lock.**
+   - On Android it is a full-screen `Modal`, its own window above sheets, and back can't close it.
+   - FLAG_SECURE (expo-screen-capture) is on whenever the lock is enabled, so Recents shows nothing. Screenshots are blocked meanwhile too. The flag can't wait until the app is locked, because Android takes the Recents thumbnail before the app can cover itself.
+   - Media permissions added by expo-screen-capture are blocked in `app.json`.
+4. ✅ **Password clipboard.**
+   - `copyPassword()` (`src/security/copy-password.ts`) uses `isSensitive` and clears the clipboard after 60 s, if it still holds our copy.
+   - The check runs again on return to the foreground. If Android kills the app first, Android 13+ clears the clipboard by itself later.
+5. ✅ **Keyboard.** `KeyboardAvoider` (KeyboardAvoidingView `padding`, Android only) wraps the 6 forms. *Verify* that the focused field is scrolled into view.
+6. ✅ **Status bar.**
+   - Home, category-form, person-form, unlock and backup add the top inset on Android.
+   - Screens under a native header get `AndroidBottomInset`.
+   - The root window background follows the theme.
+7. ✅ **Notifications.** `setBadgeCountAsync` is never called on Android.
 
 **Broken features:**
-8. Calendar sync cannot create the calendar; all-day dates may shift.
-9. Sharing documents (RN `Share` drops files), "Salva su File" (SAF), and printing photos.
-10. The PDF fallback viewer for protected PDFs, and `onRenderProcessGone` for the pdf.js WebView.
-11. Back discards new/edit forms and leaves a backup mid-run; the camera Modal ignores back.
-12. The time picker in Settings; the toast position.
-13. Notification channel, notification icon, and brightness restore.
-14. In-app purchase on Google Play.
+
+8. ✅ **Calendar.**
+   - The local «Sottomano» calendar is created with `createCalendarAsync` and a local source.
+   - All-day events use UTC dates and the UTC time zone. *Verify* the day and the 9:00 alarm in Google Calendar and Samsung Calendar.
+9. ✅ **Sharing, saving, printing.**
+   - **Sharing:** `Sharing.shareAsync` for each file. A note is copied to the clipboard first, and with several files the user confirms each next one.
+   - **Saving:** "Salva in una cartella" writes into the SAF folder with `createFile`, and handles name clashes.
+   - **Printing:** photos are embedded as base64.
+   - *Verify* all three on a device.
+10. ✅ **PDF.**
+    - The fallback for protected or damaged PDFs on Android shows the PDF icon, the note and "Apri con…".
+    - `onRenderProcessGone` restarts the pdf.js WebView.
+11. ✅ **Back button.**
+    - "Uscire senza salvare?" on Android in the document, password, card, category and person forms, when there are changes.
+    - Back is ignored while a backup or restore is running, and during a delete.
+    - The camera Modal closes on back.
+    - Onboarding goes back one page, and leaves the app from the first page on first launch.
+12. ✅ **Time picker and toast.**
+    - On Android the time picker is the Material time dialog, opened from the row.
+    - The toast floats above the screens. ⚠️ It cannot sit above RN Modals, which are separate windows on Android.
+13. ✅ **Notification channel and icon, brightness.**
+    - A `deadlines` channel with a localized name, and `channelId` on every reminder.
+    - A monochrome notification icon and color.
+    - `restoreSystemBrightnessAsync` restores the brightness.
+14. ⏳ **In-app purchase: open, not Android-specific.**
+    - The purchase isn't implemented on iOS either: `FREE_LIMIT_ENFORCED = false`, and "Sblocca" says it is available only in the store build.
+    - It needs a cross-platform IAP library (Play Billing plus StoreKit), a development build, and products in both stores.
 
 **Cosmetic / polish:**
-15. Adaptive icon (still the Expo template), splash check.
-16. Tab bar colors and the "+" icon, floating bar offsets, root background color, navigation-bar contrast.
-17. iOS wording in 24 languages (Face ID, iPhone, iCloud, App Store, scanner tips).
-18. Splash shadow, sheet grabber, Greek font fallback, font padding, TalkBack modality, photo order.
+
+15. ✅ **Adaptive icon.**
+    - Foreground, background and monochrome are generated from the iOS icon: the white glyph on the coral gradient, as on the iPhone.
+    - Background color #FF5D64; the notification icon is new.
+    - The splash glyph fits the Android 12 circular mask.
+    - ⚠️ The iOS icon (coral) and the splash and design guide (blue) disagree on both platforms, as before.
+16. ✅ **Tab bar and floating bars.**
+    - The tab bar uses our palette: no Material You colors, icons only.
+    - The "+" is the blue circle image.
+    - The floating bar offsets and the space under the content follow Android's tab layout.
+    - ⏳ The navigation-bar button color on dark full-screen pages needs `expo-navigation-bar`, which is not installed. The system contrast scrim covers it for now.
+17. ✅ **Wording.**
+    - An Android variant is a `<key>_android` sibling, applied when the language loads, on Android only (see `src/i18n/index.ts`). check-i18n validates the variants.
+    - 29 keys have variants in all 24 languages, plus 19 German-only variants for "iPhone" → "Smartphone".
+    - Covered: Face ID → "impronta o volto", the Keychain, iCloud and the Files app, the App Store, and the scanner tips. The lock button says "Sblocca con impronta o volto" or "con il blocco schermo".
+18. ✅ **Text polish.**
+    - Android splash shadow: `filter: drop-shadow`, Android 12+.
+    - `includeFontPadding: false`.
+    - Greek uses the system font on Android. ⚠️ Native header titles still mix fonts in Greek.
+    - TalkBack modality: react-native-screens already hides the screens under a transparent modal.
+    - Accepted as is: the formSheet has no grabber, and the photo order follows the picker.
+
+Also still open:
+- PBKDF2 speed on mid-range phones. The iteration count stays at 210,000.
+- The `slug` and `scheme` names.
+- The proposed `ios.bundleIdentifier`.

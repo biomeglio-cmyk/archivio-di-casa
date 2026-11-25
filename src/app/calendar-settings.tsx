@@ -2,6 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { announce } from '@/a11y/accessibility';
 import { getCalendarSettings, type CalendarSettings } from '@/calendar/calendar-settings';
 import {
@@ -135,6 +136,7 @@ export default function CalendarSettingsSheet() {
           )}
         </>
       )}
+      <AndroidBottomInset />
     </ScrollView>
   );
 }

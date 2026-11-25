@@ -239,6 +239,12 @@ export function PdfRendererHost() {
           reset();
           setGeneration((g) => g + 1);
         }}
+        // Android: the renderer process crashed or was killed (memory). Handling it keeps the app
+        // alive; then the same restart as on iOS, so the next PDF doesn't time out.
+        onRenderProcessGone={() => {
+          reset();
+          setGeneration((g) => g + 1);
+        }}
         javaScriptEnabled
         scrollEnabled={false}
         style={styles.web}

@@ -26,7 +26,7 @@ import { NoBreakText } from '@/components/tile-title';
 import { Text } from '@/components/text';
 import { TileGrid, TileScrollView } from '@/components/tile-grid';
 import { WhiteCard } from '@/components/white-card';
-import { type Palette, Spacing, tintedShadow } from '@/constants/theme';
+import { type Palette, Spacing, tintedShadow, floatingBarBottom, FLOATING_BAR_ROOM } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { isOtherCategory } from '@/db/categories';
 import { saveDocumentOrder } from '@/db/documents';
@@ -222,7 +222,7 @@ export function FolderScreen({ category, documents }: Props) {
         ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: Spacing.belowContent }]}>
+        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: Spacing.belowContent + (selection.selecting ? FLOATING_BAR_ROOM : 0) }]}>
         <View style={styles.header}>
           <RoundIconButton
             symbol="chevron.left"
@@ -449,7 +449,7 @@ export function FolderScreen({ category, documents }: Props) {
       </TileScrollView>
 
       {selection.selecting && (
-        <View style={[styles.sendBar, { bottom: insets.bottom + 90 }]}>
+        <View style={[styles.sendBar, { bottom: floatingBarBottom(insets.bottom) }]}>
           <PrimaryButton
             label={t('folderScreen.sendTogether', { count: selectedIds.length })}
             symbol="square.and.arrow.up"

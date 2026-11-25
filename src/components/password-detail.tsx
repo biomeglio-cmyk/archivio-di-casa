@@ -16,6 +16,7 @@ import { showToast } from '@/components/toast';
 import { RoundIconButton } from '@/components/round-icon-button';
 import { Switch } from '@/components/switch';
 import { Text } from '@/components/text';
+import { copyPassword } from '@/security/copy-password';
 import { WhiteCard } from '@/components/white-card';
 import { PASSWORD_INK, PASSWORD_TINT, typeMeta, typeName } from '@/constants/password-options';
 import { type Palette, Spacing } from '@/constants/theme';
@@ -32,7 +33,6 @@ import { passwordStrength, wifiQrPayload } from '@/utils/password-tools';
 import { PIN_TINT } from '@/constants/brand';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 
-const CLIPBOARD_SECONDS = 60;
 
 // The detail of a Password entry, in the style of Nuova password: the preview, name and type,
 // ACCESSO (user or network; the password masked, Mostra / Copia after Face ID or the passcode,
@@ -97,9 +97,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
   async function copy() {
     const value = shown ?? (await unlocked(t(`passwordDetail.copyPrompt.${info.type}`)));
     if (value === null) return;
-    await Clipboard.setStringAsync(value, {
-      ios: { localOnly: true, expiresAt: new Date(Date.now() + CLIPBOARD_SECONDS * 1000) },
-    });
+    await copyPassword(value);
     Alert.alert(t('passwordDetail.copiedTitle'), t('passwordDetail.copiedMessage'));
   }
 

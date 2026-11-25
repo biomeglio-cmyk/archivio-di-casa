@@ -1,9 +1,9 @@
-import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { announce } from '@/a11y/accessibility';
 
 import { Text } from '@/components/text';
+import { copyPassword } from '@/security/copy-password';
 import { ThemedText } from '@/components/themed-text';
 import { WhiteCard } from '@/components/white-card';
 import { BRAND_COLOR } from '@/constants/brand';
@@ -13,7 +13,6 @@ import { readPassword } from '@/security/password-vault';
 import { useI18n } from '@/i18n';
 import { type Palette } from '@/constants/theme';
 
-const CLIPBOARD_SECONDS = 60;
 
 type Props = {
   documentId: number;
@@ -60,9 +59,7 @@ export function PasswordCard({ documentId, username }: Props) {
   async function copy() {
     const value = await unlockedPassword(t('passwordCard.copyPrompt'));
     if (value === null) return;
-    await Clipboard.setStringAsync(value, {
-      ios: { localOnly: true, expiresAt: new Date(Date.now() + CLIPBOARD_SECONDS * 1000) },
-    });
+    await copyPassword(value);
     Alert.alert(t('passwordCard.copiedTitle'), t('passwordCard.copiedMessage'));
   }
 

@@ -1,10 +1,10 @@
-import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
+import { copyPassword } from '@/security/copy-password';
 import { useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,7 +55,6 @@ import { chooseAction } from '@/utils/action-sheet';
 import { generatePassword, passwordStrength, wheelHex } from '@/utils/password-tools';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 
-const CLIPBOARD_SECONDS = 60;
 
 type ImageChange = { kind: 'keep' } | { kind: 'new'; uri: string; source: 'scan' | 'gallery' } | { kind: 'remove' };
 
@@ -157,9 +156,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
     let value = password;
     if (keepsSaved) value = (await savedPassword(t('passwordForm.copyPrompt'))) ?? '';
     if (!value) return;
-    await Clipboard.setStringAsync(value, {
-      ios: { localOnly: true, expiresAt: new Date(Date.now() + CLIPBOARD_SECONDS * 1000) },
-    });
+    await copyPassword(value);
     Alert.alert(t('passwordForm.copiedTitle'), t('passwordForm.copiedMessage'));
   }
 

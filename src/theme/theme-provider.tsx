@@ -24,8 +24,10 @@ type ThemeState = {
 
 export const ThemeContext = createContext<ThemeState>({ palette: LIGHT, mode: 'auto', setMode: () => undefined });
 
-// Tells iOS the scheme, so the tab bar, the sheets and the alerts follow it too
+// Tells iOS the scheme, so the tab bar, the sheets and the alerts follow it too. Missing in
+// react-native-web, where the app may be evaluated at build time (web export): skipped there.
 function applyToSystem(mode: ThemeMode) {
+  if (typeof Appearance.setColorScheme !== 'function') return;
   Appearance.setColorScheme(mode === 'auto' ? 'unspecified' : mode);
 }
 

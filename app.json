@@ -30,7 +30,7 @@
       ]
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -96,6 +96,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "40082dff-739e-40fb-8ca2-bd2bd8f16335"
+      }
+    },
+    "owner": "archiviodellacasa"
   }
 }

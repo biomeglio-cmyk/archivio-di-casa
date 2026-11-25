@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { ToastSlot } from '@/components/toast';
 import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { Icon } from '@/components/icon';
@@ -81,6 +82,8 @@ export function BarcodeFullScreen({ barcode, uri, value, visible, onClose }: Ful
           <Icon name="xmark.circle.fill" tintColor="#6E6E73" size={32} />
         </View>
       </Pressable>
+      {/* Android: "Copiato" and other toasts above this Modal's window */}
+      <ToastSlot />
     </Modal>
   );
 }

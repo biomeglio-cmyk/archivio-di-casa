@@ -377,12 +377,12 @@ Fixed on `feature/android` on 2026-11-25, with one commit per step. Everything A
     - Onboarding goes back one page, and leaves the app from the first page on first launch.
 12. ✅ **Time picker and toast.**
     - On Android the time picker is the Material time dialog, opened from the row.
-    - The toast floats above the screens. ⚠️ It cannot sit above RN Modals, which are separate windows on Android.
+    - The toast floats above the screens and, on Android, also above open RN Modals (choice sheet, quick menu, text prompt, barcode, camera): each Modal holds a `<ToastSlot />` and the toast is drawn in the topmost open one.
 13. ✅ **Notification channel and icon, brightness.**
     - A `deadlines` channel with a localized name, and `channelId` on every reminder.
     - A monochrome notification icon and color.
     - `restoreSystemBrightnessAsync` restores the brightness.
-14. ⏳ **In-app purchase: open, not Android-specific.**
+14. ⏳ **In-app purchase: postponed (decision of 2026-11-25), not Android-specific.**
     - The purchase isn't implemented on iOS either: `FREE_LIMIT_ENFORCED = false`, and "Sblocca" says it is available only in the store build.
     - It needs a cross-platform IAP library (Play Billing plus StoreKit), a development build, and products in both stores.
 

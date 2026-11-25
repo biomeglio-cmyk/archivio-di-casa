@@ -1,4 +1,5 @@
 import { Icon } from '@/components/icon';
+import { ToastSlot } from '@/components/toast';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -131,6 +132,8 @@ export function QuickActionMenu({ target, onClose }: { target: QuickMenuTarget |
           </View>
         </View>
       )}
+      {/* Android: "Copiato" and other toasts above this Modal's window */}
+      <ToastSlot />
     </Modal>
   );
 }

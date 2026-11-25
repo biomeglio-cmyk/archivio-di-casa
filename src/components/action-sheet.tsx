@@ -1,4 +1,5 @@
 import type { SFSymbol } from 'expo-symbols';
+import { ToastSlot } from '@/components/toast';
 import { Icon } from '@/components/icon';
 import { useEffect, useRef } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -119,6 +120,8 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose, onDism
           </ScrollView>
         </View>
       </View>
+      {/* Android: "Copiato" and other toasts above this Modal's window */}
+      <ToastSlot />
     </Modal>
   );
 }

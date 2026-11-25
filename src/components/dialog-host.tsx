@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ToastSlot } from '@/components/toast';
 import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
@@ -125,6 +126,8 @@ function PromptDialog({ visible, title, message, initialValue, confirmLabel, onD
         </Animated.View>
       </Animated.View>
       </KeyboardAvoidingView>
+      {/* Android: "Copiato" and other toasts above this Modal's window */}
+      <ToastSlot />
     </Modal>
   );
 }

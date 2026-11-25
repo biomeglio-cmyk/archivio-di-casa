@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { ToastSlot } from '@/components/toast';
 import { Icon } from '@/components/icon';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -211,6 +212,8 @@ export function FilesEditor({ files, category, onChange, autoAdd = false }: Prop
             onCancel={() => setCamera(false)}
           />
         )}
+        {/* Android: "Copiato" and other toasts above this Modal's window */}
+        <ToastSlot />
       </Modal>
     </View>
   );

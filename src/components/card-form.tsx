@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { ToastSlot } from '@/components/toast';
 import { LinearGradient } from 'expo-linear-gradient';
 import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
@@ -385,6 +386,8 @@ export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved =
         presentationStyle="fullScreen"
         onRequestClose={() => setRetake(null)}>
         {retake && <CardCapture steps={[retake]} onDone={onRetaken} onCancel={() => setRetake(null)} />}
+        {/* Android: "Copiato" and other toasts above this Modal's window */}
+        <ToastSlot />
       </Modal>
     </>
   );

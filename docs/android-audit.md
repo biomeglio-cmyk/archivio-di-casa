@@ -289,6 +289,8 @@ Current state:
 
 ## 6. First Android build with EAS
 
+> **Done 2026-11-25:** `eas.json` is in the repo (development / preview / production profiles, remote app version source, `autoIncrement` on production, submit track `internal` as draft). `expo-dev-client` is installed for the development profile, and `npx expo-doctor` passes 20/20 after `npx expo install --fix`. Release-config fix: the `expo-image-picker` plugin had `cameraPermission: false`, which on Android **removed the CAMERA permission** from the manifest. It now has the same text as `expo-camera`, so the iOS Info.plist is unchanged. `WRITE_SETTINGS` (from expo-brightness, unused) is blocked.
+
 There is no `eas.json` yet.
 
 1. `npx eas-cli@latest login` (Expo account), then `npx eas-cli@latest init`. This links the project and writes `extra.eas.projectId` and `owner` into `app.json`.

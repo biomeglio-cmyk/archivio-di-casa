@@ -1,6 +1,7 @@
 import { Icon } from '@/components/icon';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { allowScreenCaptureAsync, preventScreenCaptureAsync } from 'expo-screen-capture';
+import { AppState, Modal, Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 import { FullWindowOverlay } from 'react-native-screens';
 
 import { Text } from '@/components/text';
@@ -18,6 +19,10 @@ import { useThemedStyles } from '@/hooks/use-theme';
 //   button) hides the documents, so the app switcher never shows them.
 // FullWindowOverlay draws it in the window itself, so it also covers open sheets and modals,
 // which a normal absolutely positioned View would not.
+// Android (no FullWindowOverlay, no "inactive" state): a full-screen Modal, its own window above
+// the app and its sheets, which the back button cannot close; and while the lock is on the window
+// is marked secure (FLAG_SECURE), so the recent apps screen never shows the documents (the
+// thumbnail is taken before the app could cover itself). Screenshots are blocked meanwhile too.
 export function AppLock() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
@@ -74,13 +79,20 @@ export function AppLock() {
     return () => subscription.remove();
   }, [unlock, setLockedBoth]);
 
+  // Android: hide the content from the recent apps screen while the lock is on
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    if (enabled) void preventScreenCaptureAsync(SECURE_KEY);
+    else void allowScreenCaptureAsync(SECURE_KEY);
+  }, [enabled]);
+
   // Lock turned off from the Menu: nothing is shown. Turned on: the app is already unlocked.
   if (!enabled || (!locked && !covered)) return null;
 
   const label = method ? t(`appLock.unlockWith.${method}`) : t('appLock.unlock');
 
   return (
-    <FullWindowOverlay unstable_accessibilityContainerViewIsModal>
+    <Cover>
       <View style={styles.screen}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Icon name="lock.fill" tintColor="#FFFFFF" size={56} />
@@ -102,7 +114,27 @@ export function AppLock() {
           </Pressable>
         )}
       </View>
-    </FullWindowOverlay>
+    </Cover>
+  );
+}
+
+const SECURE_KEY = 'app-lock';
+
+// What lifts the lock screen above everything: the window itself on iOS, a Modal on Android
+function Cover({ children }: Pick<ViewProps, 'children'>) {
+  if (Platform.OS === 'ios') {
+    return <FullWindowOverlay unstable_accessibilityContainerViewIsModal>{children}</FullWindowOverlay>;
+  }
+  return (
+    <Modal
+      visible
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      // Back can't close it: only unlocking does
+      onRequestClose={() => undefined}>
+      {children}
+    </Modal>
   );
 }
 

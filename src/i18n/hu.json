@@ -311,7 +311,8 @@
   "pickFiles": {
     "takePhoto": "Fotó készítése",
     "choosePhoto": "Választás a fotók közül",
-    "removePhoto": "Fotó eltávolítása"
+    "removePhoto": "Fotó eltávolítása",
+    "personPhoto": "A személy fotója"
   },
   "scanDocument": {
     "documentTip": {

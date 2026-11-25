@@ -19,6 +19,7 @@ import { useAppGeneration } from '@/backup/app-reload';
 import { AccessibilityProvider, useReduceMotion } from '@/a11y/accessibility';
 import { ThemeProvider as AppThemeProvider } from '@/theme/theme-provider';
 import { AppLock } from '@/components/app-lock';
+import { DialogHost } from '@/components/dialog-host';
 import { ICON_FONTS } from '@/components/icon';
 import { ToastHost } from '@/components/toast';
 import { onAppCommit } from '@/dev/render-warning';
@@ -316,6 +317,8 @@ function RootContent() {
         <PdfPreviews />
         {/* After the Stack, so it is drawn on top of the first screen while it fades */}
         <SplashOverlay />
+        {/* Choice sheets and text prompts asked with chooseAction() / promptText() */}
+        <DialogHost />
         {/* "Blocca con Face ID": above everything, even the open sheets and modals */}
         <AppLock />
         {/* Short confirmations ("Copiato") over every screen, sheet and modal */}

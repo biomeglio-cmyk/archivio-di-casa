@@ -331,7 +331,8 @@
   "pickFiles": {
     "takePhoto": "Odfotiť",
     "choosePhoto": "Vybrať z fotiek",
-    "removePhoto": "Odstrániť fotku"
+    "removePhoto": "Odstrániť fotku",
+    "personPhoto": "Fotka osoby"
   },
   "scanDocument": {
     "documentTip": {

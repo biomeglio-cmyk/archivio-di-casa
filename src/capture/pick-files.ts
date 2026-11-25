@@ -1,8 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { ActionSheetIOS } from 'react-native';
-
 import { t } from '@/i18n';
+import { chooseAction } from '@/utils/action-sheet';
 import { pagesToFiles, type PendingFile } from '@/storage/pending-files';
 
 // "Scegli dalle foto": any number of images, as pages in the order they were tapped
@@ -33,30 +32,20 @@ export async function pickPdf(): Promise<PendingFile[] | null> {
   return [{ uri: asset.uri, kind: 'pdf', side: null, name: asset.name }];
 }
 
-// Person photo: native iOS action sheet (take / choose / remove), then the native square crop.
+// Person photo: our choice sheet (take / choose / remove), then the system square crop.
 // Returns the URI of the square photo, 'remove', or null if cancelled.
 export async function pickPersonPhoto(hasPhoto: boolean): Promise<string | 'remove' | null> {
   const options = [
     t('pickFiles.takePhoto'),
     t('pickFiles.choosePhoto'),
     ...(hasPhoto ? [t('pickFiles.removePhoto')] : []),
-    t('common.cancel'),
   ];
-  const index = await new Promise<number>((resolve) =>
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        options,
-        cancelButtonIndex: options.length - 1,
-        destructiveButtonIndex: hasPhoto ? 2 : undefined,
-      },
-      resolve,
-    ),
-  );
+  const index = await chooseAction(t('pickFiles.personPhoto'), options, { destructive: hasPhoto ? 2 : undefined });
 
   if (index === 0) {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) return null;
-    // allowsEditing shows the iOS crop screen, which is always square
+    // allowsEditing shows the system crop screen (square on iOS; `aspect` makes it square on Android)
     const result = await ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.85 });
     return result.canceled ? null : result.assets[0].uri;
   }

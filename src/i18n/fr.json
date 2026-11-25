@@ -311,7 +311,8 @@
   "pickFiles": {
     "takePhoto": "Prendre une photo",
     "choosePhoto": "Choisir dans Photos",
-    "removePhoto": "Supprimer la photo"
+    "removePhoto": "Supprimer la photo",
+    "personPhoto": "Photo de la personne"
   },
   "scanDocument": {
     "documentTip": {

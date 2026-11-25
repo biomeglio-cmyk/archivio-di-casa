@@ -331,7 +331,8 @@
   "pickFiles": {
     "takePhoto": "Fă o poză",
     "choosePhoto": "Alege din Poze",
-    "removePhoto": "Elimină poza"
+    "removePhoto": "Elimină poza",
+    "personPhoto": "Fotografia persoanei"
   },
   "scanDocument": {
     "documentTip": {

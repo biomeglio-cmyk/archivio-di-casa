@@ -32,7 +32,7 @@ import type { Category, CoverMode, PaymentStatus } from '@/db/types';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useLargeText } from '@/hooks/use-large-text';
 import { usePreferences } from '@/settings/preferences';
-import { chooseAction } from '@/utils/action-sheet';
+import { chooseAction, promptText } from '@/utils/action-sheet';
 import { categoryTint } from '@/utils/colors';
 import { parseISODate, toISODate } from '@/utils/dates';
 import { centsToInput, parseEuro } from '@/utils/money';
@@ -203,13 +203,8 @@ export function DocumentForm({
     if (index < options.length) setDocType(options[index]);
     else if (index === options.length + 1) setDocType(null); // "Nessun tipo"
     else {
-      Alert.prompt(
-        t('documentForm.type'),
-        t('documentForm.typeExample'),
-        (value) => setDocType(value.trim() || null),
-        'plain-text',
-        docType ?? '',
-      );
+      const value = await promptText(t('documentForm.type'), { message: t('documentForm.typeExample'), value: docType ?? '' });
+      if (value !== null) setDocType(value.trim() || null);
     }
   }
 

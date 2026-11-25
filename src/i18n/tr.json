@@ -311,7 +311,8 @@
   "pickFiles": {
     "takePhoto": "Fotoğraf çek",
     "choosePhoto": "Fotoğraflardan seç",
-    "removePhoto": "Fotoğrafı kaldır"
+    "removePhoto": "Fotoğrafı kaldır",
+    "personPhoto": "Kişinin fotoğrafı"
   },
   "scanDocument": {
     "documentTip": {

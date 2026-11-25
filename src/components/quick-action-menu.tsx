@@ -1,6 +1,6 @@
 import { Icon } from '@/components/icon';
-import { useRef, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassFill } from '@/components/glass-fill';
@@ -48,6 +48,12 @@ export function QuickActionMenu({ target, onClose }: { target: QuickMenuTarget |
     pending.current = null;
     action?.();
   }
+  // Android: Modal has no onDismiss, so the chosen action runs as soon as the menu closes
+  const wasOpen = useRef(target !== null);
+  useEffect(() => {
+    if (Platform.OS !== 'ios' && wasOpen.current && target === null) runPending();
+    wasOpen.current = target !== null;
+  });
 
   // Larger text: taller rows (the labels wrap) and a menu as wide as the screen
   const large = window.fontScale > 1.3;

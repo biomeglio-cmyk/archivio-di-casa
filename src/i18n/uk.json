@@ -351,7 +351,8 @@
   "pickFiles": {
     "takePhoto": "Зробити фото",
     "choosePhoto": "Вибрати з фото",
-    "removePhoto": "Вилучити фото"
+    "removePhoto": "Вилучити фото",
+    "personPhoto": "Фото людини"
   },
   "scanDocument": {
     "documentTip": {

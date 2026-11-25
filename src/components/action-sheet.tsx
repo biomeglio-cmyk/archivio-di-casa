@@ -1,7 +1,7 @@
 import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
-import { useRef } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { modalAnimation, useReduceMotion } from '@/a11y/accessibility';
@@ -16,7 +16,7 @@ import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 export type SheetAction = {
   key: string;
   label: string;
-  symbol: SFSymbol;
+  symbol?: SFSymbol; // none for plain choices (chooseAction)
   destructive?: boolean; // red on soft red (e.g. "Cancella categoria")
   selected?: boolean; // the current choice: a checkmark on the right, "selected" for VoiceOver
   onPress: () => void;
@@ -28,12 +28,13 @@ type Props = {
   subtitle?: string; // "12 documenti"
   actions: SheetAction[];
   onClose: () => void;
+  onDismissed?: () => void; // after the sheet is gone (and after the chosen action ran)
 };
 
 // Bottom sheet of the design (Archivio "…"): dimmed page, white panel with 30pt top corners and a
 // grabber, a title, 56-high rounded actions, "Annulla". Tap outside closes it. The chosen action
 // runs after the sheet is gone, so its alerts and screens are never hidden behind it.
-export function ActionSheet({ visible, title, subtitle, actions, onClose }: Props) {
+export function ActionSheet({ visible, title, subtitle, actions, onClose, onDismissed }: Props) {
   const theme = useTheme();
   const large = useLargeText();
   const { t } = useI18n();
@@ -41,11 +42,26 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose }: Prop
   const insets = useSafeAreaInsets();
   const pending = useRef<(() => void) | null>(null);
   const reduceMotion = useReduceMotion();
+  const window = useWindowDimensions();
 
   function choose(action: SheetAction) {
     pending.current = action.onPress;
     onClose();
   }
+
+  // The chosen action runs once the sheet is gone: on iOS after the slide-down (onDismiss); on
+  // Android, where Modal has no onDismiss, as soon as it closes
+  function dismissed() {
+    const action = pending.current;
+    pending.current = null;
+    action?.();
+    onDismissed?.();
+  }
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (Platform.OS !== 'ios' && wasVisible.current && !visible) dismissed();
+    wasVisible.current = visible;
+  });
 
   return (
     <Modal
@@ -53,11 +69,7 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose }: Prop
       transparent
       animationType={modalAnimation(reduceMotion)}
       onRequestClose={onClose}
-      onDismiss={() => {
-        const action = pending.current;
-        pending.current = null;
-        action?.();
-      }}>
+      onDismiss={dismissed}>
       <View style={styles.fill} accessibilityViewIsModal onAccessibilityEscape={onClose}>
         {/* Tap outside closes; VoiceOver has "Annulla" and the escape gesture instead */}
         <Pressable
@@ -73,7 +85,8 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose }: Prop
             {title}
           </Text>
           {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-          <View style={styles.actions}>
+          {/* Long lists (people, types) scroll inside the sheet */}
+          <ScrollView style={{ maxHeight: window.height * 0.62 }} contentContainerStyle={styles.actions} bounces={false}>
             {actions.map((action) => {
               // Large text: the icon above the label, the label across the row (check under it, right)
               const color = action.destructive ? theme.error : theme.text;
@@ -90,7 +103,7 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose }: Prop
                     { backgroundColor: action.destructive ? theme.errorBackground : theme.paleLilac },
                     pressed && styles.pressed,
                   ]}>
-                  <Icon name={action.symbol} tintColor={color} size={20} />
+                  {action.symbol && <Icon name={action.symbol} tintColor={color} size={20} />}
                   <Text style={[styles.actionLabel, large && styles.actionLabelLarge, { color }]}>{action.label}</Text>
                   {action.selected && (
                     <View style={large && styles.checkLarge}>
@@ -103,7 +116,7 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose }: Prop
             <Pressable onPress={onClose} accessibilityRole="button" style={styles.cancel}>
               <Text style={styles.cancelLabel}>{t('common.cancel')}</Text>
             </Pressable>
-          </View>
+          </ScrollView>
         </View>
       </View>
     </Modal>

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -66,14 +66,14 @@ export default function LimitPanel() {
             {STILL_WORKS.map((item) => (
               <View key={item} style={[styles.item, iconRow.row]}>
                 <View style={[styles.mark, styles.markOn]} accessibilityElementsHidden>
-                  <SymbolView name="checkmark" tintColor={MINT_INK(theme)} size={13} weight="bold" />
+                  <Icon name="checkmark" tintColor={MINT_INK(theme)} size={13} weight="bold" />
                 </View>
                 <Text style={[styles.itemText, iconRow.texts]}>{t(`limit.stillWorks.${item}`)}</Text>
               </View>
             ))}
             <View style={[styles.item, iconRow.row]}>
               <View style={[styles.mark, styles.markOff]} accessibilityElementsHidden>
-                <SymbolView name="lock.fill" tintColor={theme.textSecondary} size={12} />
+                <Icon name="lock.fill" tintColor={theme.textSecondary} size={12} />
               </View>
               <Text style={[styles.itemText, iconRow.texts, styles.itemOff]}>{t('limit.blocked')}</Text>
             </View>

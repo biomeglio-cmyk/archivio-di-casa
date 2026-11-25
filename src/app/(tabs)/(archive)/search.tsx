@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,7 +68,7 @@ export default function SearchScreen() {
       <View style={styles.bar}>
         <View style={styles.field}>
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <SymbolView name="magnifyingglass" tintColor={LENS(theme)} size={20} />
+            <Icon name="magnifyingglass" tintColor={LENS(theme)} size={20} />
           </View>
           <TextInput
             value={query}
@@ -134,7 +134,7 @@ function ResultRow({ result }: { result: SearchResult }) {
         colors={[result.colors.top, result.colors.bottom]}
         {...tileGradientPoints(result.colors)}
         style={[styles.square, { boxShadow: `0 6px 12px rgba(${categoryShadowRgb(result.colors)}, 0.22)` }, tileFrame(result.colors)]}>
-        <SymbolView name={result.symbol} tintColor={result.colors.text} size={22} />
+        <Icon name={result.symbol} tintColor={result.colors.text} size={22} />
       </LinearGradient>
       <View style={[styles.texts, iconRow.texts]}>
         <Marked text={result.title} match={result.titleMatch} style={styles.title} />

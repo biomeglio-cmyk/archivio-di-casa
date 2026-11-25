@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Fragment, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -219,7 +219,7 @@ export default function DeadlinesScreen() {
         {documents && sections.length === 0 && (
           <View style={styles.empty}>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <SymbolView name="calendar.badge.checkmark" tintColor={theme.textSecondary} size={40} />
+              <Icon name="calendar.badge.checkmark" tintColor={theme.textSecondary} size={40} />
             </View>
             <Text style={styles.emptyTitle} accessibilityRole="header">
               {t('deadlines.emptyTitle')}

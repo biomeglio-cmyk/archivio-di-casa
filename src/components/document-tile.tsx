@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FavoriteTileFace } from '@/components/home-sections';
@@ -46,7 +46,7 @@ export function DocumentTileFace({ document, selected }: FaceProps) {
       <FavoriteTileFace document={document} style={styles.fill} />
       {selected !== undefined && (
         <View style={styles.check}>
-          <SymbolView
+          <Icon
             name={selected ? 'checkmark.circle.fill' : 'circle'}
             tintColor={selected ? BRAND_COLOR(theme) : UNSELECTED_TINT} // grey on the white chip, on any palette
             size={24}

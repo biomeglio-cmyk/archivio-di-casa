@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Fragment, useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -438,7 +438,7 @@ export function FolderScreen({ category, documents }: Props) {
                       { borderColor: dashed },
                       pressed && { backgroundColor: tint },
                     ]}>
-                    <SymbolView name="plus" tintColor={onTint} size={24} />
+                    <Icon name="plus" tintColor={onTint} size={24} />
                     <Text style={[styles.addLabel, iconRow.addLabel, { color: onTint }]}>{newItemLabel(category.builtinKey)}</Text>
                   </Pressable>
                 )}

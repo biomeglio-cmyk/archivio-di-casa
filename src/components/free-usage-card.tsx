@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useIconRow } from '@/components/icon-row';
@@ -42,7 +42,7 @@ export function FreeUsageCard({ variant, onOpen = () => router.push('/unlock') }
       </View>
     </View>
   );
-  const chevron = <SymbolView name="chevron.right" tintColor="#FFFFFF" size={14} weight="semibold" />;
+  const chevron = <Icon name="chevron.right" tintColor="#FFFFFF" size={14} weight="semibold" />;
 
   return (
     <Pressable
@@ -56,7 +56,7 @@ export function FreeUsageCard({ variant, onOpen = () => router.push('/unlock') }
         end={GRADIENT_END}
         style={[styles.fill, settings ? styles.fillSettings : styles.fillMenu, iconRow.row]}>
         <View style={[styles.icon, settings && styles.iconSettings]}>
-          <SymbolView name="gift" tintColor="#FFFFFF" size={settings ? 22 : 20} />
+          <Icon name="gift" tintColor="#FFFFFF" size={settings ? 22 : 20} />
         </View>
         {settings ? (
           <>

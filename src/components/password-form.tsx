@@ -3,7 +3,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -293,7 +294,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
           end={GRADIENT_END}
           style={styles.privacyIcon}
           accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="faceid" tintColor="#FFFFFF" size={26} />
+          <Icon name="faceid" tintColor="#FFFFFF" size={26} />
         </LinearGradient>
         <Text style={[styles.privacyText, iconAbove && styles.fillLarge]}>{t('passwordForm.privacy')}</Text>
       </View>
@@ -313,7 +314,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
                 {on && <LinearGradient colors={PASSWORD_GRADIENT} start={GRADIENT_START} end={GRADIENT_END} style={[StyleSheet.absoluteFill, styles.typeFill]} />}
                 {/* Chosen: not only the fill, a check mark too */}
                 {on && <SelectedMark />}
-                <SymbolView name={item.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={22} />
+                <Icon name={item.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={22} />
                 <Text
                   style={[styles.typeName, on && styles.typeNameOn]}
                   numberOfLines={large ? 2 : 1}
@@ -329,7 +330,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
       {type === 'other' && (
         <>
           <View style={[styles.field, styles.whatField, iconAbove && styles.fieldLarge]}>
-            <SymbolView name="questionmark.circle" tintColor={PASSWORD_INK(theme)} size={20} accessibilityElementsHidden />
+            <Icon name="questionmark.circle" tintColor={PASSWORD_INK(theme)} size={20} accessibilityElementsHidden />
             <TextInput
               value={customType}
               onChangeText={setCustomType}
@@ -409,7 +410,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
                     />
                   )}
                   {on && <SelectedMark small />}
-                  <SymbolView name={i.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={20} />
+                  <Icon name={i.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={20} />
                 </Pressable>
               </View>
             );
@@ -488,10 +489,10 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
               />
             </View>
             <Pressable onPress={toggleShow} accessibilityRole="button" accessibilityLabel={show ? t('passwordForm.hide') : t('passwordForm.show')} style={styles.eye}>
-              <SymbolView name={show ? 'eye.slash' : 'eye'} tintColor={theme.iconGrey} size={20} />
+              <Icon name={show ? 'eye.slash' : 'eye'} tintColor={theme.iconGrey} size={20} />
             </Pressable>
             <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel={t('passwordForm.copy')} style={styles.eye}>
-              <SymbolView name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
+              <Icon name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
             </Pressable>
           </View>
         </View>
@@ -512,7 +513,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
               accessibilityRole="button"
               hitSlop={4}
               style={({ pressed }) => [styles.generate, pressed && styles.pressed]}>
-              <SymbolView name="wand.and.stars" tintColor={PASSWORD_INK(theme)} size={16} />
+              <Icon name="wand.and.stars" tintColor={PASSWORD_INK(theme)} size={16} />
               <Text style={styles.generateText}>{t('passwordForm.generate')}</Text>
             </Pressable>
           </View>
@@ -523,7 +524,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
         <>
           <Section>{t('passwordForm.sections.site')}</Section>
           <View style={[styles.field, styles.whiteField, iconAbove && styles.fieldLarge]}>
-            <SymbolView name="link" tintColor={theme.textSecondary} size={18} accessibilityElementsHidden />
+            <Icon name="link" tintColor={theme.textSecondary} size={18} accessibilityElementsHidden />
             <TextInput
               value={url}
               onChangeText={setUrl}
@@ -566,14 +567,14 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
       <WhiteCard style={styles.card}>
         <View style={[styles.personRow, iconAbove && styles.personLarge]}>
           <View style={[styles.iconBox, { backgroundColor: theme.lilac }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <SymbolView name="person" tintColor={theme.indigo} size={19} />
+            <Icon name="person" tintColor={theme.indigo} size={19} />
           </View>
           <Text style={styles.personLabel} accessibilityElementsHidden importantForAccessibility="no">
             {t('passwordForm.person')}
           </Text>
           <Pressable onPress={choosePerson} accessibilityRole="button" accessibilityLabel={t('passwordForm.personA11y', { name: personName })} style={[styles.select, iconAbove && styles.selectLarge]}>
             <Text style={styles.selectText}>{personName}</Text>
-            <SymbolView name="chevron.down" tintColor={theme.textSecondary} size={13} weight="semibold" />
+            <Icon name="chevron.down" tintColor={theme.textSecondary} size={13} weight="semibold" />
           </Pressable>
         </View>
       </WhiteCard>
@@ -600,7 +601,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
           accessibilityState={{ checked: pinned }}
           style={[styles.switchRow, iconAbove && styles.stackLarge]}>
           <View style={[styles.iconBox, { backgroundColor: PIN_TINT(theme) }]}>
-            <SymbolView name={pinned ? 'heart.fill' : 'heart'} tintColor={theme.heart} size={19} />
+            <Icon name={pinned ? 'heart.fill' : 'heart'} tintColor={theme.heart} size={19} />
           </View>
           <View style={[styles.flex, iconAbove && styles.fillLarge]}>
             <Text style={styles.rowTitle}>{t('passwordForm.favoriteTitle')}</Text>
@@ -632,7 +633,7 @@ function IconBox({ symbol }: { symbol: SFSymbol }) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.iconBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <SymbolView name={symbol} tintColor={PASSWORD_INK(theme)} size={19} />
+      <Icon name={symbol} tintColor={PASSWORD_INK(theme)} size={19} />
     </View>
   );
 }
@@ -642,7 +643,7 @@ function SelectedMark({ small = false }: { small?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={[styles.mark, small && styles.markSmall]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <SymbolView name="checkmark.circle.fill" tintColor="#FFFFFF" size={small ? 12 : 16} />
+      <Icon name="checkmark.circle.fill" tintColor="#FFFFFF" size={small ? 12 : 16} />
     </View>
   );
 }
@@ -658,7 +659,7 @@ function ImageButton({ label, symbol, on, onPress }: { label: string; symbol: SF
       style={({ pressed }) => [styles.imageButton, pressed && styles.pressed]}>
       {on && <LinearGradient colors={PASSWORD_GRADIENT} start={GRADIENT_START} end={GRADIENT_END} style={[StyleSheet.absoluteFill, styles.imageFill]} />}
       {/* Chosen: a check mark instead of the icon, not only the fill */}
-      <SymbolView name={on ? 'checkmark.circle.fill' : symbol} tintColor={on ? '#FFFFFF' : PASSWORD_INK(theme)} size={18} />
+      <Icon name={on ? 'checkmark.circle.fill' : symbol} tintColor={on ? '#FFFFFF' : PASSWORD_INK(theme)} size={18} />
       <Text style={[styles.imageButtonText, on && { color: '#FFFFFF' }]}>{label}</Text>
     </Pressable>
   );

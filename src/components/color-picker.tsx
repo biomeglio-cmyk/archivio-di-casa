@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -97,7 +98,7 @@ export function ColorPicker({ presets, value, onChange, size = 32, columns, labe
                 hitSlop={4}
                 style={[round, on && ring(preset.colors[1])]}>
                 <LinearGradient colors={preset.colors} start={GRADIENT_START} end={GRADIENT_END} style={[styles.fill, round]}>
-                  {preset.symbol && <SymbolView name={preset.symbol} tintColor={preset.symbolColor ?? '#FFFFFF'} size={Math.round(size * 0.42)} />}
+                  {preset.symbol && <Icon name={preset.symbol} tintColor={preset.symbolColor ?? '#FFFFFF'} size={Math.round(size * 0.42)} />}
                 </LinearGradient>
               </Pressable>
             </View>
@@ -113,7 +114,7 @@ export function ColorPicker({ presets, value, onChange, size = 32, columns, labe
             style={[round, custom !== null && ring(custom)]}>
             <LinearGradient colors={RAINBOW} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.fill, round]}>
               <View style={[styles.dot, { backgroundColor: custom ?? '#FFFFFF' }]}>
-                <SymbolView name="plus" tintColor={custom ? '#FFFFFF' : theme.iconGrey} size={Math.round(size * 0.3)} weight="bold" />
+                <Icon name="plus" tintColor={custom ? '#FFFFFF' : theme.iconGrey} size={Math.round(size * 0.3)} weight="bold" />
               </View>
             </LinearGradient>
           </Pressable>

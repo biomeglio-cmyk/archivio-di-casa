@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState, type ReactNode } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -224,12 +224,12 @@ export function CardForm({ heading, initial, onSubmit, onCancel }: Props) {
             {frontUri && <RetakePill label={t('cardForm.retakePhoto')} onPress={retakeFront} />}
           </View>
           <View style={styles.recognized} accessible>
-            <SymbolView name={frontUri ? 'checkmark.circle.fill' : 'camera'} tintColor="#FFFFFF" size={16} />
+            <Icon name={frontUri ? 'checkmark.circle.fill' : 'camera'} tintColor="#FFFFFF" size={16} />
             <Text style={styles.recognizedText}>{frontUri ? t('cardForm.recognized') : t('cardForm.tapRetake')}</Text>
           </View>
           {/* Ours: the front from the photo library (e.g. a macro shot made with the Camera app) */}
           <Pressable onPress={frontFromLibrary} accessibilityRole="button" hitSlop={8} style={styles.fromPhotos}>
-            <SymbolView name="photo.on.rectangle" tintColor="#FFFFFF" size={15} />
+            <Icon name="photo.on.rectangle" tintColor="#FFFFFF" size={15} />
             <Text style={styles.fromPhotosText}>{t('cardForm.fromPhotos')}</Text>
           </Pressable>
         </View>
@@ -261,7 +261,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel }: Props) {
           <WhiteCard style={styles.codeCard}>
             <View style={styles.foundRow}>
               <View style={styles.found} accessible>
-                <SymbolView name={readByCamera ? 'checkmark' : code ? 'keyboard' : 'questionmark'} tintColor={MINT_TEXT(theme)} size={12} weight="bold" />
+                <Icon name={readByCamera ? 'checkmark' : code ? 'keyboard' : 'questionmark'} tintColor={MINT_TEXT(theme)} size={12} weight="bold" />
                 <Text style={styles.foundText}>{found}</Text>
               </View>
               <Pressable onPress={() => setRetake('barcode')} accessibilityRole="button" hitSlop={10}>
@@ -295,7 +295,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel }: Props) {
               {preview ? (
                 <GeneratedCode barcode={preview} maxWidth={260} maxHeight={kind === 'qr' ? 120 : 86} />
               ) : (
-                <SymbolView name={kind === 'qr' ? 'qrcode' : 'barcode'} tintColor={theme.dashed} size={56} />
+                <Icon name={kind === 'qr' ? 'qrcode' : 'barcode'} tintColor={theme.dashed} size={56} />
               )}
               <Text style={styles.previewNumber}>
                 {code
@@ -314,7 +314,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel }: Props) {
               start={GRADIENT_START}
               end={GRADIENT_END}
               style={styles.readIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <SymbolView name="sparkles" tintColor="#FFFFFF" size={17} />
+              <Icon name="sparkles" tintColor="#FFFFFF" size={17} />
             </LinearGradient>
             <Text style={[styles.readText, iconAbove && styles.fillLarge]}>
               <Text style={styles.readTitle}>{`${t('cardForm.readTitle')}\n`}</Text>
@@ -397,7 +397,7 @@ function RetakePill({ label, onPress }: { label: string; onPress: () => void }) 
       accessibilityLabel={label}
       hitSlop={6}
       style={({ pressed }) => [styles.retake, pressed && styles.pressed]}>
-      <SymbolView name="arrow.triangle.2.circlepath.camera" tintColor="#FFFFFF" size={15} />
+      <Icon name="arrow.triangle.2.circlepath.camera" tintColor="#FFFFFF" size={15} />
       <Text style={styles.retakeText}>{label}</Text>
     </Pressable>
   );
@@ -411,7 +411,7 @@ function DarkButton({ symbol, label, onPress }: { symbol: 'xmark' | 'camera.rota
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [styles.darkButton, pressed && styles.pressed]}>
-      <SymbolView name={symbol} tintColor="#FFFFFF" size={18} weight="semibold" />
+      <Icon name={symbol} tintColor="#FFFFFF" size={18} weight="semibold" />
     </Pressable>
   );
 }

@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -98,7 +99,7 @@ export function Segmented({
               accessibilityLabel={value}
               accessibilityState={{ selected, disabled: !enabled }}
               style={[vertical ? styles.row : styles.segment, selected && styles.selected]}>
-              {symbols?.[index] && <SymbolView name={symbols[index]!} tintColor={ink} size={SYMBOL} weight="semibold" />}
+              {symbols?.[index] && <Icon name={symbols[index]!} tintColor={ink} size={SYMBOL} weight="semibold" />}
               <Text
                 style={[
                   styles.label,
@@ -109,7 +110,7 @@ export function Segmented({
                 maxFontSizeMultiplier={SEGMENT_MAX_FONT_SCALE}>
                 {value}
               </Text>
-              {vertical && selected && <SymbolView name="checkmark" tintColor={ink} size={15} weight="semibold" />}
+              {vertical && selected && <Icon name="checkmark" tintColor={ink} size={15} weight="semibold" />}
             </Pressable>
           );
         })}

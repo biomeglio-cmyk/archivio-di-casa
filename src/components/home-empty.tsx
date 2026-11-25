@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { pickPdf } from '@/capture/pick-files';
@@ -55,7 +55,7 @@ export function HomeEmpty({ categories }: { categories: CategoryWithCount[] }) {
             <View style={[StyleSheet.absoluteFill, styles.cameraClip]}>
               <LinearGradient colors={theme.gradient} start={GRADIENT_START} end={GRADIENT_END} style={StyleSheet.absoluteFill} />
             </View>
-            <SymbolView name="camera" tintColor="#FFFFFF" size={24} />
+            <Icon name="camera" tintColor="#FFFFFF" size={24} />
           </View>
         </View>
         <Text style={styles.title} accessibilityRole="header">
@@ -64,7 +64,7 @@ export function HomeEmpty({ categories }: { categories: CategoryWithCount[] }) {
         <Text style={styles.text}>{t('homeEmpty.text')}</Text>
         <PrimaryButton label={t('homeEmpty.snap')} symbol="camera" onPress={() => whenBelowLimit(() => router.push('/add-document'))} style={styles.button} />
         <Pressable onPress={() => whenBelowLimit(loadPdf)} accessibilityRole="button" style={({ pressed }) => [styles.pdf, iconRow.rowCentered, pressed && styles.pressed]}>
-          <SymbolView name="doc" tintColor={theme.accent} size={18} />
+          <Icon name="doc" tintColor={theme.accent} size={18} />
           <Text style={[styles.pdfText, iconRow.large && styles.pdfTextLarge]}>{t('homeEmpty.pdf')}</Text>
         </Pressable>
       </View>

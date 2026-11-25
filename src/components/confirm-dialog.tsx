@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
@@ -53,7 +54,7 @@ export function ConfirmDialog({
       />
       <Animated.View entering={ZoomIn.duration(180)} style={styles.dialog} accessibilityRole="alert">
         <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name={symbol} tintColor={theme.error} size={26} />
+          <Icon name={symbol} tintColor={theme.error} size={26} />
         </View>
         <Text style={styles.title} accessibilityRole="header">
           {title}

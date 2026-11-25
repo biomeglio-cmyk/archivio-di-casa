@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ProgressBar } from '@/components/progress-bar';
@@ -29,7 +29,7 @@ export function LimitCard({ usage }: { usage: FreeUsage }) {
       accessibilityLabel={t('limitCard.accessibility', { title })}
       style={({ pressed }) => [styles.card, iconRow.row, pressed && styles.pressed]}>
       <LinearGradient colors={theme.gradient} start={GRADIENT_START} end={GRADIENT_END} style={styles.icon}>
-        <SymbolView name="lock.fill" tintColor="#FFFFFF" size={18} />
+        <Icon name="lock.fill" tintColor="#FFFFFF" size={18} />
       </LinearGradient>
       <View style={[styles.texts, iconRow.texts]}>
         <View style={[styles.line, iconRow.large && styles.lineLarge]}>

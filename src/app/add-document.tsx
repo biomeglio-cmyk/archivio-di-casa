@@ -1,7 +1,8 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -146,7 +147,7 @@ export default function AddDocumentScreen() {
             </View>
             <View style={styles.sheetFrame} pointerEvents="none" />
             <View style={styles.hint} pointerEvents="none">
-              <SymbolView name="doc.viewfinder" tintColor="#FFFFFF" size={16} accessibilityElementsHidden />
+              <Icon name="doc.viewfinder" tintColor="#FFFFFF" size={16} accessibilityElementsHidden />
               <Text style={styles.hintText}>{t('addDocument.tapToScan')}</Text>
             </View>
           </Pressable>
@@ -170,14 +171,14 @@ export default function AddDocumentScreen() {
               />
             )}
             <View style={styles.hint} pointerEvents="none" accessible>
-              <SymbolView name={pages.length ? 'checkmark.circle.fill' : 'viewfinder'} tintColor="#FFFFFF" size={16} />
+              <Icon name={pages.length ? 'checkmark.circle.fill' : 'viewfinder'} tintColor="#FFFFFF" size={16} />
               <Text style={styles.hintText}>{hint}</Text>
             </View>
           </>
         ) : (
           permission && (
             <View style={styles.permission}>
-              <SymbolView name="camera" tintColor="#FFFFFF" size={40} accessibilityElementsHidden />
+              <Icon name="camera" tintColor="#FFFFFF" size={40} accessibilityElementsHidden />
               <Text style={styles.permissionTitle}>{t('addDocument.permissionTitle')}</Text>
               <Text style={styles.permissionText}>{t('addDocument.permissionText')}</Text>
               <Pressable
@@ -203,7 +204,7 @@ export default function AddDocumentScreen() {
               hitSlop={4}
               style={[styles.mode, active && [styles.modeActive, iconRow.row]]}>
               {/* The current mode: a check mark too, not only the white pill */}
-              {active && <SymbolView name="checkmark" tintColor="#1C1E2E" size={12} weight="bold" />}
+              {active && <Icon name="checkmark" tintColor="#1C1E2E" size={12} weight="bold" />}
               <Text style={[styles.modeText, active && [styles.modeTextActive, iconRow.texts]]}>{mode.label}</Text>
             </Pressable>
           );
@@ -212,7 +213,7 @@ export default function AddDocumentScreen() {
 
       <View style={styles.controls}>
         <Pressable onPress={addFromPhotos} accessibilityRole="button" accessibilityLabel={t('addDocument.chooseFromGallery')} style={styles.gallery}>
-          <SymbolView name="photo.on.rectangle" tintColor="#FFFFFF" size={22} />
+          <Icon name="photo.on.rectangle" tintColor="#FFFFFF" size={22} />
         </Pressable>
         <Pressable
           onPress={useOwnCamera ? shoot : scan}
@@ -252,7 +253,7 @@ function DarkButton({ symbol, label, onPress }: { symbol: SFSymbol; label: strin
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [styles.darkButton, pressed && styles.dimmed]}>
-      <SymbolView name={symbol} tintColor="#FFFFFF" size={18} weight="semibold" />
+      <Icon name={symbol} tintColor="#FFFFFF" size={18} weight="semibold" />
     </Pressable>
   );
 }

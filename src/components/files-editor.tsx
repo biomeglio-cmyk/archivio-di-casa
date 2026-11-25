@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { announce, modalAnimation, useReduceMotion } from '@/a11y/accessibility';
@@ -277,7 +277,7 @@ function PageThumb({ file, label, onRemove, onMoveLeft, onMoveRight }: ThumbProp
           />
         ) : (
           <View style={[styles.sheetImage, styles.pdfThumb]}>
-            <SymbolView name="doc.richtext" tintColor={BRAND_COLOR(theme)} size={28} />
+            <Icon name="doc.richtext" tintColor={BRAND_COLOR(theme)} size={28} />
           </View>
         )}
       </View>
@@ -288,7 +288,7 @@ function PageThumb({ file, label, onRemove, onMoveLeft, onMoveRight }: ThumbProp
           accessibilityRole="button"
           accessibilityLabel={t('filesEditor.removePage', { name })}
           style={styles.remove}>
-          <SymbolView name="xmark.circle.fill" tintColor={theme.textSecondary} size={22} />
+          <Icon name="xmark.circle.fill" tintColor={theme.textSecondary} size={22} />
         </Pressable>
       )}
       {canMove && (
@@ -325,7 +325,7 @@ function AddTile({ label, symbol, onPress }: { label: string; symbol: 'plus' | '
         { borderColor: theme.dashed },
         pressed && { backgroundColor: theme.paleLilac },
       ]}>
-      <SymbolView name={symbol} tintColor={theme.textSecondary} size={22} />
+      <Icon name={symbol} tintColor={theme.textSecondary} size={22} />
       <NoBreakText style={[styles.addLabel, { color: theme.textSecondary }, iconRow.addLabel]} containerStyle={styles.addLabelBox}>
         {label}
       </NoBreakText>
@@ -353,7 +353,7 @@ function Arrow({
       accessibilityLabel={label}
       accessibilityState={{ disabled: !onPress }}
       style={[styles.arrow, !onPress && styles.arrowDisabled]}>
-      <SymbolView name={symbol} tintColor={theme.text} size={11} weight="bold" />
+      <Icon name={symbol} tintColor={theme.text} size={11} weight="bold" />
     </Pressable>
   );
 }

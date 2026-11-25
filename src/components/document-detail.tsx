@@ -3,7 +3,8 @@ import type { TFunction } from 'i18next';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Fragment, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -184,7 +185,7 @@ function DocumentScreen({
       value: (
         // Near or past: red, and the exclamation mark for who can't tell the red
         <View style={styles.deadlineValue}>
-          {near && <SymbolView name="exclamationmark.circle.fill" tintColor={theme.error} size={15} />}
+          {near && <Icon name="exclamationmark.circle.fill" tintColor={theme.error} size={15} />}
           <Text style={[styles.value, stacked && styles.valueStacked, near && styles.valueAlert]}>
             {dayAndMonth(document.expiresAt)} · {distance}
           </Text>
@@ -501,7 +502,7 @@ export function Preview({
           />
         ) : (
           <View style={styles.pageEmpty}>
-            <SymbolView
+            <Icon
               name={pdf ? 'doc.richtext' : document.category.symbol}
               tintColor={document.category.colors.bottom}
               size={40}
@@ -558,13 +559,13 @@ function ActionRow({
         style={[styles.actionIcon, { backgroundColor: tint }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants">
-        <SymbolView name={symbol} tintColor={color} size={20} />
+        <Icon name={symbol} tintColor={color} size={20} />
       </View>
       {/* Label and chevron: the rest of the row, or the whole width under the icon */}
       <View style={[styles.actionMain, largeText && styles.fillLarge]}>
         <Text style={[styles.actionLabel, destructive && { color: theme.error }]}>{label}</Text>
         {chevron && (
-          <SymbolView name="chevron.right" tintColor={theme.textSecondary} size={16} weight="semibold" />
+          <Icon name="chevron.right" tintColor={theme.textSecondary} size={16} weight="semibold" />
         )}
       </View>
     </Pressable>

@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, LayoutAnimation, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -185,7 +185,7 @@ export function CardsScreen({ category, cards }: Props) {
               onPress={add}
               accessibilityRole="button"
               style={({ pressed }) => [styles.add, iconRow.addRow, { borderColor: dashed }, pressed && { backgroundColor: tint }]}>
-              <SymbolView name="plus" tintColor={onTint} size={22} accessibilityElementsHidden importantForAccessibility="no" />
+              <Icon name="plus" tintColor={onTint} size={22} accessibilityElementsHidden importantForAccessibility="no" />
               <Text style={[styles.addLabel, iconRow.addLabel, { color: onTint }]}>{t('cardsScreen.newCard')}</Text>
             </Pressable>
           </>

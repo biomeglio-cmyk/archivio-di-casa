@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { StyleSheet } from 'react-native';
 
 import { GRADIENT_END, GRADIENT_START } from '@/constants/brand';
@@ -35,7 +36,7 @@ export function IconSquare({ symbol, colors, size = 44, shadow = false, radius: 
         shadow && { boxShadow: iconShadow(colors ? categoryShadowRgb(colors) : '100, 90, 235') },
         colors && tileFrame(colors),
       ]}>
-      <SymbolView name={symbol} tintColor={colors?.text ?? '#FFFFFF'} size={Math.round(size * 0.5)} />
+      <Icon name={symbol} tintColor={colors?.text ?? '#FFFFFF'} size={Math.round(size * 0.5)} />
     </LinearGradient>
   );
 }

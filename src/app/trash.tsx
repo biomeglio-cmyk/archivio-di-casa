@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { announce } from '@/a11y/accessibility';
@@ -95,7 +95,7 @@ export default function TrashScreen() {
 
         {documents?.length === 0 && (
           <View style={styles.empty}>
-            <SymbolView name="trash" tintColor={theme.textSecondary} size={36} accessibilityElementsHidden />
+            <Icon name="trash" tintColor={theme.textSecondary} size={36} accessibilityElementsHidden />
             <ThemedText themeColor="textSecondary">{t('trash.empty')}</ThemedText>
           </View>
         )}

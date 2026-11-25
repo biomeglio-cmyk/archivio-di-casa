@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -144,7 +145,7 @@ function OnboardingPage({ page: p, index, active, width, scale }: {
       <Text style={styles.text}>{t(`onboarding.pages.${p.id}.text`)}</Text>
       {p.info && (
         <View style={[styles.info, iconRow.row]}>
-          <SymbolView name="lock.shield" tintColor={theme.indigo} size={22} accessibilityElementsHidden />
+          <Icon name="lock.shield" tintColor={theme.indigo} size={22} accessibilityElementsHidden />
           <Text style={[styles.infoText, iconRow.texts]}>{t(`onboarding.pages.${p.id}.info`)}</Text>
         </View>
       )}
@@ -196,7 +197,7 @@ function MiniTile({ name, symbol, colors, shadow, left, top, rotate }: {
     <View style={[styles.miniTile, { left, top, transform: [{ rotate }], boxShadow: `0 14px 26px rgba(${shadow}, 0.28)` }]}>
       <View style={styles.miniTileClip}>
         <Gradient colors={colors} style={StyleSheet.absoluteFill} />
-        <SymbolView name={symbol} tintColor="#FFFFFF" size={24} />
+        <Icon name={symbol} tintColor="#FFFFFF" size={24} />
         <Text style={styles.miniTileName} allowFontScaling={false}>{name}</Text>
       </View>
     </View>
@@ -218,7 +219,7 @@ function WelcomeArt() {
         <LogoMark size={88} radius={22} />
       </View>
       <View style={styles.bubble}>
-        <SymbolView name="wifi.slash" tintColor={theme.indigo} size={20} />
+        <Icon name="wifi.slash" tintColor={theme.indigo} size={20} />
       </View>
     </>
   );
@@ -261,11 +262,11 @@ function ScanArt() {
       <Paper left={124} top={86} rotate="4deg" accent="#FFA36E" shadow="0 14px 30px rgba(28, 30, 70, 0.16)" highlight />
       <View style={styles.scanFrame} />
       <Gradient colors={theme.gradient} style={styles.cameraBadge}>
-        <SymbolView name="camera" tintColor="#FFFFFF" size={26} />
+        <Icon name="camera" tintColor="#FFFFFF" size={26} />
       </Gradient>
       <View style={styles.pdfPill}>
         <Gradient colors={['#F79BBA', '#EE7499']} style={styles.pdfIcon}>
-          <SymbolView name="doc.fill" tintColor="#FFFFFF" size={14} />
+          <Icon name="doc.fill" tintColor="#FFFFFF" size={14} />
         </Gradient>
         <View>
           <Text style={styles.pdfTitle} allowFontScaling={false}>{t('onboarding.art.pdfReady')}</Text>
@@ -305,7 +306,7 @@ function DeadlineArt() {
       </View>
       <View style={styles.reminder}>
         <Gradient colors={['#FFA36E', '#F5824A']} style={styles.reminderIcon}>
-          <SymbolView name="bolt" tintColor="#FFFFFF" size={18} />
+          <Icon name="bolt" tintColor="#FFFFFF" size={18} />
         </Gradient>
         <View>
           <Text style={styles.reminderTitle} allowFontScaling={false}>{t('onboarding.art.billTitle')}</Text>
@@ -313,7 +314,7 @@ function DeadlineArt() {
         </View>
       </View>
       <Gradient colors={theme.gradient} style={styles.bellBadge}>
-        <SymbolView name="bell" tintColor="#FFFFFF" size={24} />
+        <Icon name="bell" tintColor="#FFFFFF" size={24} />
         <View style={styles.redDot} />
       </Gradient>
     </>
@@ -358,7 +359,7 @@ function CardsArt() {
       <WalletCard name={t('onboarding.art.library')} colors={theme.gradient} accent="#FF9A70" left={70} top={120} rotate="-2deg" />
       <WalletCard name={t('onboarding.art.supermarket')} colors={['#2ECC9A', '#13A37B']} accent="#F5CB6B" left={96} top={186} rotate="7deg" />
       <Gradient colors={theme.gradient} style={styles.scanBadge}>
-        <SymbolView name="barcode.viewfinder" tintColor="#FFFFFF" size={26} />
+        <Icon name="barcode.viewfinder" tintColor="#FFFFFF" size={26} />
       </Gradient>
     </>
   );

@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useIconRow } from '@/components/icon-row';
@@ -69,7 +70,7 @@ export function SecondaryButton({
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
-      {symbol && <SymbolView name={symbol} tintColor={symbolColor ?? ink} size={18} />}
+      {symbol && <Icon name={symbol} tintColor={symbolColor ?? ink} size={18} />}
       {oneLine ? (
         <Text
           style={[styles.label, { color: ink }]}

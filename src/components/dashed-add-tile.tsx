@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useIconRow } from '@/components/icon-row';
@@ -38,7 +38,7 @@ export function DashedAddTile({ label, size, onPress, radius = Radius.tile, colo
         { borderColor: color ?? theme.dashed, borderRadius: radius },
         pressed && { backgroundColor: theme.paleLilac },
       ]}>
-      <SymbolView name="plus" tintColor={color ?? theme.textSecondary} size={24} />
+      <Icon name="plus" tintColor={color ?? theme.textSecondary} size={24} />
       <NoBreakText style={[styles.label, iconRow.addLabel, { color: color ?? theme.textSecondary }]} containerStyle={styles.labelBox}>
         {label}
       </NoBreakText>

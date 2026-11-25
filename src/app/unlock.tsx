@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -55,7 +55,7 @@ export default function UnlockScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
           style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-          <SymbolView name="xmark" tintColor={theme.text} size={18} weight="semibold" />
+          <Icon name="xmark" tintColor={theme.text} size={18} weight="semibold" />
         </Pressable>
       </View>
 
@@ -81,7 +81,7 @@ export default function UnlockScreen() {
             accessible
             accessibilityLabel={`${t(`unlock.benefits.${benefit}.title`)}, ${t(`unlock.benefits.${benefit}.text`)}`}>
             <View style={styles.check}>
-              <SymbolView name="checkmark" tintColor={MINT_INK(theme)} size={13} weight="bold" />
+              <Icon name="checkmark" tintColor={MINT_INK(theme)} size={13} weight="bold" />
             </View>
             <View style={[styles.benefitTexts, largeText && styles.benefitTextsLarge]}>
               <Text style={styles.benefitTitle}>{t(`unlock.benefits.${benefit}.title`)}</Text>

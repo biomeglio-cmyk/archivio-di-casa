@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -109,7 +109,7 @@ function PaletteCard({ palette, selected, onPress }: { palette: Palette; selecte
       <View style={[styles.cardHeader, iconRow.row]}>
         <ThemedText style={styles.name}>{paletteName(palette.id)}</ThemedText>
         {selected && (
-          <SymbolView name="checkmark.circle.fill" tintColor={BRAND_COLOR(theme)} size={22} style={iconRow.trailingEnd} />
+          <Icon name="checkmark.circle.fill" tintColor={BRAND_COLOR(theme)} size={22} style={iconRow.trailingEnd} />
         )}
       </View>
       <View style={styles.grid}>
@@ -123,7 +123,7 @@ function PaletteCard({ palette, selected, onPress }: { palette: Palette; selecte
               const { symbol } = BUILTIN_ORDER[index];
               return (
                 <LinearGradient key={symbol} colors={[colors.top, colors.bottom]} style={[styles.mini, tileFrame(colors)]}>
-                  <SymbolView name={symbol} tintColor={colors.text} size={14} />
+                  <Icon name={symbol} tintColor={colors.text} size={14} />
                 </LinearGradient>
               );
             })}

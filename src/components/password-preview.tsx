@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { StyleSheet } from 'react-native';
 
 import { GRADIENT_END, GRADIENT_START } from '@/constants/brand';
@@ -50,7 +50,7 @@ export function PasswordPreviewTile({ info, size, imageUri, shadow = true, categ
       style={[styles.square, box, glow]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
-      <SymbolView name={previewSymbol(info.preview, info.type)} tintColor={text} size={Math.round(size * 0.44)} />
+      <Icon name={previewSymbol(info.preview, info.type)} tintColor={text} size={Math.round(size * 0.44)} />
     </LinearGradient>
   );
 }

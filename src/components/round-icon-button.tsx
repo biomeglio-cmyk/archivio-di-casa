@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { type Palette } from '@/constants/theme';
@@ -36,7 +37,7 @@ export function RoundIconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       style={[styles.button, { backgroundColor: fill }, pressed && styles.pressed]}>
-      <SymbolView name={symbol} tintColor={ink} size={20} weight="semibold" />
+      <Icon name={symbol} tintColor={ink} size={20} weight="semibold" />
     </Pressable>
   );
 }

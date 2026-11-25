@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 
@@ -47,7 +47,7 @@ export function SearchBar({ value, onChangeText, placeholder, onOpen }: Props) {
         <Text style={[styles.input, { color: theme.textSecondary }]} numberOfLines={1}>
           {placeholder}
         </Text>
-        <SymbolView name="magnifyingglass" tintColor={lens} size={19} weight="semibold" />
+        <Icon name="magnifyingglass" tintColor={lens} size={19} weight="semibold" />
       </Pressable>
     );
   }
@@ -81,11 +81,11 @@ export function SearchBar({ value, onChangeText, placeholder, onOpen }: Props) {
             hitSlop={13}
             accessibilityRole="button"
             accessibilityLabel={t('searchBar.clear')}>
-            <SymbolView name="xmark.circle.fill" tintColor={theme.textSecondary} size={18} />
+            <Icon name="xmark.circle.fill" tintColor={theme.textSecondary} size={18} />
           </Pressable>
         )}
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="magnifyingglass" tintColor={lens} size={19} weight="semibold" />
+          <Icon name="magnifyingglass" tintColor={lens} size={19} weight="semibold" />
         </View>
       </Pressable>
       {active && (

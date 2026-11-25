@@ -1,6 +1,6 @@
 import { CameraView, scanFromURLAsync, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useRef, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -143,7 +143,7 @@ export function CardCapture({ steps, onDone, onCancel }: Props) {
   if (!permission.granted) {
     return (
       <View style={[styles.screen, styles.centered, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <SymbolView name="camera" tintColor="#FFFFFF" size={44} accessibilityElementsHidden />
+        <Icon name="camera" tintColor="#FFFFFF" size={44} accessibilityElementsHidden />
         <Text style={styles.permissionTitle}>{t('cardCapture.permissionTitle')}</Text>
         <Text style={styles.permissionText}>{t('cardCapture.permissionText')}</Text>
         <View style={styles.permissionButton}>
@@ -222,7 +222,7 @@ export function CardCapture({ steps, onDone, onCancel }: Props) {
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
           style={styles.scrimRound}>
-          <SymbolView name="xmark" tintColor="#FFFFFF" size={22} />
+          <Icon name="xmark" tintColor="#FFFFFF" size={22} />
         </Pressable>
         {steps.length > 1 && (
           <Text style={[styles.stepCount, styles.scrimPill]}>{t('cardCapture.stepCount', { current: stepIndex + 1, total: steps.length })}</Text>
@@ -239,7 +239,7 @@ export function CardCapture({ steps, onDone, onCancel }: Props) {
           style={[styles.codeBadge, { top: frame.y + frame.height + 16 }, code && styles.codeBadgeFound]}
           pointerEvents="none"
           accessible>
-          <SymbolView name={code ? 'checkmark.circle.fill' : 'barcode.viewfinder'} tintColor="#FFFFFF" size={18} />
+          <Icon name={code ? 'checkmark.circle.fill' : 'barcode.viewfinder'} tintColor="#FFFFFF" size={18} />
           <Text style={styles.codeText} numberOfLines={3}>
             {code ? t('cardCapture.read', { value: code.value }) : t('cardCapture.searching')}
           </Text>
@@ -254,7 +254,7 @@ export function CardCapture({ steps, onDone, onCancel }: Props) {
             accessibilityRole="button"
             accessibilityLabel={t('cardCapture.chooseFromPhotos')}
             style={styles.scrimRound}>
-            <SymbolView name="photo.on.rectangle" tintColor="#FFFFFF" size={28} />
+            <Icon name="photo.on.rectangle" tintColor="#FFFFFF" size={28} />
           </Pressable>
         </View>
         <Pressable

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -87,7 +87,7 @@ export function FolderRow({ document, onPress, actions, onLongPress, selection }
           />
         ) : solid ? (
           <View style={[styles.photo, styles.center, { backgroundColor: solid }]}>
-            <SymbolView name={category.symbol} tintColor={textOn(solid)} size={22} />
+            <Icon name={category.symbol} tintColor={textOn(solid)} size={22} />
           </View>
         ) : (
           <IconSquare symbol={category.symbol} colors={category.colors} size={44} shadow />
@@ -108,7 +108,7 @@ export function FolderRow({ document, onPress, actions, onLongPress, selection }
         </View>
         {selection ? (
           <View style={iconRow.trailingEnd}>
-            <SymbolView
+            <Icon
               name={selection.selected ? 'checkmark.circle.fill' : 'circle'}
               tintColor={selection.selected ? BRAND_COLOR(theme) : theme.dashed}
               size={24}

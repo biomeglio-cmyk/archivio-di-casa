@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { LogoMark } from '@/components/logo-mark';
@@ -32,7 +32,7 @@ export function HomeHeader() {
         accessibilityRole="button"
         accessibilityLabel={t('homeHeader.menu')}
         style={[styles.menu, menu.pressed && styles.pressed]}>
-        <SymbolView name="line.3.horizontal" tintColor={theme.text} size={22} weight="medium" />
+        <Icon name="line.3.horizontal" tintColor={theme.text} size={22} weight="medium" />
       </Pressable>
       <View style={styles.right}>
         <Pressable
@@ -41,7 +41,7 @@ export function HomeHeader() {
           accessibilityRole="button"
           accessibilityLabel={count > 0 ? t('homeHeader.notificationsUnread', { count }) : t('homeHeader.notifications')}
           style={[styles.bell, bell.pressed && styles.pressed]}>
-          <SymbolView name="bell" tintColor={theme.text} size={21} weight="medium" />
+          <Icon name="bell" tintColor={theme.text} size={21} weight="medium" />
           {count > 0 && (
             <View style={styles.badge} accessibilityElementsHidden>
               <Text style={styles.badgeText} maxFontSizeMultiplier={2}>

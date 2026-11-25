@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
@@ -69,7 +69,7 @@ export function BarcodeFullScreen({ barcode, uri, value, visible, onClose }: Ful
           )}
         </View>
         <View style={styles.close}>
-          <SymbolView name="xmark.circle.fill" tintColor="#6E6E73" size={32} />
+          <Icon name="xmark.circle.fill" tintColor="#6E6E73" size={32} />
         </View>
       </Pressable>
     </Modal>

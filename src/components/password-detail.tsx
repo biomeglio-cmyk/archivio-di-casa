@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -177,7 +178,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
                   </View>
                   {document.username ? (
                     <Pressable onPress={() => copyText(document.username!)} accessibilityRole="button" accessibilityLabel={t(`passwordDetail.copyUser.${info.type}`)} style={styles.round}>
-                      <SymbolView name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
+                      <Icon name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
                     </Pressable>
                   ) : null}
                 </View>
@@ -198,10 +199,10 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
                 </Text>
               </View>
               <Pressable onPress={toggleShow} accessibilityRole="button" accessibilityLabel={shown === null ? t('passwordDetail.show') : t('passwordDetail.hide')} style={styles.round}>
-                <SymbolView name={shown === null ? 'eye' : 'eye.slash'} tintColor={theme.iconGrey} size={20} />
+                <Icon name={shown === null ? 'eye' : 'eye.slash'} tintColor={theme.iconGrey} size={20} />
               </Pressable>
               <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel={t('passwordDetail.copy')} style={styles.round}>
-                <SymbolView name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
+                <Icon name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
               </Pressable>
             </View>
           </View>
@@ -231,7 +232,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
                   <Text style={[styles.flex, styles.link]} numberOfLines={4}>
                     {info.url}
                   </Text>
-                  <SymbolView name="arrow.up.right.square" tintColor={theme.textSecondary} size={18} accessibilityElementsHidden />
+                  <Icon name="arrow.up.right.square" tintColor={theme.textSecondary} size={18} accessibilityElementsHidden />
                 </View>
               </Pressable>
             </WhiteCard>
@@ -263,7 +264,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
                   accessibilityRole="button"
                   hitSlop={4}
                   style={({ pressed }) => [styles.qrButton, pressed && styles.pressed]}>
-                  <SymbolView name={qr ? 'eye.slash' : 'qrcode'} tintColor={PASSWORD_INK(theme)} size={17} />
+                  <Icon name={qr ? 'eye.slash' : 'qrcode'} tintColor={PASSWORD_INK(theme)} size={17} />
                   <Text style={styles.qrButtonText}>{qr ? t('passwordDetail.hideQr') : t('passwordDetail.showQr')}</Text>
                 </Pressable>
               ) : null}
@@ -278,7 +279,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
             accessible
             accessibilityLabel={`${t('passwordDetail.person')}, ${document.person?.name ?? t('common.wholeFamily')}`}>
             <View style={[styles.iconBox, { backgroundColor: theme.lilac }]}>
-              <SymbolView name="person" tintColor={theme.indigo} size={19} />
+              <Icon name="person" tintColor={theme.indigo} size={19} />
             </View>
             {/* Large text: label and name under the icon, each on the whole width */}
             <Text style={[styles.personLabel, largeText && styles.fillLarge]}>{t('passwordDetail.person')}</Text>
@@ -309,7 +310,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
             accessibilityState={{ checked: document.isPinned }}
             style={row}>
             <View style={[styles.iconBox, { backgroundColor: PIN_TINT(theme) }]}>
-              <SymbolView name={document.isPinned ? 'heart.fill' : 'heart'} tintColor={theme.heart} size={19} />
+              <Icon name={document.isPinned ? 'heart.fill' : 'heart'} tintColor={theme.heart} size={19} />
             </View>
             <View style={[styles.flex, largeText && styles.fillLarge]}>
               <Text style={styles.rowTitle}>{t('passwordDetail.favoriteTitle')}</Text>
@@ -329,7 +330,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
           onPress={() => router.push({ pathname: '/edit-document/[id]', params: { id: String(document.id) } })}
           accessibilityRole="button"
           style={({ pressed }) => [styles.edit, pressed && styles.pressed]}>
-          <SymbolView name="pencil" tintColor={PASSWORD_INK(theme)} size={17} />
+          <Icon name="pencil" tintColor={PASSWORD_INK(theme)} size={17} />
           <Text style={styles.editText}>{t('common.edit')}</Text>
         </Pressable>
       </ScrollView>
@@ -367,7 +368,7 @@ function IconBox({ symbol }: { symbol: SFSymbol }) {
   const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.iconBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <SymbolView name={symbol} tintColor={PASSWORD_INK(theme)} size={19} />
+      <Icon name={symbol} tintColor={PASSWORD_INK(theme)} size={19} />
     </View>
   );
 }

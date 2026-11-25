@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
 import {
@@ -315,7 +316,7 @@ function RoundButton({ symbol, label, onPress, transparent = false, disabled = f
         !transparent && styles.roundFilled,
         (pressed || disabled) && styles.dimmed,
       ]}>
-      <SymbolView name={symbol} tintColor="#FFFFFF" size={18} weight="semibold" accessibilityElementsHidden />
+      <Icon name={symbol} tintColor="#FFFFFF" size={18} weight="semibold" accessibilityElementsHidden />
     </Pressable>
   );
 }

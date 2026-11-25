@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -273,7 +273,7 @@ function Wiggle({ direction, children }: { direction: 1 | -1; children: ReactNod
         pointerEvents="none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants">
-        <SymbolView name="line.3.horizontal" tintColor="#1C1E2E" size={14} weight="semibold" />
+        <Icon name="line.3.horizontal" tintColor="#1C1E2E" size={14} weight="semibold" />
       </View>
     </Animated.View>
   );

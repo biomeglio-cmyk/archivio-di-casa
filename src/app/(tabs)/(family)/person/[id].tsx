@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -153,7 +153,7 @@ function PersonContent({ person, documents }: { person: Person; documents: Docum
               <PersonAvatar name={person.name} photoPath={person.photoPath} size={116} />
             </View>
             <Pressable onPress={changePhoto} accessibilityRole="button" accessibilityLabel={t('personScreen.changePhoto')} hitSlop={6} style={styles.camera}>
-              <SymbolView name="camera" tintColor={theme.indigo} size={16} weight="semibold" />
+              <Icon name="camera" tintColor={theme.indigo} size={16} weight="semibold" />
             </Pressable>
           </View>
           <Text style={styles.name} accessibilityRole="header">

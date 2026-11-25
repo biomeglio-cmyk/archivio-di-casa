@@ -2,7 +2,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -240,14 +241,14 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
               // As the Home tile in one column: icon and count at the top, the name at the bottom
               <>
                 <View style={styles.previewTop}>
-                  <SymbolView name={symbol} tintColor={look.text} size={28} />
+                  <Icon name={symbol} tintColor={look.text} size={28} />
                   <Text style={[styles.previewTopCount, { color: look.text }]}>{t('common.documents', { count })}</Text>
                 </View>
                 <Text style={[styles.previewName, { color: look.text }]}>{name.trim() || t('personForm.name')}</Text>
               </>
             ) : (
               <>
-                <SymbolView name={symbol} tintColor={look.text} size={30} />
+                <Icon name={symbol} tintColor={look.text} size={30} />
                 <View>
                   <Text style={[styles.previewName, { color: look.text }]} numberOfLines={fontScale > 1.3 ? undefined : 2}>
                     {name.trim() || t('personForm.name')}
@@ -340,11 +341,11 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
                   {selected && (
                     <LinearGradient colors={gradient} start={GRADIENT_START} end={GRADIENT_END} style={[StyleSheet.absoluteFill, styles.iconFill]} />
                   )}
-                  <SymbolView name={s} tintColor={selected ? look.text : onTint} size={22} />
+                  <Icon name={s} tintColor={selected ? look.text : onTint} size={22} />
                   {/* The chosen one: a tick too, not only the gradient */}
                   {selected && (
                     <View style={styles.iconTick}>
-                      <SymbolView name="checkmark.circle.fill" tintColor={look.text} size={14} />
+                      <Icon name="checkmark.circle.fill" tintColor={look.text} size={14} />
                     </View>
                   )}
                 </Pressable>
@@ -366,7 +367,7 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
           <Text style={styles.selectText} numberOfLines={fontScale > 1.3 ? undefined : 1}>
             {personName}
           </Text>
-          <SymbolView name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
+          <Icon name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
         </Pressable>
         {/* Read as the hint of the button above */}
         <Text style={styles.hint} accessibilityElementsHidden importantForAccessibility="no">

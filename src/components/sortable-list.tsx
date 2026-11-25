@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type Animated from 'react-native-reanimated';
@@ -107,7 +107,7 @@ export function ReorderRow({ thumb, title, subtitle }: RowProps) {
           ) : null}
         </View>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="line.3.horizontal" tintColor={theme.textSecondary} size={20} weight="semibold" />
+          <Icon name="line.3.horizontal" tintColor={theme.textSecondary} size={20} weight="semibold" />
         </View>
       </View>
     </View>
@@ -144,7 +144,7 @@ export function ReorderHeader({ title, hint, onDone }: HeaderProps) {
       </View>
       <View style={[styles.hint, iconRow.row]}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="hand.draw" tintColor={theme.indigo} size={20} />
+          <Icon name="hand.draw" tintColor={theme.indigo} size={20} />
         </View>
         <Text style={[styles.hintText, iconRow.texts]}>{hint}</Text>
       </View>

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -298,7 +298,7 @@ function FavoriteRow({ document, onOpen, onRemove, onLongPress }: RowProps) {
         accessibilityState={{ selected: true }}
         hitSlop={4}
         style={({ pressed }) => [styles.heart, iconRow.trailingEnd, pressed && styles.rowPressed]}>
-        <SymbolView name="heart.fill" tintColor={HEART(theme)} size={24} />
+        <Icon name="heart.fill" tintColor={HEART(theme)} size={24} />
       </Pressable>
     </View>
   );

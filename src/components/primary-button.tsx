@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useIconRow } from '@/components/icon-row';
@@ -69,7 +70,7 @@ export function PrimaryButton({
         disabled && styles.disabled,
       ]}>
       <LinearGradient colors={readableGradient(gradient)} start={GRADIENT_START} end={GRADIENT_END} style={[styles.fill, iconRow.rowCentered]}>
-        {symbol && <SymbolView name={symbol} tintColor="#FFFFFF" size={18} />}
+        {symbol && <Icon name={symbol} tintColor="#FFFFFF" size={18} />}
         {oneLine ? (
           <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.3}>
             {label}

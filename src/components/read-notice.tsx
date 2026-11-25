@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { useIconRow } from '@/components/icon-row';
@@ -24,7 +24,7 @@ export function ReadNotice({ title, text }: Props) {
     // One element for VoiceOver: title and text; the sparkles are decoration
     <View style={[styles.box, iconRow.row]} accessible accessibilityLabel={`${title}, ${text}`}>
       <LinearGradient colors={theme.gradient} start={GRADIENT_START} end={GRADIENT_END} style={styles.icon}>
-        <SymbolView name="sparkles" tintColor="#FFFFFF" size={17} />
+        <Icon name="sparkles" tintColor="#FFFFFF" size={17} />
       </LinearGradient>
       <View style={[styles.texts, iconRow.texts]}>
         <Text style={styles.title}>{title}</Text>

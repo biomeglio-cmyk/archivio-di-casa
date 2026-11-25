@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -131,7 +131,7 @@ function PersonForm({ person }: { person: Person | null }) {
                 />
               ) : (
                 <>
-                  <SymbolView name="camera" tintColor={theme.indigo} size={largeText ? 32 : 26} />
+                  <Icon name="camera" tintColor={theme.indigo} size={largeText ? 32 : 26} />
                   {!largeText && <Text style={styles.photoLabel}>{t('personForm.addPhoto')}</Text>}
                 </>
               )}
@@ -172,7 +172,7 @@ function PersonForm({ person }: { person: Person | null }) {
           accessibilityLabel={t('personForm.roleA11y', { role: roleName })}
           style={({ pressed }) => [styles.field, styles.select, pressed && styles.pressed]}>
           <Text style={styles.selectText}>{roleName}</Text>
-          <SymbolView name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
+          <Icon name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
         </Pressable>
 
         <Text style={styles.note}>{t('personForm.note')}</Text>

@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -76,7 +77,7 @@ export function Row({
   const content = (
     <>
       <View style={[styles.icon, large && styles.iconLarge]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <SymbolView name={symbol} tintColor={disabled ? theme.textSecondary : BRAND_COLOR(theme)} size={20} />
+        <Icon name={symbol} tintColor={disabled ? theme.textSecondary : BRAND_COLOR(theme)} size={20} />
       </View>
       {/* The separator is the top line of this part, so it starts after the icon */}
       <View style={[styles.body, large ? styles.bodyLarge : separator]}>
@@ -92,7 +93,7 @@ export function Row({
                 </ThemedText>
               )}
               {/* Expiring: red AND an exclamation mark (Differenzia senza colore) */}
-              {alerting && <SymbolView name="exclamationmark.circle.fill" tintColor={DANGER_COLOR(theme)} size={15} />}
+              {alerting && <Icon name="exclamationmark.circle.fill" tintColor={DANGER_COLOR(theme)} size={15} />}
               {count !== undefined && (
                 <ThemedText
                   themeColor="textSecondary"
@@ -109,7 +110,7 @@ export function Row({
                 />
               )}
               {children}
-              {onPress && !disabled && <SymbolView name="chevron.right" tintColor={theme.textSecondary} size={14} />}
+              {onPress && !disabled && <Icon name="chevron.right" tintColor={theme.textSecondary} size={14} />}
             </View>
           }
         />
@@ -255,7 +256,7 @@ export function Choice<T>({ title, value, options, labelFor, menuLabelFor = labe
       hitSlop={8}
       style={({ pressed }) => [styles.choice, pressed && { opacity: 0.6 }]}>
       <ThemedText style={styles.choiceText}>{label}</ThemedText>
-      <SymbolView name="chevron.up.chevron.down" tintColor={BRAND_COLOR(theme)} size={13} weight="semibold" />
+      <Icon name="chevron.up.chevron.down" tintColor={BRAND_COLOR(theme)} size={13} weight="semibold" />
     </Pressable>
   );
 }

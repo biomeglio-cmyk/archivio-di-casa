@@ -3,7 +3,8 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Fragment, useCallback, useState, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -158,7 +159,7 @@ export default function SettingsScreen() {
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
         style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-        <SymbolView name="chevron.left" tintColor={theme.text} size={20} weight="semibold" />
+        <Icon name="chevron.left" tintColor={theme.text} size={20} weight="semibold" />
       </Pressable>
       <NoBreakText style={styles.title} accessibilityRole="header">
         {t('common.settings')}
@@ -351,7 +352,7 @@ function ThemeRow() {
     <View style={styles.themeRow}>
       <View style={[styles.themeHead, large && styles.headLarge]}>
         <View style={[styles.icon, { backgroundColor: theme.lilac }]}>
-          <SymbolView name="moon" tintColor={theme.indigo} size={19} />
+          <Icon name="moon" tintColor={theme.indigo} size={19} />
         </View>
         <View style={styles.rowTexts}>
           <Text style={styles.rowLabel}>{t('settings.theme.title')}</Text>
@@ -439,7 +440,7 @@ function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, 
       accessibilityState={isSwitch ? { checked } : expanded === undefined ? undefined : { expanded }}
       style={({ pressed }) => [styles.row, large && styles.rowLarge, pressed && onPress && styles.rowPressed]}>
       <View style={[styles.icon, { backgroundColor: tint.background }]}>
-        <SymbolView name={symbol} tintColor={tint.icon} size={19} />
+        <Icon name={symbol} tintColor={tint.icon} size={19} />
       </View>
       {value !== undefined && trailing === undefined ? (
         // Label and value on one line when they fit, else the value under the label (measured on
@@ -456,7 +457,7 @@ function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, 
           end={
             <View style={styles.rowEnd}>
               <Text style={styles.rowValue}>{value}</Text>
-              <SymbolView
+              <Icon
                 name={expanded ? 'chevron.down' : 'chevron.right'}
                 tintColor={theme.textSecondary}
                 size={16}
@@ -490,7 +491,7 @@ function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, 
             <Text style={styles.rowLabel}>{label}</Text>
             {subtitle && <Text style={styles.rowSubtitle}>{subtitle}</Text>}
           </View>
-          <SymbolView
+          <Icon
             name={expanded ? 'chevron.down' : 'chevron.right'}
             tintColor={theme.textSecondary}
             size={16}

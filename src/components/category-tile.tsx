@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/text';
@@ -40,7 +40,7 @@ export function CategoryTile({ category, documentCount, emptyLabel }: Props) {
       {...tileGradientPoints(colors)}
       style={[styles.tile, { boxShadow: tintedShadow(categoryShadowRgb(colors)) }, tileFrame(colors)]}>
       <View style={styles.top}>
-        <SymbolView name={category.symbol} tintColor={colors.text} size={28} />
+        <Icon name={category.symbol} tintColor={colors.text} size={28} />
         {/* The number only when there is something; VoiceOver reads "N documenti" from the grid label */}
         {(documentCount > 0 || emptyLabel) && (
           <Text

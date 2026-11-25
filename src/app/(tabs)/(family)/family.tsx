@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Fragment, useState } from 'react';
 import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -133,13 +133,13 @@ export default function FamilyScreen() {
               onPress={addPerson}
               accessibilityRole="button"
               style={({ pressed }) => [styles.add, iconRow.addRow, pressed && styles.addPressed]}>
-              <SymbolView name="plus" tintColor={theme.textSecondary} size={24} weight="semibold" />
+              <Icon name="plus" tintColor={theme.textSecondary} size={24} weight="semibold" />
               <Text style={[styles.addLabel, iconRow.addLabel]}>{t('family.addPerson')}</Text>
             </Pressable>
 
             <View style={[styles.note, iconRow.row]}>
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <SymbolView name="lock" tintColor={theme.indigo} size={18} />
+                <Icon name="lock" tintColor={theme.indigo} size={18} />
               </View>
               <Text style={[styles.noteText, iconRow.texts]}>{t('family.privacyNote')}</Text>
             </View>
@@ -203,7 +203,7 @@ function PersonRow({ person, onLongPress }: { person: PersonWithCount; onLongPre
             {/* "N in scadenza": red with a "!" (not only the color) */}
             {expiring && (
               <View style={styles.expiringBox}>
-                <SymbolView name="exclamationmark.circle.fill" tintColor={theme.error} size={13} />
+                <Icon name="exclamationmark.circle.fill" tintColor={theme.error} size={13} />
                 <Text style={[styles.count, styles.expiring]} numberOfLines={lines}>
                   {expiring}
                 </Text>
@@ -211,7 +211,7 @@ function PersonRow({ person, onLongPress }: { person: PersonWithCount; onLongPre
             )}
           </View>
         </View>
-        <SymbolView name="chevron.right" tintColor={theme.textSecondary} size={15} weight="semibold" />
+        <Icon name="chevron.right" tintColor={theme.textSecondary} size={15} weight="semibold" />
       </View>
     </Pressable>
   );

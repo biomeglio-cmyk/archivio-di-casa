@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -135,7 +135,7 @@ function Group({ title, items, read, onOpen, withTime = false }: GroupProps) {
                 colors={[item.colors.top, item.colors.bottom]}
                 {...tileGradientPoints(item.colors)}
                 style={[styles.icon, { boxShadow: `0 5px 10px rgba(${categoryShadowRgb(item.colors)}, 0.22)` }, tileFrame(item.colors)]}>
-                <SymbolView name={item.symbol} tintColor={item.colors.text} size={19} />
+                <Icon name={item.symbol} tintColor={item.colors.text} size={19} />
               </LinearGradient>
               <View style={[styles.texts, iconRow.texts]}>
                 <View style={[styles.line, large && styles.lineWrap]}>

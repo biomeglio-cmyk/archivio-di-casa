@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { FullWindowOverlay } from 'react-native-screens';
@@ -83,7 +83,7 @@ export function AppLock() {
     <FullWindowOverlay unstable_accessibilityContainerViewIsModal>
       <View style={styles.screen}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <SymbolView name="lock.fill" tintColor="#FFFFFF" size={56} />
+          <Icon name="lock.fill" tintColor="#FFFFFF" size={56} />
         </View>
         <Text style={styles.name} maxFontSizeMultiplier={1.5}>
           {'Sottomano' /* i18n-ignore: brand */}

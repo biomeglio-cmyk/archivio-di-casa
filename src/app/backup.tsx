@@ -5,7 +5,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -371,7 +372,7 @@ export default function BackupScreen() {
         {/* The reason in red with a warning sign (not only the color) */}
         {error && (
           <View style={[styles.error, iconRow.row]} accessible accessibilityLabel={error}>
-            <SymbolView name="exclamationmark.triangle.fill" tintColor={DANGER_COLOR(theme)} size={16} />
+            <Icon name="exclamationmark.triangle.fill" tintColor={DANGER_COLOR(theme)} size={16} />
             <ThemedText style={[styles.errorText, iconRow.texts, { color: DANGER_COLOR(theme) }]}>{error}</ThemedText>
           </View>
         )}
@@ -397,14 +398,14 @@ export default function BackupScreen() {
               style={styles.doneCircle}
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants">
-              <SymbolView name="checkmark" tintColor="#FFFFFF" size={30} weight="bold" />
+              <Icon name="checkmark" tintColor="#FFFFFF" size={30} weight="bold" />
             </LinearGradient>
             <Text style={styles.statusTitle} accessibilityRole="header">
               {justCreated ? t('backup.completed') : t('backup.lastBackup')}
             </Text>
             <Text style={styles.statusText}>{`${documents} · ${formatBytes(saved.bytes)} · ${whenText(saved.createdAt)}`}</Text>
             <View style={[styles.path, iconRow.row]}>
-              <SymbolView name="folder" tintColor={theme.indigo} size={18} accessibilityElementsHidden />
+              <Icon name="folder" tintColor={theme.indigo} size={18} accessibilityElementsHidden />
               <Text style={[styles.pathText, iconRow.texts]}>{t('backup.path', { name: saved.name })}</Text>
             </View>
             <SoftButton symbol="square.and.arrow.up" label={t('backup.copyElsewhere')} onPress={copyElsewhere} />
@@ -415,7 +416,7 @@ export default function BackupScreen() {
         ) : (
           <WhiteCard style={styles.statusCard}>
             <View style={styles.idleCircle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <SymbolView name="externaldrive.badge.icloud" tintColor={APRICOT} size={30} />
+              <Icon name="externaldrive.badge.icloud" tintColor={APRICOT} size={30} />
             </View>
             <Text style={styles.statusTitle} accessibilityRole="header">
               {t('backup.noneTitle')}
@@ -444,7 +445,7 @@ export default function BackupScreen() {
         </Text>
         <WhiteCard style={[styles.reminder, iconRow.row]}>
           <View style={styles.reminderIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <SymbolView name="bell" tintColor={APRICOT} size={18} />
+            <Icon name="bell" tintColor={APRICOT} size={18} />
           </View>
           {/* Read by VoiceOver with the value, on the button */}
           <Text
@@ -460,7 +461,7 @@ export default function BackupScreen() {
             hitSlop={4}
             style={[styles.select, iconRow.trailingStart]}>
             <Text style={styles.selectText}>{backupFrequencyLabel(frequency)}</Text>
-            <SymbolView name="chevron.down" tintColor={theme.textSecondary} size={12} weight="semibold" />
+            <Icon name="chevron.down" tintColor={theme.textSecondary} size={12} weight="semibold" />
           </Pressable>
         </WhiteCard>
         <Text style={styles.footnote}>{t('backup.footnote')}</Text>
@@ -522,7 +523,7 @@ function SoftButton({ symbol, label, onPress, plain = false }: { symbol: SFSymbo
       onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => [styles.soft, iconRow.row, pressed && styles.pressed]}>
-      <SymbolView name={symbol} tintColor={color} size={18} weight="semibold" />
+      <Icon name={symbol} tintColor={color} size={18} weight="semibold" />
       <Text style={[styles.softText, iconRow.texts, iconRow.text, { color }]}>{label}</Text>
     </Pressable>
   );

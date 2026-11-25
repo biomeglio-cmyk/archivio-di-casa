@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import Storage from 'expo-sqlite/kv-store';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -74,7 +74,7 @@ export function BackupReminder() {
   return (
     <View style={[styles.box, iconRow.row]}>
       <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <SymbolView name="icloud.and.arrow.up" tintColor={theme.indigo} size={20} />
+        <Icon name="icloud.and.arrow.up" tintColor={theme.indigo} size={20} />
       </View>
       <View style={[styles.texts, iconRow.texts]}>
         <Text style={styles.title}>{text}</Text>
@@ -93,7 +93,7 @@ export function BackupReminder() {
         }
         hitSlop={4}
         style={[styles.close, iconRow.large && styles.closeLarge]}>
-        <SymbolView name="xmark" tintColor={theme.textSecondary} size={16} weight="semibold" />
+        <Icon name="xmark" tintColor={theme.textSecondary} size={16} weight="semibold" />
       </Pressable>
     </View>
   );

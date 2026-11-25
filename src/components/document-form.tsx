@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -456,7 +457,7 @@ export function DocumentForm({
                 />
                 {/* Not only the red border: an exclamation mark too */}
                 {amountInvalid && (
-                  <SymbolView name="exclamationmark.circle.fill" tintColor={theme.error} size={18} accessibilityElementsHidden />
+                  <Icon name="exclamationmark.circle.fill" tintColor={theme.error} size={18} accessibilityElementsHidden />
                 )}
               </View>
             </FieldRow>
@@ -591,7 +592,7 @@ function IconBox({ symbol, tint, color }: { symbol: SFSymbol; tint: string; colo
       style={[styles.iconBox, { backgroundColor: tint }]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
-      <SymbolView name={symbol} tintColor={color} size={19} />
+      <Icon name={symbol} tintColor={color} size={19} />
     </View>
   );
 }
@@ -665,7 +666,7 @@ function SelectBox({
         style={[small ? styles.selectSmallText : styles.selectText, placeholder && styles.placeholder]}>
         {value}
       </Text>
-      <SymbolView name="chevron.down" tintColor={theme.textSecondary} size={13} weight="semibold" />
+      <Icon name="chevron.down" tintColor={theme.textSecondary} size={13} weight="semibold" />
     </Pressable>
   );
 }

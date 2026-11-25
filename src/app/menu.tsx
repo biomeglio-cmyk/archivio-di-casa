@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   PanResponder,
@@ -151,7 +152,7 @@ export default function MenuScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('menu.close')}
             style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-            <SymbolView name="xmark" tintColor={theme.text} size={18} weight="semibold" />
+            <Icon name="xmark" tintColor={theme.text} size={18} weight="semibold" />
           </Pressable>
         </View>
 
@@ -192,7 +193,7 @@ export default function MenuScreen() {
             symbol="icloud.and.arrow.up"
             accessibilityLabel={backupDue ? t('menu.backupDue') : t('menu.backup')}
             onPress={() => openScreen('/backup')}
-            trailing={backupDue ? <SymbolView name="exclamationmark.circle.fill" tintColor={BACKUP_DUE(theme)} size={18} /> : null}
+            trailing={backupDue ? <Icon name="exclamationmark.circle.fill" tintColor={BACKUP_DUE(theme)} size={18} /> : null}
           />
           <MenuItem label={t('menu.help')} symbol="questionmark.circle" onPress={() => openScreen('/onboarding')} />
           <MenuItem
@@ -265,7 +266,7 @@ function MenuItem({ label, symbol, onPress, active = false, trailing, accessibil
       accessibilityHint={accessibilityHint}
       accessibilityState={active ? { selected: true } : undefined}
       style={[styles.item, large && styles.itemLarge, active && styles.itemActive, pressed && !active && styles.itemPressed]}>
-      <SymbolView name={symbol} tintColor={iconColor} size={22} />
+      <Icon name={symbol} tintColor={iconColor} size={22} />
       <Text style={[styles.itemLabel, large && styles.itemLabelLarge, { color }, active && styles.itemLabelActive]}>{label}</Text>
       {trailing}
     </Pressable>

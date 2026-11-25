@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useRef, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -114,11 +114,11 @@ export function QuickActionMenu({ target, onClose }: { target: QuickMenuTarget |
                     index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.separator },
                     pressed && { backgroundColor: theme.backgroundSelected },
                   ]}>
-                  {iconRow.large && <SymbolView name={action.symbol} tintColor={color} size={18} />}
+                  {iconRow.large && <Icon name={action.symbol} tintColor={color} size={18} />}
                   <Text style={[styles.label, { color }, iconRow.text]} numberOfLines={large ? undefined : 1}>
                     {action.label}
                   </Text>
-                  {!iconRow.large && <SymbolView name={action.symbol} tintColor={color} size={18} />}
+                  {!iconRow.large && <Icon name={action.symbol} tintColor={color} size={18} />}
                 </Pressable>
               );
             })}

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/material-symbols": "^0.4.55",
     "@expo-google-fonts/onest": "^0.4.2",
     "@expo/ui": "~58.0.28",
     "@noble/hashes": "^2.4.0",
@@ -77,7 +78,8 @@
     "check:i18n": "node ./scripts/check-i18n.js",
     "check:fit": "node ./scripts/check-text-fit.js",
     "check:contrast": "node ./scripts/check-contrast.js",
-    "pdfjs:copy": "node ./scripts/copy-pdfjs.js"
+    "pdfjs:copy": "node ./scripts/copy-pdfjs.js",
+    "check:icons": "node ./scripts/check-icons.js"
   },
   "private": true
 }

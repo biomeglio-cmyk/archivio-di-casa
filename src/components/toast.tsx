@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 
 import { announce } from '@/a11y/accessibility';
 import { Text } from '@/components/text';
@@ -57,7 +57,7 @@ export function ToastHost() {
           style={styles.pill}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants">
-          <SymbolView name="checkmark.circle.fill" tintColor={theme.success} size={18} />
+          <Icon name="checkmark.circle.fill" tintColor={theme.success} size={18} />
           <Text style={styles.text}>{message}</Text>
         </Animated.View>
       </View>

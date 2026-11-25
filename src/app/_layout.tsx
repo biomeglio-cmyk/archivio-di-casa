@@ -19,6 +19,7 @@ import { useAppGeneration } from '@/backup/app-reload';
 import { AccessibilityProvider, useReduceMotion } from '@/a11y/accessibility';
 import { ThemeProvider as AppThemeProvider } from '@/theme/theme-provider';
 import { AppLock } from '@/components/app-lock';
+import { ICON_FONTS } from '@/components/icon';
 import { ToastHost } from '@/components/toast';
 import { onAppCommit } from '@/dev/render-warning';
 import { SplashOverlay } from '@/components/splash-overlay';
@@ -61,6 +62,8 @@ export default function RootLayout() {
     Onest_500Medium,
     Onest_600SemiBold,
     Onest_700Bold,
+    // Android: the Material Symbols font of the icons (none on iOS, which draws SF Symbols)
+    ...ICON_FONTS,
   });
 
   // Keep the native splash screen visible until the fonts are ready.

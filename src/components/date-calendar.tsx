@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -115,7 +115,7 @@ function MonthButton({
       accessibilityLabel={label}
       hitSlop={4}
       style={styles.monthButton}>
-      <SymbolView name={symbol} tintColor={theme.text} size={15} weight="semibold" />
+      <Icon name={symbol} tintColor={theme.text} size={15} weight="semibold" />
     </Pressable>
   );
 }

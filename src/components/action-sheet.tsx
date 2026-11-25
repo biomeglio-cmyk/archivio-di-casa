@@ -1,4 +1,5 @@
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useRef } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -89,11 +90,11 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose }: Prop
                     { backgroundColor: action.destructive ? theme.errorBackground : theme.paleLilac },
                     pressed && styles.pressed,
                   ]}>
-                  <SymbolView name={action.symbol} tintColor={color} size={20} />
+                  <Icon name={action.symbol} tintColor={color} size={20} />
                   <Text style={[styles.actionLabel, large && styles.actionLabelLarge, { color }]}>{action.label}</Text>
                   {action.selected && (
                     <View style={large && styles.checkLarge}>
-                      <SymbolView name="checkmark" tintColor={theme.indigo} size={17} weight="semibold" />
+                      <Icon name="checkmark" tintColor={theme.indigo} size={17} weight="semibold" />
                     </View>
                   )}
                 </Pressable>

@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -261,11 +262,11 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
                 start={GRADIENT_START}
                 end={GRADIENT_END}
                 style={[styles.actionIcon, { boxShadow: `0 8px 16px rgba(${action.shadow}, 0.30)` }]}>
-                <SymbolView name={action.symbol} tintColor="#FFFFFF" size={26} />
+                <Icon name={action.symbol} tintColor="#FFFFFF" size={26} />
               </LinearGradient>
             ) : (
               <View style={[styles.actionIcon, { backgroundColor: theme.lilac }]}>
-                <SymbolView name={action.symbol} tintColor={theme.indigo} size={26} />
+                <Icon name={action.symbol} tintColor={theme.indigo} size={26} />
               </View>
             )}
             <Text
@@ -320,7 +321,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
               style={[styles.fileRow, largeText && styles.fileRowLarge]}
               accessible
               accessibilityLabel={`${file.name}, ${formatBytes(file.bytes)}`}>
-              <SymbolView name={format === 'pdf' ? 'doc.richtext' : 'photo'} tintColor={theme.indigo} size={20} />
+              <Icon name={format === 'pdf' ? 'doc.richtext' : 'photo'} tintColor={theme.indigo} size={20} />
               <Text style={[styles.fileName, largeText && styles.fillLarge]} numberOfLines={large ? undefined : 1}>
                 {file.name}
               </Text>
@@ -387,7 +388,7 @@ function Warning({ text }: { text: string }) {
   const largeText = useLargeText(); // the sign above the text
   return (
     <View style={[styles.warning, largeText && styles.stackLarge]} accessible accessibilityLabel={text}>
-      <SymbolView name="exclamationmark.triangle.fill" tintColor={WARNING_COLORS(theme).text} size={16} />
+      <Icon name="exclamationmark.triangle.fill" tintColor={WARNING_COLORS(theme).text} size={16} />
       <Text style={[styles.warningText, largeText && styles.fillLarge]}>{text}</Text>
     </View>
   );

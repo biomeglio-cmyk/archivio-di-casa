@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { announce } from '@/a11y/accessibility';
@@ -216,7 +216,7 @@ function MonthArrow({
   const styles = useThemedStyles(makeStyles);
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={styles.arrow}>
-      <SymbolView name={symbol} tintColor={theme.text} size={15} weight="semibold" />
+      <Icon name={symbol} tintColor={theme.text} size={15} weight="semibold" />
     </Pressable>
   );
 }

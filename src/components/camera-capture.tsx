@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -78,7 +78,7 @@ export function CameraCapture({ onDone, onCancel }: Props) {
   if (!permission.granted) {
     return (
       <View style={[styles.screen, styles.centered, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <SymbolView name="camera" tintColor="#FFFFFF" size={44} accessibilityElementsHidden />
+        <Icon name="camera" tintColor="#FFFFFF" size={44} accessibilityElementsHidden />
         <Text style={styles.permissionTitle}>{t('cameraCapture.permissionTitle')}</Text>
         <Text style={styles.permissionText}>{t('cameraCapture.permissionText')}</Text>
         <View style={styles.permissionButton}>
@@ -152,7 +152,7 @@ export function CameraCapture({ onDone, onCancel }: Props) {
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
           style={styles.closeButton}>
-          <SymbolView name="xmark" tintColor="#FFFFFF" size={22} />
+          <Icon name="xmark" tintColor="#FFFFFF" size={22} />
         </Pressable>
       </View>
 

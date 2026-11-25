@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { DateSquare } from '@/components/date-square';
@@ -82,7 +82,7 @@ export function DeadlineListRow({ document, near, onPress, onLongPress }: Props)
         )}
       </View>
       {!large && document.paymentStatus && <StatusBadge status={document.paymentStatus} />}
-      <SymbolView name="chevron.right" tintColor={theme.textSecondary} size={15} weight="semibold" />
+      <Icon name="chevron.right" tintColor={theme.textSecondary} size={15} weight="semibold" />
       </View>
     </Pressable>
   );

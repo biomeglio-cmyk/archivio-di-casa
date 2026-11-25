@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -52,7 +52,7 @@ export function Chip({
       )}
       {/* Not only the fill: the active chip also has a checkmark (Differenzia senza colore) */}
       <View style={[styles.content, iconRow.rowCentered]}>
-        {selected && <SymbolView name="checkmark" tintColor="#FFFFFF" size={12} weight="bold" />}
+        {selected && <Icon name="checkmark" tintColor="#FFFFFF" size={12} weight="bold" />}
         <NoBreakText style={[styles.label, selected ? styles.labelSelected : { color: ink }]} containerStyle={[styles.labelBox, iconRow.texts]}>
           {label}
         </NoBreakText>

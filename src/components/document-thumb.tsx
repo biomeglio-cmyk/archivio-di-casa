@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { StyleSheet, View } from 'react-native';
 
 import { GRADIENT_END, GRADIENT_START } from '@/constants/brand';
@@ -33,7 +33,7 @@ export function DocumentThumb({ document }: { document: DocumentListItem }) {
   if (solid) {
     return (
       <View style={[styles.thumb, styles.center, { backgroundColor: solid }]}>
-        <SymbolView name={category.symbol} tintColor={textOn(solid)} size={20} />
+        <Icon name={category.symbol} tintColor={textOn(solid)} size={20} />
       </View>
     );
   }
@@ -43,7 +43,7 @@ export function DocumentThumb({ document }: { document: DocumentListItem }) {
       start={GRADIENT_START}
       end={GRADIENT_END}
       style={[styles.thumb, styles.center]}>
-      <SymbolView name={category.symbol} tintColor={category.colors.text} size={20} />
+      <Icon name={category.symbol} tintColor={category.colors.text} size={20} />
     </LinearGradient>
   );
 }

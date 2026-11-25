@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -108,7 +108,7 @@ export function FavoriteTileFace({ document, style }: FaceProps) {
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <SymbolView name={password ? previewSymbol(password.preview, password.type) : category.symbol} tintColor={textColor} size={28} />
+        <Icon name={password ? previewSymbol(password.preview, password.type) : category.symbol} tintColor={textColor} size={28} />
       )}
       <View style={styles.bottom}>
         <TileTitle style={[styles.title, { color: textColor }]}>{document.title}</TileTitle>
@@ -196,7 +196,7 @@ export function NextDeadlineCard({ document }: { document: DocumentListItem }) {
               {subtitle}
             </Text>
           </View>
-          <SymbolView name="chevron.right" tintColor={theme.textSecondary} size={16} weight="semibold" />
+          <Icon name="chevron.right" tintColor={theme.textSecondary} size={16} weight="semibold" />
         </View>
       </Pressable>
     </WhiteCard>

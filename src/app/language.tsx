@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { SymbolView } from 'expo-symbols';
+import { Icon } from '@/components/icon';
 import { Fragment, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -99,7 +99,7 @@ export default function LanguageScreen() {
                       {option.detail && <Text style={styles.detail}>{option.detail}</Text>}
                     </View>
                     {selected && (
-                      <SymbolView
+                      <Icon
                         name="checkmark"
                         tintColor={BRAND_COLOR(theme)}
                         size={18}

@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -95,95 +96,97 @@ function PersonForm({ person }: { person: Person | null }) {
 
   return (
     <>
-      <ScrollView
-        style={styles.screen}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 36 }]}>
-        <View style={styles.bar}>
-          <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
-          <Text style={styles.heading} accessibilityRole="header">
-            {person ? t('personScreen.editPerson') : t('personForm.newPerson')}
-          </Text>
-          <View style={styles.barSpace} />
-        </View>
+      <KeyboardAvoider>
+        <ScrollView
+          style={styles.screen}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 36 }]}>
+          <View style={styles.bar}>
+            <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
+            <Text style={styles.heading} accessibilityRole="header">
+              {person ? t('personScreen.editPerson') : t('personForm.newPerson')}
+            </Text>
+            <View style={styles.barSpace} />
+          </View>
 
-        <View style={styles.photoRow}>
-          {/* Always a circle. With large text it grows a little (up to 140), holds only the camera
-              (or the photo) and the label goes under it, centered, wrapping between words */}
-          <Pressable
-            onPress={changePhoto}
-            accessibilityRole="button"
-            accessibilityLabel={hasPhoto ? t('personScreen.changePhoto') : t('personForm.addPhoto')}
-            style={({ pressed }) => [styles.photoButton, pressed && styles.pressed]}>
-            <View
-              style={[
-                styles.photo,
-                { width: circle, height: circle, borderRadius: circle / 2 },
-                !hasPhoto && styles.photoEmpty,
-              ]}>
-              {hasPhoto ? (
-                <PersonAvatar
-                  name={name}
-                  photoPath={photo.kind === 'keep' ? person?.photoPath : null}
-                  photoUri={photo.kind === 'new' ? photo.uri : null}
-                  size={circle}
-                />
-              ) : (
-                <>
-                  <Icon name="camera" tintColor={theme.indigo} size={largeText ? 32 : 26} />
-                  {!largeText && <Text style={styles.photoLabel}>{t('personForm.addPhoto')}</Text>}
-                </>
+          <View style={styles.photoRow}>
+            {/* Always a circle. With large text it grows a little (up to 140), holds only the camera
+                (or the photo) and the label goes under it, centered, wrapping between words */}
+            <Pressable
+              onPress={changePhoto}
+              accessibilityRole="button"
+              accessibilityLabel={hasPhoto ? t('personScreen.changePhoto') : t('personForm.addPhoto')}
+              style={({ pressed }) => [styles.photoButton, pressed && styles.pressed]}>
+              <View
+                style={[
+                  styles.photo,
+                  { width: circle, height: circle, borderRadius: circle / 2 },
+                  !hasPhoto && styles.photoEmpty,
+                ]}>
+                {hasPhoto ? (
+                  <PersonAvatar
+                    name={name}
+                    photoPath={photo.kind === 'keep' ? person?.photoPath : null}
+                    photoUri={photo.kind === 'new' ? photo.uri : null}
+                    size={circle}
+                  />
+                ) : (
+                  <>
+                    <Icon name="camera" tintColor={theme.indigo} size={largeText ? 32 : 26} />
+                    {!largeText && <Text style={styles.photoLabel}>{t('personForm.addPhoto')}</Text>}
+                  </>
+                )}
+              </View>
+              {largeText && (
+                <Text style={[styles.photoLabel, styles.photoLabelBelow]}>
+                  {hasPhoto ? t('personScreen.changePhoto') : t('personForm.addPhoto')}
+                </Text>
               )}
-            </View>
-            {largeText && (
-              <Text style={[styles.photoLabel, styles.photoLabelBelow]}>
-                {hasPhoto ? t('personScreen.changePhoto') : t('personForm.addPhoto')}
-              </Text>
-            )}
+            </Pressable>
+          </View>
+
+          {/* The field says "Nome" itself */}
+          <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
+            {t('personForm.name')}
+          </Text>
+          <View style={styles.field}>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder={t('personForm.namePlaceholder')}
+              placeholderTextColor={theme.placeholder}
+              autoFocus={!person}
+              autoCapitalize="words"
+              returnKeyType="done"
+              accessibilityLabel={t('personForm.name')}
+              style={styles.input}
+            />
+          </View>
+
+          {/* The button says "Chi è: …" itself */}
+          <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
+            {t('personForm.role')}
+          </Text>
+          <Pressable
+            onPress={() => setRolesOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('personForm.roleA11y', { role: roleName })}
+            style={({ pressed }) => [styles.field, styles.select, pressed && styles.pressed]}>
+            <Text style={styles.selectText}>{roleName}</Text>
+            <Icon name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
           </Pressable>
-        </View>
 
-        {/* The field says "Nome" itself */}
-        <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
-          {t('personForm.name')}
-        </Text>
-        <View style={styles.field}>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            placeholder={t('personForm.namePlaceholder')}
-            placeholderTextColor={theme.placeholder}
-            autoFocus={!person}
-            autoCapitalize="words"
-            returnKeyType="done"
-            accessibilityLabel={t('personForm.name')}
-            style={styles.input}
+          <Text style={styles.note}>{t('personForm.note')}</Text>
+
+          <PrimaryButton
+            label={person ? t('common.save') : t('personForm.addToFamily')}
+            disabled={!canSave}
+            onPress={save}
+            style={styles.save}
           />
-        </View>
-
-        {/* The button says "Chi è: …" itself */}
-        <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
-          {t('personForm.role')}
-        </Text>
-        <Pressable
-          onPress={() => setRolesOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t('personForm.roleA11y', { role: roleName })}
-          style={({ pressed }) => [styles.field, styles.select, pressed && styles.pressed]}>
-          <Text style={styles.selectText}>{roleName}</Text>
-          <Icon name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
-        </Pressable>
-
-        <Text style={styles.note}>{t('personForm.note')}</Text>
-
-        <PrimaryButton
-          label={person ? t('common.save') : t('personForm.addToFamily')}
-          disabled={!canSave}
-          onPress={save}
-          style={styles.save}
-        />
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoider>
 
       <ActionSheet
         visible={rolesOpen}

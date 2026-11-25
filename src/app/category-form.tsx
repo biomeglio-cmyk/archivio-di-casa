@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
 import type { SFSymbol } from 'expo-symbols';
+import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -172,217 +173,219 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
     <>
       {/* While the finger is on the color wheel the sheet can't be swiped down */}
       <Stack.Screen options={{ gestureEnabled: !wheelDragging }} />
-      <ScrollView
-        style={styles.screen}
-        scrollEnabled={!wheelDragging}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 36 }]}>
-        <View style={styles.bar}>
-          <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
-          <Text style={styles.heading} accessibilityRole="header">
-            {category ? t('categoryForm.editTitle') : t('categoryForm.newTitle')}
-          </Text>
-          <View style={styles.barSpace} />
-        </View>
-
-        {/* New category only: the built-ins removed with "Cancella categoria" can come back */}
-        {!category && hiddenBuiltins && hiddenBuiltins.length > 0 && (
-          <>
-            <Text style={styles.section} accessibilityRole="header">
-              {t('categoryForm.restoreSection')}
+      <KeyboardAvoider>
+        <ScrollView
+          style={styles.screen}
+          scrollEnabled={!wheelDragging}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 36 }]}>
+          <View style={styles.bar}>
+            <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
+            <Text style={styles.heading} accessibilityRole="header">
+              {category ? t('categoryForm.editTitle') : t('categoryForm.newTitle')}
             </Text>
-            <View style={styles.restoreCard}>
-              {hiddenBuiltins.map((builtin, index) => (
-                <Pressable
-                  key={builtin.id}
-                  onPress={() => restore(builtin)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('categoryForm.restoreA11y', { name: builtin.name })}
-                  style={({ pressed }) => [
-                    styles.restoreRow,
-                    largeText && styles.stackLarge,
-                    index > 0 && styles.restoreDivider,
-                    pressed && styles.pressed,
-                  ]}>
-                  <IconSquare symbol={builtin.symbol} colors={builtin.colors} size={40} />
-                  {largeText ? (
-                    // Large text: the name on the whole width, "Ripristina" next to it when it fits, else under it
-                    <FitLine
-                      style={styles.fillLarge}
-                      start={<Text style={[styles.restoreName, styles.nameLarge]}>{builtin.name}</Text>}
-                      end={<Text style={styles.restoreAction}>{t('common.restore')}</Text>}
-                    />
-                  ) : (
-                    <>
-                      <Text style={styles.restoreName} numberOfLines={fontScale > 1.3 ? undefined : 1}>
-                        {builtin.name}
-                      </Text>
-                      <Text style={styles.restoreAction}>{t('common.restore')}</Text>
-                    </>
-                  )}
-                </Pressable>
-              ))}
-            </View>
-            <Text style={styles.hint}>{t('categoryForm.restoreHint')}</Text>
-          </>
-        )}
+            <View style={styles.barSpace} />
+          </View>
 
-        {/* Live preview, as the tile will look in Home */}
-        <View style={styles.previewRow}>
-          <LinearGradient
-            colors={gradient}
-            {...tileGradientPoints(look)}
-            style={[styles.preview, largeText && styles.previewLarge, { boxShadow: shadow }, tileFrame(look)]}
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={[t('categoryForm.previewA11y'), name.trim(), t('common.documents', { count })].filter(Boolean).join(', ')}>
-            {largeText ? (
-              // As the Home tile in one column: icon and count at the top, the name at the bottom
-              <>
-                <View style={styles.previewTop}>
-                  <Icon name={symbol} tintColor={look.text} size={28} />
-                  <Text style={[styles.previewTopCount, { color: look.text }]}>{t('common.documents', { count })}</Text>
-                </View>
-                <Text style={[styles.previewName, { color: look.text }]}>{name.trim() || t('personForm.name')}</Text>
-              </>
-            ) : (
-              <>
-                <Icon name={symbol} tintColor={look.text} size={30} />
-                <View>
-                  <Text style={[styles.previewName, { color: look.text }]} numberOfLines={fontScale > 1.3 ? undefined : 2}>
-                    {name.trim() || t('personForm.name')}
-                  </Text>
-                  <Text style={[styles.previewCount, { color: look.text }]}>
-                    {t('common.documents', { count })}
-                  </Text>
-                </View>
-              </>
-            )}
-          </LinearGradient>
-        </View>
-
-        {/* The field says "Nome della categoria" itself */}
-        <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
-          {t('personForm.name')}
-        </Text>
-        <View style={styles.field}>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            placeholder={t('categoryForm.namePlaceholder')}
-            placeholderTextColor={theme.placeholder}
-            autoFocus={!category}
-            returnKeyType="done"
-            accessibilityLabel={t('categoryForm.nameA11y')}
-            style={styles.input}
-          />
-        </View>
-
-        <Text style={styles.section} accessibilityRole="header">
-          {t('categoryForm.color')}
-        </Text>
-        <View style={styles.colors}>
-          <ColorPicker
-            presets={[
-              // Built-in: "Colore di Aspetto" follows the palette chosen in Menu › Aspetto
-              ...(paletteColors
-                ? [
-                    {
-                      key: 'palette',
-                      name: t('categoryForm.paletteColor'),
-                      colors: [paletteColors.top, paletteColors.bottom] as const,
-                      symbol: 'paintpalette' as const,
-                      symbolColor: paletteColors.text,
-                    },
-                  ]
-                : []),
-              ...swatches.map((swatch, index) => ({
-                key: swatch.bottom,
-                name: t('categoryForm.colorNumber', { number: index + 1 }),
-                colors: [swatch.top, swatch.bottom] as const,
-              })),
-            ]}
-            value={followPalette && paletteColors ? 'palette' : colors.bottom}
-            onChange={(value) => {
-              if (value === 'palette') {
-                setFollowPalette(true);
-                return;
-              }
-              setFollowPalette(false);
-              // A preset of the palette, or "Il tuo colore": the whole set derived from the hex
-              setColors(swatches.find((swatch) => swatch.bottom === value) ?? colorsFromHex(value));
-            }}
-            size={38}
-            columns={7}
-            onDraggingChange={setWheelDragging}
-          />
-        </View>
-        {paletteColors && (
-          <Text style={styles.hint}>
-            {followPalette ? t('categoryForm.followsPaletteHint') : t('categoryForm.ownColorHint')}
-          </Text>
-        )}
-
-        <Text style={styles.section} accessibilityRole="header">
-          {t('categoryForm.icon')}
-        </Text>
-        <View style={styles.icons} accessibilityRole="radiogroup" accessibilityLabel={t('categoryForm.icon')}>
-          {symbols.map((s, index) => {
-            const selected = s === symbol;
-            return (
-              <View key={s} style={[styles.iconCell, largeText && styles.iconCellLarge]}>
-                <Pressable
-                  onPress={() => setSymbol(s)}
-                  accessibilityRole="radio"
-                  accessibilityLabel={named.get(s) ?? t('a11y.categoryForm.iconNumber', { number: index + 1 })}
-                  accessibilityState={{ checked: selected }}
-                  style={[styles.icon, { backgroundColor: tint }, selected && { boxShadow: shadow }]}>
-                  {selected && (
-                    <LinearGradient colors={gradient} start={GRADIENT_START} end={GRADIENT_END} style={[StyleSheet.absoluteFill, styles.iconFill]} />
-                  )}
-                  <Icon name={s} tintColor={selected ? look.text : onTint} size={22} />
-                  {/* The chosen one: a tick too, not only the gradient */}
-                  {selected && (
-                    <View style={styles.iconTick}>
-                      <Icon name="checkmark.circle.fill" tintColor={look.text} size={14} />
-                    </View>
-                  )}
-                </Pressable>
+          {/* New category only: the built-ins removed with "Cancella categoria" can come back */}
+          {!category && hiddenBuiltins && hiddenBuiltins.length > 0 && (
+            <>
+              <Text style={styles.section} accessibilityRole="header">
+                {t('categoryForm.restoreSection')}
+              </Text>
+              <View style={styles.restoreCard}>
+                {hiddenBuiltins.map((builtin, index) => (
+                  <Pressable
+                    key={builtin.id}
+                    onPress={() => restore(builtin)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('categoryForm.restoreA11y', { name: builtin.name })}
+                    style={({ pressed }) => [
+                      styles.restoreRow,
+                      largeText && styles.stackLarge,
+                      index > 0 && styles.restoreDivider,
+                      pressed && styles.pressed,
+                    ]}>
+                    <IconSquare symbol={builtin.symbol} colors={builtin.colors} size={40} />
+                    {largeText ? (
+                      // Large text: the name on the whole width, "Ripristina" next to it when it fits, else under it
+                      <FitLine
+                        style={styles.fillLarge}
+                        start={<Text style={[styles.restoreName, styles.nameLarge]}>{builtin.name}</Text>}
+                        end={<Text style={styles.restoreAction}>{t('common.restore')}</Text>}
+                      />
+                    ) : (
+                      <>
+                        <Text style={styles.restoreName} numberOfLines={fontScale > 1.3 ? undefined : 1}>
+                          {builtin.name}
+                        </Text>
+                        <Text style={styles.restoreAction}>{t('common.restore')}</Text>
+                      </>
+                    )}
+                  </Pressable>
+                ))}
               </View>
-            );
-          })}
-        </View>
+              <Text style={styles.hint}>{t('categoryForm.restoreHint')}</Text>
+            </>
+          )}
 
-        {/* The button says "Per chi è questa categoria: …" itself */}
-        <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
-          {t('categoryForm.forWhom')}
-        </Text>
-        <Pressable
-          onPress={() => setPeopleOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t('categoryForm.forWhomA11y', { name: personName })}
-          accessibilityHint={t('categoryForm.forWhomHint')}
-          style={({ pressed }) => [styles.field, styles.select, pressed && styles.pressed]}>
-          <Text style={styles.selectText} numberOfLines={fontScale > 1.3 ? undefined : 1}>
-            {personName}
+          {/* Live preview, as the tile will look in Home */}
+          <View style={styles.previewRow}>
+            <LinearGradient
+              colors={gradient}
+              {...tileGradientPoints(look)}
+              style={[styles.preview, largeText && styles.previewLarge, { boxShadow: shadow }, tileFrame(look)]}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={[t('categoryForm.previewA11y'), name.trim(), t('common.documents', { count })].filter(Boolean).join(', ')}>
+              {largeText ? (
+                // As the Home tile in one column: icon and count at the top, the name at the bottom
+                <>
+                  <View style={styles.previewTop}>
+                    <Icon name={symbol} tintColor={look.text} size={28} />
+                    <Text style={[styles.previewTopCount, { color: look.text }]}>{t('common.documents', { count })}</Text>
+                  </View>
+                  <Text style={[styles.previewName, { color: look.text }]}>{name.trim() || t('personForm.name')}</Text>
+                </>
+              ) : (
+                <>
+                  <Icon name={symbol} tintColor={look.text} size={30} />
+                  <View>
+                    <Text style={[styles.previewName, { color: look.text }]} numberOfLines={fontScale > 1.3 ? undefined : 2}>
+                      {name.trim() || t('personForm.name')}
+                    </Text>
+                    <Text style={[styles.previewCount, { color: look.text }]}>
+                      {t('common.documents', { count })}
+                    </Text>
+                  </View>
+                </>
+              )}
+            </LinearGradient>
+          </View>
+
+          {/* The field says "Nome della categoria" itself */}
+          <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
+            {t('personForm.name')}
           </Text>
-          <Icon name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
-        </Pressable>
-        {/* Read as the hint of the button above */}
-        <Text style={styles.hint} accessibilityElementsHidden importantForAccessibility="no">
-          {t('categoryForm.forWhomHint')}
-        </Text>
+          <View style={styles.field}>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder={t('categoryForm.namePlaceholder')}
+              placeholderTextColor={theme.placeholder}
+              autoFocus={!category}
+              returnKeyType="done"
+              accessibilityLabel={t('categoryForm.nameA11y')}
+              style={styles.input}
+            />
+          </View>
 
-        <PrimaryButton
-          label={category ? t('common.save') : t('categoryForm.create')}
-          disabled={!canSave}
-          onPress={save}
-          gradient={readableGradient(gradient)}
-          shadow={`0 10px 22px rgba(${categoryShadowRgb(look)}, 0.28)`}
-          style={styles.save}
-        />
-      </ScrollView>
+          <Text style={styles.section} accessibilityRole="header">
+            {t('categoryForm.color')}
+          </Text>
+          <View style={styles.colors}>
+            <ColorPicker
+              presets={[
+                // Built-in: "Colore di Aspetto" follows the palette chosen in Menu › Aspetto
+                ...(paletteColors
+                  ? [
+                      {
+                        key: 'palette',
+                        name: t('categoryForm.paletteColor'),
+                        colors: [paletteColors.top, paletteColors.bottom] as const,
+                        symbol: 'paintpalette' as const,
+                        symbolColor: paletteColors.text,
+                      },
+                    ]
+                  : []),
+                ...swatches.map((swatch, index) => ({
+                  key: swatch.bottom,
+                  name: t('categoryForm.colorNumber', { number: index + 1 }),
+                  colors: [swatch.top, swatch.bottom] as const,
+                })),
+              ]}
+              value={followPalette && paletteColors ? 'palette' : colors.bottom}
+              onChange={(value) => {
+                if (value === 'palette') {
+                  setFollowPalette(true);
+                  return;
+                }
+                setFollowPalette(false);
+                // A preset of the palette, or "Il tuo colore": the whole set derived from the hex
+                setColors(swatches.find((swatch) => swatch.bottom === value) ?? colorsFromHex(value));
+              }}
+              size={38}
+              columns={7}
+              onDraggingChange={setWheelDragging}
+            />
+          </View>
+          {paletteColors && (
+            <Text style={styles.hint}>
+              {followPalette ? t('categoryForm.followsPaletteHint') : t('categoryForm.ownColorHint')}
+            </Text>
+          )}
+
+          <Text style={styles.section} accessibilityRole="header">
+            {t('categoryForm.icon')}
+          </Text>
+          <View style={styles.icons} accessibilityRole="radiogroup" accessibilityLabel={t('categoryForm.icon')}>
+            {symbols.map((s, index) => {
+              const selected = s === symbol;
+              return (
+                <View key={s} style={[styles.iconCell, largeText && styles.iconCellLarge]}>
+                  <Pressable
+                    onPress={() => setSymbol(s)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={named.get(s) ?? t('a11y.categoryForm.iconNumber', { number: index + 1 })}
+                    accessibilityState={{ checked: selected }}
+                    style={[styles.icon, { backgroundColor: tint }, selected && { boxShadow: shadow }]}>
+                    {selected && (
+                      <LinearGradient colors={gradient} start={GRADIENT_START} end={GRADIENT_END} style={[StyleSheet.absoluteFill, styles.iconFill]} />
+                    )}
+                    <Icon name={s} tintColor={selected ? look.text : onTint} size={22} />
+                    {/* The chosen one: a tick too, not only the gradient */}
+                    {selected && (
+                      <View style={styles.iconTick}>
+                        <Icon name="checkmark.circle.fill" tintColor={look.text} size={14} />
+                      </View>
+                    )}
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+
+          {/* The button says "Per chi è questa categoria: …" itself */}
+          <Text style={styles.section} accessibilityElementsHidden importantForAccessibility="no">
+            {t('categoryForm.forWhom')}
+          </Text>
+          <Pressable
+            onPress={() => setPeopleOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('categoryForm.forWhomA11y', { name: personName })}
+            accessibilityHint={t('categoryForm.forWhomHint')}
+            style={({ pressed }) => [styles.field, styles.select, pressed && styles.pressed]}>
+            <Text style={styles.selectText} numberOfLines={fontScale > 1.3 ? undefined : 1}>
+              {personName}
+            </Text>
+            <Icon name="chevron.down" tintColor={theme.textSecondary} size={15} weight="semibold" />
+          </Pressable>
+          {/* Read as the hint of the button above */}
+          <Text style={styles.hint} accessibilityElementsHidden importantForAccessibility="no">
+            {t('categoryForm.forWhomHint')}
+          </Text>
+
+          <PrimaryButton
+            label={category ? t('common.save') : t('categoryForm.create')}
+            disabled={!canSave}
+            onPress={save}
+            gradient={readableGradient(gradient)}
+            shadow={`0 10px 22px rgba(${categoryShadowRgb(look)}, 0.28)`}
+            style={styles.save}
+          />
+        </ScrollView>
+      </KeyboardAvoider>
 
       <ActionSheet
         visible={peopleOpen}

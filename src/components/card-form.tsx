@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState, type ReactNode } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -197,179 +198,181 @@ export function CardForm({ heading, initial, onSubmit, onCancel }: Props) {
 
   return (
     <>
-      <ScrollView
-        scrollEnabled={!wheelDragging}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentInsetAdjustmentBehavior="never"
-        style={styles.screen}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 36 }}>
-        {/* Dark top: the photographed card in its frame */}
-        <View style={[styles.dark, { paddingTop: insets.top + 12 }]}>
-          <View style={styles.darkBar}>
-            <DarkButton symbol="xmark" label={t('common.close')} onPress={onCancel} />
-            <Text style={styles.darkTitle} accessibilityRole="header">
-              {heading}
+      <KeyboardAvoider>
+        <ScrollView
+          scrollEnabled={!wheelDragging}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentInsetAdjustmentBehavior="never"
+          style={styles.screen}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 36 }}>
+          {/* Dark top: the photographed card in its frame */}
+          <View style={[styles.dark, { paddingTop: insets.top + 12 }]}>
+            <View style={styles.darkBar}>
+              <DarkButton symbol="xmark" label={t('common.close')} onPress={onCancel} />
+              <Text style={styles.darkTitle} accessibilityRole="header">
+                {heading}
+              </Text>
+              <DarkButton symbol="camera.rotate" label={t('cardForm.retakeFront')} onPress={retakeFront} />
+            </View>
+            <View style={styles.frameArea}>
+              <LinearGradient colors={['#33365A', '#1C1E38']} style={[StyleSheet.absoluteFill, styles.frameGlow]} />
+              {/* The same card as in Copertina below, where VoiceOver reads it */}
+              <View style={styles.tilted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                {coverImage(232, 146)}
+              </View>
+              <View style={styles.frame} pointerEvents="none" />
+              {/* On the box: take the front again (iOS scanner; cancelling keeps this one) */}
+              {frontUri && <RetakePill label={t('cardForm.retakePhoto')} onPress={retakeFront} />}
+            </View>
+            <View style={styles.recognized} accessible>
+              <Icon name={frontUri ? 'checkmark.circle.fill' : 'camera'} tintColor="#FFFFFF" size={16} />
+              <Text style={styles.recognizedText}>{frontUri ? t('cardForm.recognized') : t('cardForm.tapRetake')}</Text>
+            </View>
+            {/* Ours: the front from the photo library (e.g. a macro shot made with the Camera app) */}
+            <Pressable onPress={frontFromLibrary} accessibilityRole="button" hitSlop={8} style={styles.fromPhotos}>
+              <Icon name="photo.on.rectangle" tintColor="#FFFFFF" size={15} />
+              <Text style={styles.fromPhotosText}>{t('cardForm.fromPhotos')}</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.body}>
+            <Text style={styles.section} accessibilityRole="header">
+              {t('cardForm.cover')}
             </Text>
-            <DarkButton symbol="camera.rotate" label={t('cardForm.retakeFront')} onPress={retakeFront} />
-          </View>
-          <View style={styles.frameArea}>
-            <LinearGradient colors={['#33365A', '#1C1E38']} style={[StyleSheet.absoluteFill, styles.frameGlow]} />
-            {/* The same card as in Copertina below, where VoiceOver reads it */}
-            <View style={styles.tilted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {coverImage(232, 146)}
+            <View style={styles.coverRow} accessible accessibilityRole="image" accessibilityLabel={coverLabel}>
+              <View style={styles.coverShadow}>{coverImage(300, 188)}</View>
             </View>
-            <View style={styles.frame} pointerEvents="none" />
-            {/* On the box: take the front again (iOS scanner; cancelling keeps this one) */}
-            {frontUri && <RetakePill label={t('cardForm.retakePhoto')} onPress={retakeFront} />}
-          </View>
-          <View style={styles.recognized} accessible>
-            <Icon name={frontUri ? 'checkmark.circle.fill' : 'camera'} tintColor="#FFFFFF" size={16} />
-            <Text style={styles.recognizedText}>{frontUri ? t('cardForm.recognized') : t('cardForm.tapRetake')}</Text>
-          </View>
-          {/* Ours: the front from the photo library (e.g. a macro shot made with the Camera app) */}
-          <Pressable onPress={frontFromLibrary} accessibilityRole="button" hitSlop={8} style={styles.fromPhotos}>
-            <Icon name="photo.on.rectangle" tintColor="#FFFFFF" size={15} />
-            <Text style={styles.fromPhotosText}>{t('cardForm.fromPhotos')}</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.body}>
-          <Text style={styles.section} accessibilityRole="header">
-            {t('cardForm.cover')}
-          </Text>
-          <View style={styles.coverRow} accessible accessibilityRole="image" accessibilityLabel={coverLabel}>
-            <View style={styles.coverShadow}>{coverImage(300, 188)}</View>
-          </View>
-          <Text style={styles.caption}>
-            {showPhoto ? t('cardForm.coverPhotoCaption') : t('cardForm.coverColorCaption')}
-          </Text>
-          <View style={styles.coverField}>
-            <CoverField
-              mode={coverMode ?? (frontUri ? 'photo' : 'color')}
-              onModeChange={setCoverMode}
-              color={cardColor}
-              onColorChange={(color) => color && setCardColor(color)}
-              hasPhoto={Boolean(frontUri)}
-              onDraggingChange={setWheelDragging}
-            />
-          </View>
-
-          <Text style={styles.section} accessibilityRole="header">
-            {t('cardForm.codeSection')}
-          </Text>
-          <WhiteCard style={styles.codeCard}>
-            <View style={styles.foundRow}>
-              <View style={styles.found} accessible>
-                <Icon name={readByCamera ? 'checkmark' : code ? 'keyboard' : 'questionmark'} tintColor={MINT_TEXT(theme)} size={12} weight="bold" />
-                <Text style={styles.foundText}>{found}</Text>
-              </View>
-              <Pressable onPress={() => setRetake('barcode')} accessibilityRole="button" hitSlop={10}>
-                <Text style={styles.link}>{barcodeUri ? t('cardForm.retakePhoto') : t('cardForm.photographCode')}</Text>
-              </Pressable>
-            </View>
-            {/* The photo of the code, on dark like the card above, with "Rifai la foto" on it */}
-            {barcodeUri && (
-              <View style={styles.barcodeBox}>
-                <Image
-                  source={{ uri: barcodeUri }}
-                  style={StyleSheet.absoluteFill}
-                  contentFit="contain"
-                  accessibilityIgnoresInvertColors
-                  accessible
-                  accessibilityRole="image"
-                  accessibilityLabel={t('cardDetail.barcodePhotoLabel')}
-                />
-                <RetakePill label={t('cardForm.retakePhoto')} onPress={() => setRetake('barcode')} />
-              </View>
-            )}
-            <View style={styles.kind}>
-              <Segmented
-                accessibilityLabel={t('a11y.segmented.codeType')}
-                values={[t('cardForm.barcode'), t('cardForm.qrCode')]}
-                selectedIndex={kind === 'bar' ? 0 : 1}
-                onChange={(index) => setKind(index === 0 ? 'bar' : 'qr')}
+            <Text style={styles.caption}>
+              {showPhoto ? t('cardForm.coverPhotoCaption') : t('cardForm.coverColorCaption')}
+            </Text>
+            <View style={styles.coverField}>
+              <CoverField
+                mode={coverMode ?? (frontUri ? 'photo' : 'color')}
+                onModeChange={setCoverMode}
+                color={cardColor}
+                onColorChange={(color) => color && setCardColor(color)}
+                hasPhoto={Boolean(frontUri)}
+                onDraggingChange={setWheelDragging}
               />
             </View>
-            <View style={styles.previewBox} accessible>
-              {preview ? (
-                <GeneratedCode barcode={preview} maxWidth={260} maxHeight={kind === 'qr' ? 120 : 86} />
-              ) : (
-                <Icon name={kind === 'qr' ? 'qrcode' : 'barcode'} tintColor={theme.dashed} size={56} />
+
+            <Text style={styles.section} accessibilityRole="header">
+              {t('cardForm.codeSection')}
+            </Text>
+            <WhiteCard style={styles.codeCard}>
+              <View style={styles.foundRow}>
+                <View style={styles.found} accessible>
+                  <Icon name={readByCamera ? 'checkmark' : code ? 'keyboard' : 'questionmark'} tintColor={MINT_TEXT(theme)} size={12} weight="bold" />
+                  <Text style={styles.foundText}>{found}</Text>
+                </View>
+                <Pressable onPress={() => setRetake('barcode')} accessibilityRole="button" hitSlop={10}>
+                  <Text style={styles.link}>{barcodeUri ? t('cardForm.retakePhoto') : t('cardForm.photographCode')}</Text>
+                </Pressable>
+              </View>
+              {/* The photo of the code, on dark like the card above, with "Rifai la foto" on it */}
+              {barcodeUri && (
+                <View style={styles.barcodeBox}>
+                  <Image
+                    source={{ uri: barcodeUri }}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="contain"
+                    accessibilityIgnoresInvertColors
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel={t('cardDetail.barcodePhotoLabel')}
+                  />
+                  <RetakePill label={t('cardForm.retakePhoto')} onPress={() => setRetake('barcode')} />
+                </View>
               )}
-              <Text style={styles.previewNumber}>
-                {code
-                  ? kind === 'qr'
-                    ? t('cardForm.qrCaption', { name: title.trim() || t('cardForm.defaultName'), number: spacedNumber(code) })
-                    : spacedNumber(code)
-                  : t('cardForm.typeNumber')}
+              <View style={styles.kind}>
+                <Segmented
+                  accessibilityLabel={t('a11y.segmented.codeType')}
+                  values={[t('cardForm.barcode'), t('cardForm.qrCode')]}
+                  selectedIndex={kind === 'bar' ? 0 : 1}
+                  onChange={(index) => setKind(index === 0 ? 'bar' : 'qr')}
+                />
+              </View>
+              <View style={styles.previewBox} accessible>
+                {preview ? (
+                  <GeneratedCode barcode={preview} maxWidth={260} maxHeight={kind === 'qr' ? 120 : 86} />
+                ) : (
+                  <Icon name={kind === 'qr' ? 'qrcode' : 'barcode'} tintColor={theme.dashed} size={56} />
+                )}
+                <Text style={styles.previewNumber}>
+                  {code
+                    ? kind === 'qr'
+                      ? t('cardForm.qrCaption', { name: title.trim() || t('cardForm.defaultName'), number: spacedNumber(code) })
+                      : spacedNumber(code)
+                    : t('cardForm.typeNumber')}
+                </Text>
+              </View>
+              <Text style={styles.explain}>{t('cardForm.explain')}</Text>
+            </WhiteCard>
+
+            <View style={[styles.readBox, iconAbove && styles.stackLarge]}>
+              <LinearGradient
+                colors={theme.gradient}
+                start={GRADIENT_START}
+                end={GRADIENT_END}
+                style={styles.readIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Icon name="sparkles" tintColor="#FFFFFF" size={17} />
+              </LinearGradient>
+              <Text style={[styles.readText, iconAbove && styles.fillLarge]}>
+                <Text style={styles.readTitle}>{`${t('cardForm.readTitle')}\n`}</Text>
+                {t('cardForm.readText')}
               </Text>
             </View>
-            <Text style={styles.explain}>{t('cardForm.explain')}</Text>
-          </WhiteCard>
 
-          <View style={[styles.readBox, iconAbove && styles.stackLarge]}>
-            <LinearGradient
-              colors={theme.gradient}
-              start={GRADIENT_START}
-              end={GRADIENT_END}
-              style={styles.readIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Icon name="sparkles" tintColor="#FFFFFF" size={17} />
-            </LinearGradient>
-            <Text style={[styles.readText, iconAbove && styles.fillLarge]}>
-              <Text style={styles.readTitle}>{`${t('cardForm.readTitle')}\n`}</Text>
-              {t('cardForm.readText')}
-            </Text>
+            <WhiteCard style={styles.fields}>
+              <FieldRow label={t('cardForm.name')}>
+                <TextInput
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder={t('cardForm.namePlaceholder')}
+                  placeholderTextColor={theme.placeholder}
+                  style={[styles.input, largeText && styles.inputStacked]}
+                  accessibilityLabel={t('cardForm.name')}
+                />
+              </FieldRow>
+              <FieldRow label={t('cardForm.type')}>
+                <TextInput
+                  value={docType}
+                  onChangeText={setDocType}
+                  placeholder={t('cardForm.typePlaceholder')}
+                  placeholderTextColor={theme.placeholder}
+                  style={[styles.input, largeText && styles.inputStacked]}
+                  accessibilityLabel={t('cardForm.type')}
+                />
+              </FieldRow>
+              <FieldRow label={t('cardForm.number')}>
+                <TextInput
+                  value={number}
+                  onChangeText={setNumber}
+                  placeholder={t('cardForm.numberPlaceholder')}
+                  placeholderTextColor={theme.placeholder}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  style={[styles.input, largeText && styles.inputStacked]}
+                  accessibilityLabel={t('cardForm.number')}
+                />
+              </FieldRow>
+              <FieldRow label={t('cardForm.holder')} last>
+                <Choice
+                  title={t('cardForm.holder')}
+                  value={personId}
+                  options={[NONE, ...(people ?? []).map((p) => p.id)]}
+                  labelFor={(id) => (id === NONE ? t('common.none') : (people?.find((p) => p.id === id)?.name ?? t('common.none')))}
+                  onChange={setPersonId}
+                />
+              </FieldRow>
+            </WhiteCard>
+
+            <PrimaryButton label={t('cardForm.saveButton')} disabled={!canSave} onPress={submit} style={styles.save} />
+            {!title.trim() && <Text style={styles.note}>{t('cardForm.saveHint')}</Text>}
           </View>
-
-          <WhiteCard style={styles.fields}>
-            <FieldRow label={t('cardForm.name')}>
-              <TextInput
-                value={title}
-                onChangeText={setTitle}
-                placeholder={t('cardForm.namePlaceholder')}
-                placeholderTextColor={theme.placeholder}
-                style={[styles.input, largeText && styles.inputStacked]}
-                accessibilityLabel={t('cardForm.name')}
-              />
-            </FieldRow>
-            <FieldRow label={t('cardForm.type')}>
-              <TextInput
-                value={docType}
-                onChangeText={setDocType}
-                placeholder={t('cardForm.typePlaceholder')}
-                placeholderTextColor={theme.placeholder}
-                style={[styles.input, largeText && styles.inputStacked]}
-                accessibilityLabel={t('cardForm.type')}
-              />
-            </FieldRow>
-            <FieldRow label={t('cardForm.number')}>
-              <TextInput
-                value={number}
-                onChangeText={setNumber}
-                placeholder={t('cardForm.numberPlaceholder')}
-                placeholderTextColor={theme.placeholder}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                style={[styles.input, largeText && styles.inputStacked]}
-                accessibilityLabel={t('cardForm.number')}
-              />
-            </FieldRow>
-            <FieldRow label={t('cardForm.holder')} last>
-              <Choice
-                title={t('cardForm.holder')}
-                value={personId}
-                options={[NONE, ...(people ?? []).map((p) => p.id)]}
-                labelFor={(id) => (id === NONE ? t('common.none') : (people?.find((p) => p.id === id)?.name ?? t('common.none')))}
-                onChange={setPersonId}
-              />
-            </FieldRow>
-          </WhiteCard>
-
-          <PrimaryButton label={t('cardForm.saveButton')} disabled={!canSave} onPress={submit} style={styles.save} />
-          {!title.trim() && <Text style={styles.note}>{t('cardForm.saveHint')}</Text>}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoider>
 
       <Modal
         visible={retake !== null}

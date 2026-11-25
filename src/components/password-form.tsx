@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import type { SFSymbol } from 'expo-symbols';
+import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { copyPassword } from '@/security/copy-password';
 import { useState, type ReactNode } from 'react';
@@ -270,349 +271,351 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
   const masked = keepsSaved ? '••••••••' : '';
 
   return (
-    <ScrollView
-      style={styles.screen}
-      scrollEnabled={!wheelDragging}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 36 }]}>
-      <View style={styles.bar}>
-        <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} background={PASSWORD_TINT(theme)} color={theme.text} onPress={() => router.back()} />
-        <Text style={styles.heading} accessibilityRole="header">
-          {existing ? t('passwordForm.editTitle') : t('passwordForm.newTitle')}
-        </Text>
-        <View style={styles.barSpace} />
-      </View>
-
-      <View style={[styles.privacy, iconAbove && styles.stackLarge]}>
-        <LinearGradient
-          colors={PASSWORD_GRADIENT}
-          start={GRADIENT_START}
-          end={GRADIENT_END}
-          style={styles.privacyIcon}
-          accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Icon name="faceid" tintColor="#FFFFFF" size={26} />
-        </LinearGradient>
-        <Text style={[styles.privacyText, iconAbove && styles.fillLarge]}>{t('passwordForm.privacy')}</Text>
-      </View>
-
-      <Section>{t('passwordForm.sections.what')}</Section>
-      <View style={styles.types} accessibilityRole="radiogroup" accessibilityLabel={t('passwordForm.typesLabel')}>
-        {types.map((item) => {
-          const on = typeSelected(item);
-          return (
-            <View key={item.key} style={[styles.typeCell, large && styles.typeCellLarge]}>
-              <Pressable
-                onPress={() => pickType(item.type, item.written)}
-                accessibilityRole="radio"
-                accessibilityLabel={item.name}
-                accessibilityState={{ checked: on }}
-                style={[styles.typeButton, on && styles.typeOn]}>
-                {on && <LinearGradient colors={PASSWORD_GRADIENT} start={GRADIENT_START} end={GRADIENT_END} style={[StyleSheet.absoluteFill, styles.typeFill]} />}
-                {/* Chosen: not only the fill, a check mark too */}
-                {on && <SelectedMark />}
-                <Icon name={item.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={22} />
-                <Text
-                  style={[styles.typeName, on && styles.typeNameOn]}
-                  numberOfLines={large ? 2 : 1}
-                  adjustsFontSizeToFit={!large}
-                  minimumFontScale={0.8}>
-                  {item.name}
-                </Text>
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
-      {type === 'other' && (
-        <>
-          <View style={[styles.field, styles.whatField, iconAbove && styles.fieldLarge]}>
-            <Icon name="questionmark.circle" tintColor={PASSWORD_INK(theme)} size={20} accessibilityElementsHidden />
-            <TextInput
-              value={customType}
-              onChangeText={setCustomType}
-              placeholder={t('passwordForm.customTypePlaceholder')}
-              placeholderTextColor={theme.placeholder}
-              accessibilityLabel={t('passwordForm.customTypeLabel')}
-              style={[styles.input, iconAbove && styles.fillLarge]}
-            />
-          </View>
-          <Text style={styles.hint}>{t('passwordForm.customTypeHint')}</Text>
-        </>
-      )}
-
-      <Section>{t('passwordForm.sections.name')}</Section>
-      <View style={[styles.field, styles.whiteField]}>
-        <TextInput
-          value={title}
-          onChangeText={setTitle}
-          placeholder={meta.namePlaceholder}
-          placeholderTextColor={theme.placeholder}
-          accessibilityLabel={t('passwordForm.sections.name')}
-          style={styles.input}
-        />
-      </View>
-
-      <Section>{t('passwordForm.sections.preview')}</Section>
-      <WhiteCard style={styles.previewCard}>
-        <View style={styles.previewHead}>
-          <PasswordPreviewTile
-            info={{ type, preview }}
-            size={64}
-            imageUri={image.kind === 'new' ? image.uri : null}
-          />
-          <View style={styles.flex}>
-            <Text style={styles.previewTitle}>{t('passwordForm.previewTitle')}</Text>
-            <Text style={styles.previewText}>{t('passwordForm.previewText')}</Text>
-          </View>
+    <KeyboardAvoider>
+      <ScrollView
+        style={styles.screen}
+        scrollEnabled={!wheelDragging}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 36 }]}>
+        <View style={styles.bar}>
+          <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} background={PASSWORD_TINT(theme)} color={theme.text} onPress={() => router.back()} />
+          <Text style={styles.heading} accessibilityRole="header">
+            {existing ? t('passwordForm.editTitle') : t('passwordForm.newTitle')}
+          </Text>
+          <View style={styles.barSpace} />
         </View>
 
-        <Text style={styles.small} accessibilityRole="header">
-          {t('passwordForm.color')}
-        </Text>
-        <View style={styles.colors}>
-          <ColorPicker
-            presets={PASSWORD_COLORS.map((c) => ({ key: c.key, name: passwordColorName(c.key), colors: [c.top, c.bottom] as const }))}
-            value={hasImage ? null : color === 'custom' ? hex : color}
-            onChange={pickColor}
-            columns={8}
-            label={t('passwordForm.colorLabel')}
-            onDraggingChange={setWheelDragging}
-          />
+        <View style={[styles.privacy, iconAbove && styles.stackLarge]}>
+          <LinearGradient
+            colors={PASSWORD_GRADIENT}
+            start={GRADIENT_START}
+            end={GRADIENT_END}
+            style={styles.privacyIcon}
+            accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Icon name="faceid" tintColor="#FFFFFF" size={26} />
+          </LinearGradient>
+          <Text style={[styles.privacyText, iconAbove && styles.fillLarge]}>{t('passwordForm.privacy')}</Text>
         </View>
 
-        <Text style={styles.small} accessibilityRole="header">
-          {t('passwordForm.icon')}
-        </Text>
-        <View style={styles.icons} accessibilityRole="radiogroup" accessibilityLabel={t('passwordForm.iconLabel')}>
-          {PASSWORD_ICONS.map((i) => {
-            const on = !hasImage && i.symbol === chosenSymbol;
+        <Section>{t('passwordForm.sections.what')}</Section>
+        <View style={styles.types} accessibilityRole="radiogroup" accessibilityLabel={t('passwordForm.typesLabel')}>
+          {types.map((item) => {
+            const on = typeSelected(item);
             return (
-              <View key={i.key} style={styles.iconCell}>
+              <View key={item.key} style={[styles.typeCell, large && styles.typeCellLarge]}>
                 <Pressable
-                  onPress={() => {
-                    setIcon(i.key);
-                    if (hasImage) setImage({ kind: 'remove' });
-                  }}
+                  onPress={() => pickType(item.type, item.written)}
                   accessibilityRole="radio"
-                  accessibilityLabel={passwordIconName(i.key)}
+                  accessibilityLabel={item.name}
                   accessibilityState={{ checked: on }}
-                  style={styles.iconButton}>
-                  {on && (
-                    <LinearGradient
-                      colors={[gradientTop, gradientBottom]}
-                      start={GRADIENT_START}
-                      end={GRADIENT_END}
-                      style={[StyleSheet.absoluteFill, styles.iconFill]}
-                    />
-                  )}
-                  {on && <SelectedMark small />}
-                  <Icon name={i.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={20} />
+                  style={[styles.typeButton, on && styles.typeOn]}>
+                  {on && <LinearGradient colors={PASSWORD_GRADIENT} start={GRADIENT_START} end={GRADIENT_END} style={[StyleSheet.absoluteFill, styles.typeFill]} />}
+                  {/* Chosen: not only the fill, a check mark too */}
+                  {on && <SelectedMark />}
+                  <Icon name={item.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={22} />
+                  <Text
+                    style={[styles.typeName, on && styles.typeNameOn]}
+                    numberOfLines={large ? 2 : 1}
+                    adjustsFontSizeToFit={!large}
+                    minimumFontScale={0.8}>
+                    {item.name}
+                  </Text>
                 </Pressable>
               </View>
             );
           })}
         </View>
-
-        <Text style={styles.small} accessibilityRole="header">
-          {t('passwordForm.image')}
-        </Text>
-        <View style={styles.imageButtons}>
-          <ImageButton label={t('passwordForm.scan')} symbol="doc.viewfinder" on={image.kind === 'new' && image.source === 'scan'} onPress={scanImage} />
-          <ImageButton label={t('passwordForm.gallery')} symbol="photo" on={image.kind === 'new' && image.source === 'gallery'} onPress={galleryImage} />
-        </View>
-        {hasImage && (
-          <Pressable
-            onPress={() => {
-              setImage({ kind: 'remove' });
-              announce(t('a11y.passwordForm.imageRemoved'));
-            }}
-            accessibilityRole="button"
-            style={styles.removeImage}>
-            <Text style={styles.removeImageText}>{t('passwordForm.removeImage')}</Text>
-          </Pressable>
-        )}
-      </WhiteCard>
-
-      <Section>{t('passwordForm.sections.access')}</Section>
-      <WhiteCard style={styles.card}>
-        {meta.userLabel !== null && (
+        {type === 'other' && (
           <>
-            <View style={[styles.accessRow, iconAbove && styles.stackLarge]}>
-              <IconBox symbol={meta.userSymbol} />
-              <View style={[styles.flex, iconAbove && styles.fillLarge]}>
-                <Text style={styles.fieldLabel} accessibilityElementsHidden importantForAccessibility="no">
-                  {meta.userLabel}
-                </Text>
-                <TextInput
-                  value={user}
-                  onChangeText={setUser}
-                  placeholder={meta.userPlaceholder}
-                  placeholderTextColor={theme.placeholder}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  textContentType="none"
-                  accessibilityLabel={meta.userLabel}
-                  style={styles.accessInput}
-                />
-              </View>
-            </View>
-            <View style={[styles.separator, iconAbove && styles.insetLarge]} />
-          </>
-        )}
-        <View style={[styles.accessRow, styles.passwordRow, iconAbove && styles.stackLarge]}>
-          <IconBox symbol={isPin ? 'circle.grid.3x3' : 'key'} />
-          {/* Label, field, show and copy: the rest of the row, or the whole width under the icon */}
-          <View style={[styles.passwordMain, iconAbove && styles.fillLarge]}>
-            <View style={styles.flex}>
-              <Text style={styles.fieldLabel} accessibilityElementsHidden importantForAccessibility="no">
-                {meta.passwordLabel}
-              </Text>
+            <View style={[styles.field, styles.whatField, iconAbove && styles.fieldLarge]}>
+              <Icon name="questionmark.circle" tintColor={PASSWORD_INK(theme)} size={20} accessibilityElementsHidden />
               <TextInput
-                value={password}
-                onChangeText={(text) => {
-                  setPassword(text);
-                  setLoadedSaved(false);
-                }}
-                placeholder={masked || (isPin ? '••••' : t('passwordForm.passwordPlaceholder'))}
-                placeholderTextColor={masked ? theme.text : theme.textSecondary}
-                secureTextEntry={!show}
-                keyboardType={isPin ? 'number-pad' : 'default'}
-                autoCapitalize="none"
-                autoCorrect={false}
-                textContentType="none" // no iOS "save password" prompt: it is not this app's login
-                accessibilityLabel={meta.passwordLabel}
-                style={[styles.accessInput, styles.passwordInput]}
+                value={customType}
+                onChangeText={setCustomType}
+                placeholder={t('passwordForm.customTypePlaceholder')}
+                placeholderTextColor={theme.placeholder}
+                accessibilityLabel={t('passwordForm.customTypeLabel')}
+                style={[styles.input, iconAbove && styles.fillLarge]}
               />
             </View>
-            <Pressable onPress={toggleShow} accessibilityRole="button" accessibilityLabel={show ? t('passwordForm.hide') : t('passwordForm.show')} style={styles.eye}>
-              <Icon name={show ? 'eye.slash' : 'eye'} tintColor={theme.iconGrey} size={20} />
-            </Pressable>
-            <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel={t('passwordForm.copy')} style={styles.eye}>
-              <Icon name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
-            </Pressable>
-          </View>
-        </View>
-        <View style={[styles.strength, iconAbove && styles.insetLarge]}>
-          <View style={styles.bars} accessibilityElementsHidden>
-            {[0, 1, 2, 3].map((i) => (
-              <View key={i} style={[styles.barPiece, { backgroundColor: !isPin && i < strength.level ? strength.color : theme.separator }]} />
-            ))}
-          </View>
-          <Text style={[styles.strengthLabel, { color: strength.color }]}>
-            {keepsSaved && !isPin ? t('passwordForm.saved') : strength.label}
-          </Text>
-        </View>
-        {meta.canGenerate && (
-          <View style={styles.generateRow}>
-            <Pressable
-              onPress={generate}
-              accessibilityRole="button"
-              hitSlop={4}
-              style={({ pressed }) => [styles.generate, pressed && styles.pressed]}>
-              <Icon name="wand.and.stars" tintColor={PASSWORD_INK(theme)} size={16} />
-              <Text style={styles.generateText}>{t('passwordForm.generate')}</Text>
-            </Pressable>
-          </View>
+            <Text style={styles.hint}>{t('passwordForm.customTypeHint')}</Text>
+          </>
         )}
-      </WhiteCard>
 
-      {type === 'site' && (
-        <>
-          <Section>{t('passwordForm.sections.site')}</Section>
-          <View style={[styles.field, styles.whiteField, iconAbove && styles.fieldLarge]}>
-            <Icon name="link" tintColor={theme.textSecondary} size={18} accessibilityElementsHidden />
-            <TextInput
-              value={url}
-              onChangeText={setUrl}
-              placeholder={t('passwordForm.urlPlaceholder')}
-              placeholderTextColor={theme.placeholder}
-              keyboardType="url"
-              autoCapitalize="none"
-              autoCorrect={false}
-              accessibilityLabel={t('passwordForm.urlLabel')}
-              style={[styles.input, iconAbove && styles.fillLarge]}
+        <Section>{t('passwordForm.sections.name')}</Section>
+        <View style={[styles.field, styles.whiteField]}>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder={meta.namePlaceholder}
+            placeholderTextColor={theme.placeholder}
+            accessibilityLabel={t('passwordForm.sections.name')}
+            style={styles.input}
+          />
+        </View>
+
+        <Section>{t('passwordForm.sections.preview')}</Section>
+        <WhiteCard style={styles.previewCard}>
+          <View style={styles.previewHead}>
+            <PasswordPreviewTile
+              info={{ type, preview }}
+              size={64}
+              imageUri={image.kind === 'new' ? image.uri : null}
+            />
+            <View style={styles.flex}>
+              <Text style={styles.previewTitle}>{t('passwordForm.previewTitle')}</Text>
+              <Text style={styles.previewText}>{t('passwordForm.previewText')}</Text>
+            </View>
+          </View>
+
+          <Text style={styles.small} accessibilityRole="header">
+            {t('passwordForm.color')}
+          </Text>
+          <View style={styles.colors}>
+            <ColorPicker
+              presets={PASSWORD_COLORS.map((c) => ({ key: c.key, name: passwordColorName(c.key), colors: [c.top, c.bottom] as const }))}
+              value={hasImage ? null : color === 'custom' ? hex : color}
+              onChange={pickColor}
+              columns={8}
+              label={t('passwordForm.colorLabel')}
+              onDraggingChange={setWheelDragging}
             />
           </View>
-        </>
-      )}
 
-      {type === 'wifi' && (
-        <WhiteCard style={[styles.card, styles.wifiCard]}>
-          {/* One element for VoiceOver: title, switch state, subtitle as hint */}
-          <Pressable
-            onPress={() => setWifiQr(!wifiQr)}
-            accessibilityRole="switch"
-            accessibilityLabel={t('passwordForm.wifiQrTitle')}
-            accessibilityHint={t('passwordForm.wifiQrSubtitle')}
-            accessibilityState={{ checked: wifiQr }}
-            style={[styles.switchRow, iconAbove && styles.stackLarge]}>
-            <IconBox symbol="qrcode" />
-            <View style={[styles.flex, iconAbove && styles.fillLarge]}>
-              <Text style={styles.rowTitle}>{t('passwordForm.wifiQrTitle')}</Text>
-              <Text style={styles.rowSubtitle}>{t('passwordForm.wifiQrSubtitle')}</Text>
+          <Text style={styles.small} accessibilityRole="header">
+            {t('passwordForm.icon')}
+          </Text>
+          <View style={styles.icons} accessibilityRole="radiogroup" accessibilityLabel={t('passwordForm.iconLabel')}>
+            {PASSWORD_ICONS.map((i) => {
+              const on = !hasImage && i.symbol === chosenSymbol;
+              return (
+                <View key={i.key} style={styles.iconCell}>
+                  <Pressable
+                    onPress={() => {
+                      setIcon(i.key);
+                      if (hasImage) setImage({ kind: 'remove' });
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityLabel={passwordIconName(i.key)}
+                    accessibilityState={{ checked: on }}
+                    style={styles.iconButton}>
+                    {on && (
+                      <LinearGradient
+                        colors={[gradientTop, gradientBottom]}
+                        start={GRADIENT_START}
+                        end={GRADIENT_END}
+                        style={[StyleSheet.absoluteFill, styles.iconFill]}
+                      />
+                    )}
+                    {on && <SelectedMark small />}
+                    <Icon name={i.symbol} tintColor={on ? '#FFFFFF' : theme.iconGrey} size={20} />
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+
+          <Text style={styles.small} accessibilityRole="header">
+            {t('passwordForm.image')}
+          </Text>
+          <View style={styles.imageButtons}>
+            <ImageButton label={t('passwordForm.scan')} symbol="doc.viewfinder" on={image.kind === 'new' && image.source === 'scan'} onPress={scanImage} />
+            <ImageButton label={t('passwordForm.gallery')} symbol="photo" on={image.kind === 'new' && image.source === 'gallery'} onPress={galleryImage} />
+          </View>
+          {hasImage && (
+            <Pressable
+              onPress={() => {
+                setImage({ kind: 'remove' });
+                announce(t('a11y.passwordForm.imageRemoved'));
+              }}
+              accessibilityRole="button"
+              style={styles.removeImage}>
+              <Text style={styles.removeImageText}>{t('passwordForm.removeImage')}</Text>
+            </Pressable>
+          )}
+        </WhiteCard>
+
+        <Section>{t('passwordForm.sections.access')}</Section>
+        <WhiteCard style={styles.card}>
+          {meta.userLabel !== null && (
+            <>
+              <View style={[styles.accessRow, iconAbove && styles.stackLarge]}>
+                <IconBox symbol={meta.userSymbol} />
+                <View style={[styles.flex, iconAbove && styles.fillLarge]}>
+                  <Text style={styles.fieldLabel} accessibilityElementsHidden importantForAccessibility="no">
+                    {meta.userLabel}
+                  </Text>
+                  <TextInput
+                    value={user}
+                    onChangeText={setUser}
+                    placeholder={meta.userPlaceholder}
+                    placeholderTextColor={theme.placeholder}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    textContentType="none"
+                    accessibilityLabel={meta.userLabel}
+                    style={styles.accessInput}
+                  />
+                </View>
+              </View>
+              <View style={[styles.separator, iconAbove && styles.insetLarge]} />
+            </>
+          )}
+          <View style={[styles.accessRow, styles.passwordRow, iconAbove && styles.stackLarge]}>
+            <IconBox symbol={isPin ? 'circle.grid.3x3' : 'key'} />
+            {/* Label, field, show and copy: the rest of the row, or the whole width under the icon */}
+            <View style={[styles.passwordMain, iconAbove && styles.fillLarge]}>
+              <View style={styles.flex}>
+                <Text style={styles.fieldLabel} accessibilityElementsHidden importantForAccessibility="no">
+                  {meta.passwordLabel}
+                </Text>
+                <TextInput
+                  value={password}
+                  onChangeText={(text) => {
+                    setPassword(text);
+                    setLoadedSaved(false);
+                  }}
+                  placeholder={masked || (isPin ? '••••' : t('passwordForm.passwordPlaceholder'))}
+                  placeholderTextColor={masked ? theme.text : theme.textSecondary}
+                  secureTextEntry={!show}
+                  keyboardType={isPin ? 'number-pad' : 'default'}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  textContentType="none" // no iOS "save password" prompt: it is not this app's login
+                  accessibilityLabel={meta.passwordLabel}
+                  style={[styles.accessInput, styles.passwordInput]}
+                />
+              </View>
+              <Pressable onPress={toggleShow} accessibilityRole="button" accessibilityLabel={show ? t('passwordForm.hide') : t('passwordForm.show')} style={styles.eye}>
+                <Icon name={show ? 'eye.slash' : 'eye'} tintColor={theme.iconGrey} size={20} />
+              </Pressable>
+              <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel={t('passwordForm.copy')} style={styles.eye}>
+                <Icon name="doc.on.doc" tintColor={theme.iconGrey} size={19} />
+              </Pressable>
             </View>
-            {/* Large text: under the texts, still on the right */}
+          </View>
+          <View style={[styles.strength, iconAbove && styles.insetLarge]}>
+            <View style={styles.bars} accessibilityElementsHidden>
+              {[0, 1, 2, 3].map((i) => (
+                <View key={i} style={[styles.barPiece, { backgroundColor: !isPin && i < strength.level ? strength.color : theme.separator }]} />
+              ))}
+            </View>
+            <Text style={[styles.strengthLabel, { color: strength.color }]}>
+              {keepsSaved && !isPin ? t('passwordForm.saved') : strength.label}
+            </Text>
+          </View>
+          {meta.canGenerate && (
+            <View style={styles.generateRow}>
+              <Pressable
+                onPress={generate}
+                accessibilityRole="button"
+                hitSlop={4}
+                style={({ pressed }) => [styles.generate, pressed && styles.pressed]}>
+                <Icon name="wand.and.stars" tintColor={PASSWORD_INK(theme)} size={16} />
+                <Text style={styles.generateText}>{t('passwordForm.generate')}</Text>
+              </Pressable>
+            </View>
+          )}
+        </WhiteCard>
+
+        {type === 'site' && (
+          <>
+            <Section>{t('passwordForm.sections.site')}</Section>
+            <View style={[styles.field, styles.whiteField, iconAbove && styles.fieldLarge]}>
+              <Icon name="link" tintColor={theme.textSecondary} size={18} accessibilityElementsHidden />
+              <TextInput
+                value={url}
+                onChangeText={setUrl}
+                placeholder={t('passwordForm.urlPlaceholder')}
+                placeholderTextColor={theme.placeholder}
+                keyboardType="url"
+                autoCapitalize="none"
+                autoCorrect={false}
+                accessibilityLabel={t('passwordForm.urlLabel')}
+                style={[styles.input, iconAbove && styles.fillLarge]}
+              />
+            </View>
+          </>
+        )}
+
+        {type === 'wifi' && (
+          <WhiteCard style={[styles.card, styles.wifiCard]}>
+            {/* One element for VoiceOver: title, switch state, subtitle as hint */}
+            <Pressable
+              onPress={() => setWifiQr(!wifiQr)}
+              accessibilityRole="switch"
+              accessibilityLabel={t('passwordForm.wifiQrTitle')}
+              accessibilityHint={t('passwordForm.wifiQrSubtitle')}
+              accessibilityState={{ checked: wifiQr }}
+              style={[styles.switchRow, iconAbove && styles.stackLarge]}>
+              <IconBox symbol="qrcode" />
+              <View style={[styles.flex, iconAbove && styles.fillLarge]}>
+                <Text style={styles.rowTitle}>{t('passwordForm.wifiQrTitle')}</Text>
+                <Text style={styles.rowSubtitle}>{t('passwordForm.wifiQrSubtitle')}</Text>
+              </View>
+              {/* Large text: under the texts, still on the right */}
+              <View style={iconAbove && styles.switchLarge}>
+                <Switch value={wifiQr} onValueChange={setWifiQr} accessibilityLabel={t('passwordForm.wifiQrTitle')} />
+              </View>
+            </Pressable>
+          </WhiteCard>
+        )}
+
+        <Section>{t('passwordForm.sections.whose')}</Section>
+        <WhiteCard style={styles.card}>
+          <View style={[styles.personRow, iconAbove && styles.personLarge]}>
+            <View style={[styles.iconBox, { backgroundColor: theme.lilac }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Icon name="person" tintColor={theme.indigo} size={19} />
+            </View>
+            <Text style={styles.personLabel} accessibilityElementsHidden importantForAccessibility="no">
+              {t('passwordForm.person')}
+            </Text>
+            <Pressable onPress={choosePerson} accessibilityRole="button" accessibilityLabel={t('passwordForm.personA11y', { name: personName })} style={[styles.select, iconAbove && styles.selectLarge]}>
+              <Text style={styles.selectText}>{personName}</Text>
+              <Icon name="chevron.down" tintColor={theme.textSecondary} size={13} weight="semibold" />
+            </Pressable>
+          </View>
+        </WhiteCard>
+
+        <Section>{t('passwordForm.sections.notes')}</Section>
+        <WhiteCard style={styles.notesCard}>
+          <TextInput
+            value={notes}
+            onChangeText={setNotes}
+            placeholder={meta.notePlaceholder}
+            placeholderTextColor={theme.placeholder}
+            multiline
+            accessibilityLabel={t('passwordForm.sections.notes')}
+            style={styles.notes}
+          />
+        </WhiteCard>
+
+        <WhiteCard style={[styles.card, styles.favCard]}>
+          <Pressable
+            onPress={() => setPinnedState(!pinned)}
+            accessibilityRole="switch"
+            accessibilityLabel={t('passwordForm.favoriteTitle')}
+            accessibilityHint={t('passwordForm.favoriteSubtitle')}
+            accessibilityState={{ checked: pinned }}
+            style={[styles.switchRow, iconAbove && styles.stackLarge]}>
+            <View style={[styles.iconBox, { backgroundColor: PIN_TINT(theme) }]}>
+              <Icon name={pinned ? 'heart.fill' : 'heart'} tintColor={theme.heart} size={19} />
+            </View>
+            <View style={[styles.flex, iconAbove && styles.fillLarge]}>
+              <Text style={styles.rowTitle}>{t('passwordForm.favoriteTitle')}</Text>
+              <Text style={styles.rowSubtitle}>{t('passwordForm.favoriteSubtitle')}</Text>
+            </View>
             <View style={iconAbove && styles.switchLarge}>
-              <Switch value={wifiQr} onValueChange={setWifiQr} accessibilityLabel={t('passwordForm.wifiQrTitle')} />
+              <Switch value={pinned} onValueChange={setPinnedState} accessibilityLabel={t('passwordForm.favoriteTitle')} />
             </View>
           </Pressable>
         </WhiteCard>
-      )}
 
-      <Section>{t('passwordForm.sections.whose')}</Section>
-      <WhiteCard style={styles.card}>
-        <View style={[styles.personRow, iconAbove && styles.personLarge]}>
-          <View style={[styles.iconBox, { backgroundColor: theme.lilac }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Icon name="person" tintColor={theme.indigo} size={19} />
-          </View>
-          <Text style={styles.personLabel} accessibilityElementsHidden importantForAccessibility="no">
-            {t('passwordForm.person')}
-          </Text>
-          <Pressable onPress={choosePerson} accessibilityRole="button" accessibilityLabel={t('passwordForm.personA11y', { name: personName })} style={[styles.select, iconAbove && styles.selectLarge]}>
-            <Text style={styles.selectText}>{personName}</Text>
-            <Icon name="chevron.down" tintColor={theme.textSecondary} size={13} weight="semibold" />
-          </Pressable>
-        </View>
-      </WhiteCard>
-
-      <Section>{t('passwordForm.sections.notes')}</Section>
-      <WhiteCard style={styles.notesCard}>
-        <TextInput
-          value={notes}
-          onChangeText={setNotes}
-          placeholder={meta.notePlaceholder}
-          placeholderTextColor={theme.placeholder}
-          multiline
-          accessibilityLabel={t('passwordForm.sections.notes')}
-          style={styles.notes}
-        />
-      </WhiteCard>
-
-      <WhiteCard style={[styles.card, styles.favCard]}>
-        <Pressable
-          onPress={() => setPinnedState(!pinned)}
-          accessibilityRole="switch"
-          accessibilityLabel={t('passwordForm.favoriteTitle')}
-          accessibilityHint={t('passwordForm.favoriteSubtitle')}
-          accessibilityState={{ checked: pinned }}
-          style={[styles.switchRow, iconAbove && styles.stackLarge]}>
-          <View style={[styles.iconBox, { backgroundColor: PIN_TINT(theme) }]}>
-            <Icon name={pinned ? 'heart.fill' : 'heart'} tintColor={theme.heart} size={19} />
-          </View>
-          <View style={[styles.flex, iconAbove && styles.fillLarge]}>
-            <Text style={styles.rowTitle}>{t('passwordForm.favoriteTitle')}</Text>
-            <Text style={styles.rowSubtitle}>{t('passwordForm.favoriteSubtitle')}</Text>
-          </View>
-          <View style={iconAbove && styles.switchLarge}>
-            <Switch value={pinned} onValueChange={setPinnedState} accessibilityLabel={t('passwordForm.favoriteTitle')} />
-          </View>
-        </Pressable>
-      </WhiteCard>
-
-      <PrimaryButton label={t('passwordForm.saveButton')} disabled={!canSave} onPress={save} style={styles.save} />
-      {!title.trim() && <Text style={styles.note}>{t('passwordForm.saveHint')}</Text>}
-    </ScrollView>
+        <PrimaryButton label={t('passwordForm.saveButton')} disabled={!canSave} onPress={save} style={styles.save} />
+        {!title.trim() && <Text style={styles.note}>{t('passwordForm.saveHint')}</Text>}
+      </ScrollView>
+    </KeyboardAvoider>
   );
 }
 

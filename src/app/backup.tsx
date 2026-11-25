@@ -6,6 +6,7 @@ import { Stack } from 'expo-router/stack';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import type { SFSymbol } from 'expo-symbols';
+import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -473,27 +474,29 @@ export default function BackupScreen() {
     <>
       {/* No swipe-down while working: the sheet must stay open until the end */}
       <Stack.Screen options={{ gestureEnabled: !working }} />
-      <ScrollView
-        style={styles.screen}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[styles.content, { paddingTop: 24, paddingBottom: insets.bottom + 40 }]}>
-        <View>
-          {!working && (
-            <RoundIconButton
-              symbol="chevron.left"
-              accessibilityLabel={t('common.back')}
-              color={theme.text}
-              onPress={() => (step.kind === 'idle' ? router.back() : reset())}
-            />
-          )}
-          <NoBreakText style={styles.title} accessibilityRole="header">
-            {t('backup.title')}
-          </NoBreakText>
-          <Text style={styles.subtitle}>{t('backup.subtitle')}</Text>
-        </View>
-        {body}
-      </ScrollView>
+      <KeyboardAvoider>
+        <ScrollView
+          style={styles.screen}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={[styles.content, { paddingTop: 24, paddingBottom: insets.bottom + 40 }]}>
+          <View>
+            {!working && (
+              <RoundIconButton
+                symbol="chevron.left"
+                accessibilityLabel={t('common.back')}
+                color={theme.text}
+                onPress={() => (step.kind === 'idle' ? router.back() : reset())}
+              />
+            )}
+            <NoBreakText style={styles.title} accessibilityRole="header">
+              {t('backup.title')}
+            </NoBreakText>
+            <Text style={styles.subtitle}>{t('backup.subtitle')}</Text>
+          </View>
+          {body}
+        </ScrollView>
+      </KeyboardAvoider>
 
       <ActionSheet
         visible={frequencyOpen}

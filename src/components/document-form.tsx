@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
+import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -218,349 +219,351 @@ export function DocumentForm({
     : t('documentForm.noDeadline');
 
   return (
-    <ScrollView
-      style={styles.screen}
-      scrollEnabled={!wheelDragging}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 36 }]}>
-      <View style={styles.header}>
-        <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} onPress={() => router.back()} />
-        <Text style={styles.heading} accessibilityRole="header" numberOfLines={fontScale > 1.3 ? 3 : 1}>
-          {heading}
-        </Text>
-        <View style={styles.headerSpace} />
-      </View>
+    <KeyboardAvoider>
+      <ScrollView
+        style={styles.screen}
+        scrollEnabled={!wheelDragging}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 36 }]}>
+        <View style={styles.header}>
+          <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} onPress={() => router.back()} />
+          <Text style={styles.heading} accessibilityRole="header" numberOfLines={fontScale > 1.3 ? 3 : 1}>
+            {heading}
+          </Text>
+          <View style={styles.headerSpace} />
+        </View>
 
-      <View style={styles.pages}>{files?.(selectedCategory)}</View>
-      {notice}
+        <View style={styles.pages}>{files?.(selectedCategory)}</View>
+        {notice}
 
-      <SectionTitle>{t('documentForm.nameSection')}</SectionTitle>
-      <View style={styles.nameField}>
-        <TextInput
-          value={title}
-          onChangeText={setTitle}
-          placeholder={t('documentForm.namePlaceholder')}
-          placeholderTextColor={theme.placeholder}
-          autoFocus={autoFocusTitle}
-          returnKeyType="done"
-          accessibilityLabel={t('documentForm.namePlaceholder')}
-          style={styles.nameInput}
-        />
-      </View>
+        <SectionTitle>{t('documentForm.nameSection')}</SectionTitle>
+        <View style={styles.nameField}>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder={t('documentForm.namePlaceholder')}
+            placeholderTextColor={theme.placeholder}
+            autoFocus={autoFocusTitle}
+            returnKeyType="done"
+            accessibilityLabel={t('documentForm.namePlaceholder')}
+            style={styles.nameInput}
+          />
+        </View>
 
-      {categories && people && (
-        <>
-          <SectionTitle>{t('documentForm.whereSection')}</SectionTitle>
-          <WhiteCard style={styles.card}>
-            <FieldRow
-              symbol="folder"
-              tint={tint?.tint ?? theme.lilac}
-              iconColor={tint?.onTint ?? theme.indigo}
-              label={t('documentForm.folder')}>
-              <SelectBox
-                value={selectedCategory?.name ?? t('documentForm.choose')}
-                placeholder={!selectedCategory}
-                onPress={chooseCategory}
-                accessibilityLabel={t('documentForm.folder')}
-              />
-            </FieldRow>
-            <Separator />
-            <FieldRow symbol="person" tint={theme.lilac} iconColor={theme.indigo} label={t('documentForm.person')}>
-              <SelectBox
-                value={people.find((p) => p.id === personId)?.name ?? t('common.wholeFamily')}
-                onPress={choosePerson}
-                accessibilityLabel={t('documentForm.person')}
-              />
-            </FieldRow>
-            <Separator />
-            <FieldRow symbol="tag" tint={theme.paleLilac} iconColor={theme.indigo} label={t('documentForm.type')}>
-              <SelectBox
-                value={docType ?? t('common.none')}
-                placeholder={!docType}
-                onPress={chooseType}
-                accessibilityLabel={t('documentForm.type')}
-              />
-            </FieldRow>
-          </WhiteCard>
+        {categories && people && (
+          <>
+            <SectionTitle>{t('documentForm.whereSection')}</SectionTitle>
+            <WhiteCard style={styles.card}>
+              <FieldRow
+                symbol="folder"
+                tint={tint?.tint ?? theme.lilac}
+                iconColor={tint?.onTint ?? theme.indigo}
+                label={t('documentForm.folder')}>
+                <SelectBox
+                  value={selectedCategory?.name ?? t('documentForm.choose')}
+                  placeholder={!selectedCategory}
+                  onPress={chooseCategory}
+                  accessibilityLabel={t('documentForm.folder')}
+                />
+              </FieldRow>
+              <Separator />
+              <FieldRow symbol="person" tint={theme.lilac} iconColor={theme.indigo} label={t('documentForm.person')}>
+                <SelectBox
+                  value={people.find((p) => p.id === personId)?.name ?? t('common.wholeFamily')}
+                  onPress={choosePerson}
+                  accessibilityLabel={t('documentForm.person')}
+                />
+              </FieldRow>
+              <Separator />
+              <FieldRow symbol="tag" tint={theme.paleLilac} iconColor={theme.indigo} label={t('documentForm.type')}>
+                <SelectBox
+                  value={docType ?? t('common.none')}
+                  placeholder={!docType}
+                  onPress={chooseType}
+                  accessibilityLabel={t('documentForm.type')}
+                />
+              </FieldRow>
+            </WhiteCard>
 
-          <SectionTitle>{t('documentForm.deadlineSection')}</SectionTitle>
-          <WhiteCard style={styles.card}>
-            {/* One element for VoiceOver: "Aggiungi scadenza, interruttore, attivo" */}
-            <Pressable
-              onPress={() => setHasExpiry(!hasExpiry)}
-              accessibilityRole="switch"
-              accessibilityLabel={t('documentForm.addDeadline')}
-              accessibilityHint={dueText}
-              accessibilityState={{ checked: hasExpiry }}
-              style={[styles.switchRow, large && styles.stackLarge]}>
-              <IconBox symbol="calendar" tint={theme.lilac} color={theme.indigo} />
-              <View style={[styles.flex, large && styles.fillLarge]}>
-                <Text style={styles.rowTitle}>{t('documentForm.addDeadline')}</Text>
-                <Text style={styles.rowSubtitle}>{dueText}</Text>
-              </View>
-              {/* Large text: under the texts, still on the right */}
-              <View style={large && styles.switchLarge}>
-                <Switch value={hasExpiry} onValueChange={setHasExpiry} accessibilityLabel={t('documentForm.addDeadline')} />
-              </View>
-            </Pressable>
-            {hasExpiry && (
-              <View style={styles.dueBox}>
-                <DateCalendar value={expiryDate} onChange={setExpiryDate} />
-                <View style={[styles.remind, large && styles.stackLarge]}>
-                  <IconBox symbol="bell" tint={theme.surface} color={theme.indigo} />
-                  <FitLine
-                    style={large ? styles.fillLarge : undefined}
-                    start={
-                      <Text style={styles.remindLabel} accessibilityElementsHidden importantForAccessibility="no">
-                        {t('documentForm.remindMe')}
-                      </Text>
-                    }
-                    end={
-                      <SelectBox
-                        small
-                        value={reminderLabel(reminderDays, defaultReminderDays)}
-                        accessibilityLabel={t('documentForm.whenToRemind')}
-                        onPress={() =>
-                          chooseFrom(
-                            t('documentForm.remindMe'),
-                            reminderChoices(reminderDays),
-                            (d) => reminderChoiceLabel(d, defaultReminderDays),
-                            setReminderDays,
-                          )
-                        }
-                      />
-                    }
-                  />
+            <SectionTitle>{t('documentForm.deadlineSection')}</SectionTitle>
+            <WhiteCard style={styles.card}>
+              {/* One element for VoiceOver: "Aggiungi scadenza, interruttore, attivo" */}
+              <Pressable
+                onPress={() => setHasExpiry(!hasExpiry)}
+                accessibilityRole="switch"
+                accessibilityLabel={t('documentForm.addDeadline')}
+                accessibilityHint={dueText}
+                accessibilityState={{ checked: hasExpiry }}
+                style={[styles.switchRow, large && styles.stackLarge]}>
+                <IconBox symbol="calendar" tint={theme.lilac} color={theme.indigo} />
+                <View style={[styles.flex, large && styles.fillLarge]}>
+                  <Text style={styles.rowTitle}>{t('documentForm.addDeadline')}</Text>
+                  <Text style={styles.rowSubtitle}>{dueText}</Text>
                 </View>
-                {/* Ours: a deadline that comes back */}
-                <View style={[styles.remind, large && styles.stackLarge]}>
-                  <IconBox symbol="arrow.clockwise" tint={theme.surface} color={theme.indigo} />
-                  <FitLine
-                    style={large ? styles.fillLarge : undefined}
-                    start={
-                      <Text style={styles.remindLabel} accessibilityElementsHidden importantForAccessibility="no">
-                        {t('documentForm.repeats')}
-                      </Text>
-                    }
-                    end={
-                      <SelectBox
-                        small
-                        value={
-                          repeatUnit === 'never'
-                            ? t('documentForm.never')
-                            : describeEvery({ every: repeatEvery, unit: repeatUnit })
-                        }
-                        accessibilityLabel={t('documentForm.repeats')}
-                        onPress={() =>
-                          chooseFrom<RepeatUnit | 'never'>(
-                            t('documentForm.repeats'),
-                            ['never', ...REPEAT_UNITS],
-                            (unit) => (unit === 'never' ? t('documentForm.never') : capitalize(unitName(unit, 2))),
-                            setRepeatUnit,
-                          )
-                        }
-                      />
-                    }
-                  />
+                {/* Large text: under the texts, still on the right */}
+                <View style={large && styles.switchLarge}>
+                  <Switch value={hasExpiry} onValueChange={setHasExpiry} accessibilityLabel={t('documentForm.addDeadline')} />
                 </View>
-                {repeatUnit !== 'never' && (
+              </Pressable>
+              {hasExpiry && (
+                <View style={styles.dueBox}>
+                  <DateCalendar value={expiryDate} onChange={setExpiryDate} />
                   <View style={[styles.remind, large && styles.stackLarge]}>
-                    <IconBox symbol="number" tint={theme.surface} color={theme.indigo} />
+                    <IconBox symbol="bell" tint={theme.surface} color={theme.indigo} />
                     <FitLine
                       style={large ? styles.fillLarge : undefined}
                       start={
                         <Text style={styles.remindLabel} accessibilityElementsHidden importantForAccessibility="no">
-                          {t('documentForm.every')}
+                          {t('documentForm.remindMe')}
                         </Text>
                       }
                       end={
                         <SelectBox
                           small
-                          value={unitCount(repeatUnit, repeatEvery)}
-                          accessibilityLabel={t('documentForm.every')}
+                          value={reminderLabel(reminderDays, defaultReminderDays)}
+                          accessibilityLabel={t('documentForm.whenToRemind')}
                           onPress={() =>
                             chooseFrom(
-                              t('documentForm.every'),
-                              EVERY_OPTIONS.slice(0, 31),
-                              (n) => unitCount(repeatUnit, n),
-                              setRepeatEvery,
+                              t('documentForm.remindMe'),
+                              reminderChoices(reminderDays),
+                              (d) => reminderChoiceLabel(d, defaultReminderDays),
+                              setReminderDays,
                             )
                           }
                         />
                       }
                     />
                   </View>
-                )}
-              </View>
-            )}
-          </WhiteCard>
+                  {/* Ours: a deadline that comes back */}
+                  <View style={[styles.remind, large && styles.stackLarge]}>
+                    <IconBox symbol="arrow.clockwise" tint={theme.surface} color={theme.indigo} />
+                    <FitLine
+                      style={large ? styles.fillLarge : undefined}
+                      start={
+                        <Text style={styles.remindLabel} accessibilityElementsHidden importantForAccessibility="no">
+                          {t('documentForm.repeats')}
+                        </Text>
+                      }
+                      end={
+                        <SelectBox
+                          small
+                          value={
+                            repeatUnit === 'never'
+                              ? t('documentForm.never')
+                              : describeEvery({ every: repeatEvery, unit: repeatUnit })
+                          }
+                          accessibilityLabel={t('documentForm.repeats')}
+                          onPress={() =>
+                            chooseFrom<RepeatUnit | 'never'>(
+                              t('documentForm.repeats'),
+                              ['never', ...REPEAT_UNITS],
+                              (unit) => (unit === 'never' ? t('documentForm.never') : capitalize(unitName(unit, 2))),
+                              setRepeatUnit,
+                            )
+                          }
+                        />
+                      }
+                    />
+                  </View>
+                  {repeatUnit !== 'never' && (
+                    <View style={[styles.remind, large && styles.stackLarge]}>
+                      <IconBox symbol="number" tint={theme.surface} color={theme.indigo} />
+                      <FitLine
+                        style={large ? styles.fillLarge : undefined}
+                        start={
+                          <Text style={styles.remindLabel} accessibilityElementsHidden importantForAccessibility="no">
+                            {t('documentForm.every')}
+                          </Text>
+                        }
+                        end={
+                          <SelectBox
+                            small
+                            value={unitCount(repeatUnit, repeatEvery)}
+                            accessibilityLabel={t('documentForm.every')}
+                            onPress={() =>
+                              chooseFrom(
+                                t('documentForm.every'),
+                                EVERY_OPTIONS.slice(0, 31),
+                                (n) => unitCount(repeatUnit, n),
+                                setRepeatEvery,
+                              )
+                            }
+                          />
+                        }
+                      />
+                    </View>
+                  )}
+                </View>
+              )}
+            </WhiteCard>
 
-          <SectionTitle>{t('documentForm.notesSection')}</SectionTitle>
-          <WhiteCard style={styles.notesCard}>
-            <TextInput
-              value={notes}
-              onChangeText={setNotes}
-              placeholder={t('documentForm.notesPlaceholder')}
-              placeholderTextColor={theme.placeholder}
-              multiline
-              accessibilityLabel={t('documentForm.notesSection')}
-              style={styles.notes}
-            />
-          </WhiteCard>
+            <SectionTitle>{t('documentForm.notesSection')}</SectionTitle>
+            <WhiteCard style={styles.notesCard}>
+              <TextInput
+                value={notes}
+                onChangeText={setNotes}
+                placeholder={t('documentForm.notesPlaceholder')}
+                placeholderTextColor={theme.placeholder}
+                multiline
+                accessibilityLabel={t('documentForm.notesSection')}
+                style={styles.notes}
+              />
+            </WhiteCard>
 
-          <WhiteCard style={[styles.card, styles.pinCard]}>
-            <Pressable
-              onPress={() => setPinned(!pinned)}
-              accessibilityRole="switch"
-              accessibilityLabel={t('documentForm.pin')}
-              accessibilityHint={t('documentForm.pinSubtitle')}
-              accessibilityState={{ checked: pinned }}
-              style={[styles.switchRow, large && styles.stackLarge]}>
-              <IconBox symbol={pinned ? 'heart.fill' : 'heart'} tint={PIN_BACKGROUND(theme)} color={PIN_COLOR(theme)} />
-              <View style={[styles.flex, large && styles.fillLarge]}>
-                <Text style={styles.rowTitle}>{t('documentForm.pin')}</Text>
-                <Text style={styles.rowSubtitle}>{t('documentForm.pinSubtitle')}</Text>
-              </View>
-              <View style={large && styles.switchLarge}>
-                <Switch value={pinned} onValueChange={setPinned} accessibilityLabel={t('documentForm.pin')} />
-              </View>
-            </Pressable>
-          </WhiteCard>
+            <WhiteCard style={[styles.card, styles.pinCard]}>
+              <Pressable
+                onPress={() => setPinned(!pinned)}
+                accessibilityRole="switch"
+                accessibilityLabel={t('documentForm.pin')}
+                accessibilityHint={t('documentForm.pinSubtitle')}
+                accessibilityState={{ checked: pinned }}
+                style={[styles.switchRow, large && styles.stackLarge]}>
+                <IconBox symbol={pinned ? 'heart.fill' : 'heart'} tint={PIN_BACKGROUND(theme)} color={PIN_COLOR(theme)} />
+                <View style={[styles.flex, large && styles.fillLarge]}>
+                  <Text style={styles.rowTitle}>{t('documentForm.pin')}</Text>
+                  <Text style={styles.rowSubtitle}>{t('documentForm.pinSubtitle')}</Text>
+                </View>
+                <View style={large && styles.switchLarge}>
+                  <Switch value={pinned} onValueChange={setPinned} accessibilityLabel={t('documentForm.pin')} />
+                </View>
+              </Pressable>
+            </WhiteCard>
 
-          {/* Ours: what it costs and whether it is paid */}
-          <SectionTitle>{t('documentForm.amountSection')}</SectionTitle>
-          <WhiteCard style={styles.card}>
-            <FieldRow
-              symbol="eurosign"
-              tint={theme.successBackground}
-              iconColor={theme.success}
-              label={t('documentForm.amount')}>
-              <View style={[styles.select, amountInvalid && styles.selectError]}>
-                <Text style={styles.euro} accessibilityElementsHidden importantForAccessibility="no">
-                  €
-                </Text>
-                <TextInput
-                  value={amount}
-                  onChangeText={setAmount}
-                  placeholder={centsToInput(0)}
-                  placeholderTextColor={theme.placeholder}
-                  keyboardType="decimal-pad"
-                  accessibilityLabel={t('documentForm.amountInEuro')}
-                  accessibilityHint={amountInvalid ? t('documentForm.amountHint', { example: centsToInput(8420) }) : undefined}
-                  style={styles.amountInput}
+            {/* Ours: what it costs and whether it is paid */}
+            <SectionTitle>{t('documentForm.amountSection')}</SectionTitle>
+            <WhiteCard style={styles.card}>
+              <FieldRow
+                symbol="eurosign"
+                tint={theme.successBackground}
+                iconColor={theme.success}
+                label={t('documentForm.amount')}>
+                <View style={[styles.select, amountInvalid && styles.selectError]}>
+                  <Text style={styles.euro} accessibilityElementsHidden importantForAccessibility="no">
+                    €
+                  </Text>
+                  <TextInput
+                    value={amount}
+                    onChangeText={setAmount}
+                    placeholder={centsToInput(0)}
+                    placeholderTextColor={theme.placeholder}
+                    keyboardType="decimal-pad"
+                    accessibilityLabel={t('documentForm.amountInEuro')}
+                    accessibilityHint={amountInvalid ? t('documentForm.amountHint', { example: centsToInput(8420) }) : undefined}
+                    style={styles.amountInput}
+                  />
+                  {/* Not only the red border: an exclamation mark too */}
+                  {amountInvalid && (
+                    <Icon name="exclamationmark.circle.fill" tintColor={theme.error} size={18} accessibilityElementsHidden />
+                  )}
+                </View>
+              </FieldRow>
+              <View style={styles.statusRow}>
+                <Segmented
+                  accessibilityLabel={t('a11y.segmented.status')}
+                  values={STATUSES.map((s) => t(s.labelKey))}
+                  selectedIndex={STATUSES.findIndex((s) => s.value === status)}
+                  onChange={(index) => setStatus(STATUSES[index].value)}
                 />
-                {/* Not only the red border: an exclamation mark too */}
-                {amountInvalid && (
-                  <Icon name="exclamationmark.circle.fill" tintColor={theme.error} size={18} accessibilityElementsHidden />
-                )}
               </View>
-            </FieldRow>
-            <View style={styles.statusRow}>
-              <Segmented
-                accessibilityLabel={t('a11y.segmented.status')}
-                values={STATUSES.map((s) => t(s.labelKey))}
-                selectedIndex={STATUSES.findIndex((s) => s.value === status)}
-                onChange={(index) => setStatus(STATUSES[index].value)}
+            </WhiteCard>
+
+            {/* Ours: how it looks in the grids */}
+            <View style={styles.extra}>
+              <CoverField
+                mode={coverMode ?? (hasPhoto ? 'photo' : 'color')}
+                onModeChange={setCoverMode}
+                color={coverColor}
+                onColorChange={setCoverColor}
+                categoryColors={selectedCategory?.colors}
+                hasPhoto={hasPhoto}
+                onDraggingChange={setWheelDragging}
               />
             </View>
-          </WhiteCard>
 
-          {/* Ours: how it looks in the grids */}
-          <View style={styles.extra}>
-            <CoverField
-              mode={coverMode ?? (hasPhoto ? 'photo' : 'color')}
-              onModeChange={setCoverMode}
-              color={coverColor}
-              onColorChange={setCoverColor}
-              categoryColors={selectedCategory?.colors}
-              hasPhoto={hasPhoto}
-              onDraggingChange={setWheelDragging}
-            />
-          </View>
+            {/* Ours: user name and password of the "Password" category (the password only in the Keychain) */}
+            {isPassword && (
+              <>
+                <SectionTitle>{t('documentForm.accessSection')}</SectionTitle>
+                <WhiteCard style={styles.card}>
+                  <FieldRow
+                    symbol="person.crop.circle"
+                    tint={theme.lilac}
+                    iconColor={theme.indigo}
+                    label={t('documentForm.username')}>
+                    <View style={styles.select}>
+                      <TextInput
+                        value={username}
+                        onChangeText={setUsername}
+                        placeholder={t('documentForm.usernamePlaceholder')}
+                        placeholderTextColor={theme.placeholder}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        textContentType="none"
+                        accessibilityLabel={t('documentForm.username')}
+                        style={styles.fieldInput}
+                      />
+                    </View>
+                  </FieldRow>
+                  <Separator />
+                  <FieldRow symbol="key" tint={theme.lilac} iconColor={theme.indigo} label={t('documentForm.password')}>
+                    <View style={styles.select}>
+                      <TextInput
+                        value={password}
+                        onChangeText={setPassword}
+                        placeholder={hasSavedPassword ? t('documentForm.passwordUnchanged') : t('documentForm.password')}
+                        placeholderTextColor={theme.placeholder}
+                        secureTextEntry
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        textContentType="none" // no iOS "save password" prompt: it is not this app's login
+                        accessibilityLabel={t('documentForm.password')}
+                        style={styles.fieldInput}
+                      />
+                    </View>
+                  </FieldRow>
+                </WhiteCard>
+                <Text style={styles.note}>{t('documentForm.passwordNote')}</Text>
+              </>
+            )}
 
-          {/* Ours: user name and password of the "Password" category (the password only in the Keychain) */}
-          {isPassword && (
-            <>
-              <SectionTitle>{t('documentForm.accessSection')}</SectionTitle>
-              <WhiteCard style={styles.card}>
-                <FieldRow
-                  symbol="person.crop.circle"
-                  tint={theme.lilac}
-                  iconColor={theme.indigo}
-                  label={t('documentForm.username')}>
-                  <View style={styles.select}>
-                    <TextInput
-                      value={username}
-                      onChangeText={setUsername}
-                      placeholder={t('documentForm.usernamePlaceholder')}
-                      placeholderTextColor={theme.placeholder}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      textContentType="none"
-                      accessibilityLabel={t('documentForm.username')}
-                      style={styles.fieldInput}
-                    />
-                  </View>
-                </FieldRow>
-                <Separator />
-                <FieldRow symbol="key" tint={theme.lilac} iconColor={theme.indigo} label={t('documentForm.password')}>
-                  <View style={styles.select}>
-                    <TextInput
-                      value={password}
-                      onChangeText={setPassword}
-                      placeholder={hasSavedPassword ? t('documentForm.passwordUnchanged') : t('documentForm.password')}
-                      placeholderTextColor={theme.placeholder}
-                      secureTextEntry
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      textContentType="none" // no iOS "save password" prompt: it is not this app's login
-                      accessibilityLabel={t('documentForm.password')}
-                      style={styles.fieldInput}
-                    />
-                  </View>
-                </FieldRow>
-              </WhiteCard>
-              <Text style={styles.note}>{t('documentForm.passwordNote')}</Text>
-            </>
-          )}
+            {/* Ours: the number printed on the document */}
+            <SectionTitle>{t('documentForm.numberSection')}</SectionTitle>
+            <View style={styles.nameField}>
+              <TextInput
+                value={number ?? ''}
+                onChangeText={setNumber}
+                placeholder={t('documentForm.numberPlaceholder')}
+                placeholderTextColor={theme.placeholder}
+                autoCapitalize="characters"
+                accessibilityLabel={t('documentForm.numberSection')}
+                style={styles.nameInput}
+              />
+            </View>
+          </>
+        )}
 
-          {/* Ours: the number printed on the document */}
-          <SectionTitle>{t('documentForm.numberSection')}</SectionTitle>
-          <View style={styles.nameField}>
-            <TextInput
-              value={number ?? ''}
-              onChangeText={setNumber}
-              placeholder={t('documentForm.numberPlaceholder')}
-              placeholderTextColor={theme.placeholder}
-              autoCapitalize="characters"
-              accessibilityLabel={t('documentForm.numberSection')}
-              style={styles.nameInput}
-            />
-          </View>
-        </>
-      )}
-
-      <View style={styles.save}>
-        <PrimaryButton label={onDelete ? t('documentForm.saveChanges') : t('documentForm.saveDocument')} disabled={!canSave} onPress={submit} />
-      </View>
-      {(missing || amountInvalid) && (
-        <Text style={styles.note}>
-          {amountInvalid
-            ? t('documentForm.amountHint', { example: centsToInput(8420) })
-            : missingName && missingFolder
-              ? t('documentForm.missingNameAndFolder')
-              : missingName
-                ? t('documentForm.missingName')
-                : t('documentForm.missingFolder')}
-        </Text>
-      )}
-      {onDelete && (
-        <Pressable onPress={onDelete} accessibilityRole="button" style={styles.delete}>
-          <Text style={styles.deleteText}>{t('documentForm.deleteDocument')}</Text>
-        </Pressable>
-      )}
-    </ScrollView>
+        <View style={styles.save}>
+          <PrimaryButton label={onDelete ? t('documentForm.saveChanges') : t('documentForm.saveDocument')} disabled={!canSave} onPress={submit} />
+        </View>
+        {(missing || amountInvalid) && (
+          <Text style={styles.note}>
+            {amountInvalid
+              ? t('documentForm.amountHint', { example: centsToInput(8420) })
+              : missingName && missingFolder
+                ? t('documentForm.missingNameAndFolder')
+                : missingName
+                  ? t('documentForm.missingName')
+                  : t('documentForm.missingFolder')}
+          </Text>
+        )}
+        {onDelete && (
+          <Pressable onPress={onDelete} accessibilityRole="button" style={styles.delete}>
+            <Text style={styles.deleteText}>{t('documentForm.deleteDocument')}</Text>
+          </Pressable>
+        )}
+      </ScrollView>
+    </KeyboardAvoider>
   );
 }
 

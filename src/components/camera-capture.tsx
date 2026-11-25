@@ -1,3 +1,4 @@
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
@@ -31,6 +32,7 @@ export function CameraCapture(props: Props) {
   return (
     <>
       {Platform.OS === 'android' && <StatusBar style="light" />}
+      <NavigationBar style="light" />
       <CameraCaptureContent {...props} />
     </>
   );

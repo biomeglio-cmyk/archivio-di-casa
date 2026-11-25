@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { Icon } from '@/components/icon';
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -56,6 +57,7 @@ export function BarcodeFullScreen({ barcode, uri, value, visible, onClose }: Ful
       {...(Platform.OS === 'android' && { statusBarTranslucent: true, navigationBarTranslucent: true })}
       onRequestClose={onClose}>
       <StatusBar hidden />
+      <NavigationBar style="dark" />
       <Pressable
         style={styles.fullScreen}
         onPress={onClose}

@@ -10,6 +10,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider } from 'expo-sqlite';
 import { Fragment, Profiler } from 'react';
@@ -106,6 +107,8 @@ function RootContent() {
         <Fragment key={generation}>
         {/* Clock and battery: dark on the light theme, light on the dark one */}
         <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+        {/* Android system buttons (3-button navigation): dark on the light theme, light on the dark one */}
+        <NavigationBar style={theme.isDark ? 'light' : 'dark'} />
         {/* Reminders: scheduled at start, tapping one opens its document */}
         <AppNotifications />
         <Stack>

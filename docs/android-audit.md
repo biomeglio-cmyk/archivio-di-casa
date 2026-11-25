@@ -396,7 +396,7 @@ Fixed on `feature/android` on 2026-11-25, with one commit per step. Everything A
     - The tab bar uses our palette: no Material You colors, icons only.
     - The "+" is the blue circle image.
     - The floating bar offsets and the space under the content follow Android's tab layout.
-    - ⏳ The navigation-bar button color on dark full-screen pages needs `expo-navigation-bar`, which is not installed. The system contrast scrim covers it for now.
+    - ✅ System buttons (`expo-navigation-bar` ~58.0.4, plugin `enforceContrast: false`): dark on the light theme, light on the night theme, light on Visualizza, camera and add-document, dark on the white barcode page. *Verify* on 3-button navigation, including inside the camera and barcode Modals, which are separate windows.
 17. ✅ **Wording.**
     - An Android variant is a `<key>_android` sibling, applied when the language loads, on Android only (see `src/i18n/index.ts`). check-i18n validates the variants.
     - 29 keys have variants in all 24 languages, plus 19 German-only variants for "iPhone" → "Smartphone".

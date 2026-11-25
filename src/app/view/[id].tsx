@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
@@ -168,6 +169,7 @@ export default function ViewDocumentScreen() {
     <View style={styles.screen} accessibilityViewIsModal onAccessibilityEscape={() => router.back()}>
       {/* Dark screen: light clock and battery in both themes */}
       <StatusBar style="light" />
+      <NavigationBar style="light" />
       <ScrollView
         ref={scrollRef}
         style={StyleSheet.absoluteFill}

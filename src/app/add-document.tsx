@@ -1,4 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
@@ -113,6 +114,7 @@ export default function AddDocumentScreen() {
       onAccessibilityEscape={() => router.back()}>
       {/* Dark screen: light clock and battery in both themes */}
       <StatusBar style="light" />
+      <NavigationBar style="light" />
       <View style={styles.bar}>
         <DarkButton symbol="xmark" label={t('common.close')} onPress={() => router.back()} />
         <Text style={styles.title} accessibilityRole="header">

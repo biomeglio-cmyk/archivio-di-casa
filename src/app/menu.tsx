@@ -79,12 +79,20 @@ export default function MenuScreen() {
     transform: [{ translateX: (progress.get() - 1) * width + drag.get() }],
   }));
 
-  // Slides out, then does `after` (by default: back to the screen below)
-  function close(after: () => void = () => router.back()) {
+  // Slides out, then does `after` (by default: back to the screen below). If the menu is gone
+  // first (Android back during the slide), `after` must not run: it would go back once more, or
+  // navigate from the screen below; the effect's cleanup clears its timer
+  const [after, setAfter] = useState<{ run: () => void } | null>(null);
+  useEffect(() => {
+    if (!after) return;
+    const timer = setTimeout(after.run, CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [after]);
+  function close(next: () => void = () => router.back()) {
     if (closing.get()) return; // a second tap while sliding out does nothing
     closing.set(true);
     progress.set(withTiming(0, { duration: CLOSE_MS }));
-    setTimeout(after, CLOSE_MS);
+    setAfter({ run: next });
   }
 
   // Swipe to the left on the panel: it follows the finger; far or fast enough → closes

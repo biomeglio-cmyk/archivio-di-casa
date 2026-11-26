@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
+import { HeaderButton } from '@/components/header-button';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { Icon } from '@/components/icon';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -158,16 +158,8 @@ export default function TrashScreen() {
         <AndroidBottomInset />
       </ScrollView>
 
-      <Stack.Toolbar placement="left">
-        <Stack.Toolbar.Button onPress={confirmEmpty} disabled={!documents?.length} tintColor={DANGER_COLOR(theme)}>
-          {t('trash.emptyTrash')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button variant="done" onPress={() => router.back()}>
-          {t('common.done')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+      <HeaderButton placement="left" disabled={!documents?.length} tintColor={DANGER_COLOR(theme)} label={t('trash.emptyTrash')} onPress={confirmEmpty} />
+      <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>
   );
 }

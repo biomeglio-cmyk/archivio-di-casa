@@ -270,6 +270,9 @@ for (const file of sourceFiles(path.join(ROOT, 'src'))) {
       if (tag === 'Stack.Toolbar.Button' && ts.isJsxOpeningElement(node)) {
         for (const child of node.parent.children) addKeys(child, 'navTitle', sf);
       }
+      // The same buttons through components/header-button.tsx (label prop)
+      // (an icon button's label is only read by VoiceOver)
+      if (tag === 'HeaderButton' && props.label && !('icon' in props)) addKeys(props.label, 'navTitle', sf);
     }
     // Native header titles: options={{ title: t('…') }}
     if (ts.isPropertyAssignment(node) && node.name.getText(sf) === 'title' && /_layout\.tsx$/.test(file)) {

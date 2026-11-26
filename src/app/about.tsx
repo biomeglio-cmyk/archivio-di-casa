@@ -1,8 +1,8 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Stack } from 'expo-router/stack';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { HeaderButton } from '@/components/header-button';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { LogoMark } from '@/components/logo-mark';
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
@@ -42,11 +42,7 @@ export default function AboutScreen() {
         <AndroidBottomInset />
       </ScrollView>
 
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button variant="done" onPress={() => router.back()}>
-          {t('common.done')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+      <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>
   );
 }

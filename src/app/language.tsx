@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Stack } from 'expo-router/stack';
+import { HeaderButton } from '@/components/header-button';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { Icon } from '@/components/icon';
 import { Fragment, useState } from 'react';
@@ -118,11 +119,7 @@ export default function LanguageScreen() {
         <AndroidBottomInset />
       </ScrollView>
 
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button variant="done" onPress={() => router.back()}>
-          {t('common.done')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+      <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>
   );
 }

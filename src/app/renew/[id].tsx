@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
+import { HeaderButton } from '@/components/header-button';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { FilesEditor, filesToSave, type EditableFile } from '@/components/files-editor';
 import { Group, Row } from '@/components/grouped-list';
@@ -33,9 +33,7 @@ export default function RenewScreen() {
   return document?.expiresAt ? (
     <RenewContent document={document} expiresAt={document.expiresAt} />
   ) : (
-    <Stack.Toolbar placement="left">
-      <Stack.Toolbar.Button onPress={() => router.back()}>{t('common.cancel')}</Stack.Toolbar.Button>
-    </Stack.Toolbar>
+    <HeaderButton placement="left" dismiss label={t('common.cancel')} onPress={() => router.back()} />
   );
 }
 
@@ -110,14 +108,8 @@ function RenewContent({ document, expiresAt }: { document: DocumentDetail; expir
         <AndroidBottomInset />
       </ScrollView>
 
-      <Stack.Toolbar placement="left">
-        <Stack.Toolbar.Button onPress={() => router.back()}>{t('common.cancel')}</Stack.Toolbar.Button>
-      </Stack.Toolbar>
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button variant="done" disabled={!canSave} onPress={save}>
-          {t('common.save')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+      <HeaderButton placement="left" dismiss label={t('common.cancel')} onPress={() => router.back()} />
+      <HeaderButton placement="right" variant="done" disabled={!canSave} label={t('common.save')} onPress={save} />
     </>
   );
 }

@@ -91,7 +91,7 @@ Legend:
 - The app has about **158 `<SymbolView>` uses in 71 files**, with about 150–200 distinct SF names. This includes the category icons, the round buttons, the menu, settings rows, Visualizza and the camera screens.
 - On Android, almost every icon in the app disappears, including icon-only buttons (✕, ⋯, flash, chevron back).
 - Fix: one central map from SF name to Material Symbol, for example an `AppIcon` wrapper that passes `name={{ ios, android }}`. expo-symbols supports Material Symbols on Android natively.
-- `Stack.Toolbar` buttons use text labels (`variant="done"`), so they are fine.
+- ~~`Stack.Toolbar` buttons use text labels (`variant="done"`), so they are fine.~~ Wrong: on Android `Stack.Toolbar.Button` renders nothing without an image icon (expo-router `native.android.js`), so Salva (Scadenza, Rinnovato, Pagine), Svuota cestino and the card's heart were missing. Fixed with `components/header-button.tsx`: the native toolbar on iOS as before, a header text/icon button on Android (Annulla/Fine are left to the back arrow).
 - NativeTabs triggers already have `md` icons. ✅
 
 ### `ActionSheetIOS` and `Alert.prompt` — ❌ crash

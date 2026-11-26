@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Stack } from 'expo-router/stack';
 import { ScrollView, StyleSheet } from 'react-native';
 
+import { HeaderButton } from '@/components/header-button';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { filesLabel, Preview } from '@/components/document-detail';
 import { ThemedText } from '@/components/themed-text';
@@ -62,11 +62,7 @@ export default function DocumentVersionScreen() {
         <AndroidBottomInset />
       </ScrollView>
 
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button variant="done" onPress={() => router.back()}>
-          {t('common.done')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+      <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>
   );
 }

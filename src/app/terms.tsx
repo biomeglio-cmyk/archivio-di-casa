@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Stack } from 'expo-router/stack';
 import { ScrollView, StyleSheet } from 'react-native';
 
+import { HeaderButton } from '@/components/header-button';
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { Group, Row } from '@/components/grouped-list';
@@ -35,11 +35,7 @@ export default function TermsScreen() {
         <AndroidBottomInset />
       </ScrollView>
 
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button variant="done" onPress={() => router.back()}>
-          {t('common.done')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+      <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>
   );
 }

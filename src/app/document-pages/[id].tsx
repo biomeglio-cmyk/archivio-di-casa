@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Stack } from 'expo-router/stack';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
 
+import { HeaderButton } from '@/components/header-button';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { FilesEditor, filesToSave, fromExisting, type EditableFile } from '@/components/files-editor';
 import { type Palette, Spacing } from '@/constants/theme';
@@ -28,9 +28,7 @@ export default function DocumentPagesScreen() {
   return document && files ? (
     <PagesContent document={document} savedFiles={files} />
   ) : (
-    <Stack.Toolbar placement="left">
-      <Stack.Toolbar.Button onPress={() => router.back()}>{t('common.cancel')}</Stack.Toolbar.Button>
-    </Stack.Toolbar>
+    <HeaderButton placement="left" dismiss label={t('common.cancel')} onPress={() => router.back()} />
   );
 }
 
@@ -62,14 +60,8 @@ function PagesContent({ document, savedFiles }: { document: DocumentDetail; save
         <AndroidBottomInset />
       </ScrollView>
 
-      <Stack.Toolbar placement="left">
-        <Stack.Toolbar.Button onPress={() => router.back()}>{t('common.cancel')}</Stack.Toolbar.Button>
-      </Stack.Toolbar>
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button variant="done" disabled={saving} onPress={save}>
-          {t('common.save')}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+      <HeaderButton placement="left" dismiss label={t('common.cancel')} onPress={() => router.back()} />
+      <HeaderButton placement="right" variant="done" disabled={saving} label={t('common.save')} onPress={save} />
     </>
   );
 }

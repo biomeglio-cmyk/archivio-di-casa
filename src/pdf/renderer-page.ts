@@ -5,8 +5,9 @@
 //   __file(name, base64)                      a font or decoder pdf.js may ask for
 //   __source(name, part)                      Android: pdf.js ('library', 'worker') in parts
 //   __boot(librarySource, workerSource, options) → { type: 'ready' } | { type: 'bootError', message }
+//   __begin(id)                               a new, empty slot for a PDF
 //   __chunk(id, base64Part)                   the PDF arrives in parts (big files)
-//   __open(id)                                → { type: 'opened', id, pages } | { type: 'openError', id, reason }
+//   __open(id, length)                        → { type: 'opened', id, pages } | { type: 'openError', id, reason }
 //   __render(id, job, page, width, quality)   → { type: 'page', id, job, data, width, height } | { type: 'renderError', id, job, message }
 //   __close(id)
 // With options.partSize the JPEG arrives first as { type: 'pagePart', id, job, data } messages and
@@ -135,12 +136,21 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
       send({ type: 'bootError', message: reasonOf(error) });
     });
   };
-  window.__chunk = function (id, part) { (parts[id] = parts[id] || []).push(part); };
-  window.__open = function (id) {
+  window.__begin = function (id) {
+    parts[id] = [];
+    if (docs[id]) docs[id].destroy();
+    delete docs[id];
+  };
+  // Parts only for a slot that was begun: nothing left over is ever added to another PDF
+  window.__chunk = function (id, part) { if (parts[id]) parts[id].push(part); };
+  window.__open = function (id, length) {
     var data;
     try {
-      data = bytes((parts[id] || []).join(''));
+      var base64 = (parts[id] || []).join('');
+      if (typeof length === 'number' && base64.length !== length) throw new Error('received ' + base64.length + ' of ' + length);
+      data = bytes(base64);
     } catch (error) {
+      log('error', ['open: the PDF did not arrive whole', error]);
       data = null;
     }
     delete parts[id];

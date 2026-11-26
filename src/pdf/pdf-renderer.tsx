@@ -100,6 +100,11 @@ const pageParts = new Map<string, string[]>(); // render key → the parts of it
 let lane: Promise<unknown> = Promise.resolve(); // one step at a time in the WebView
 let nextId = 0;
 let nextJob = 0;
+// Every document opened gets an id never used before, by this run of the JavaScript or by an
+// earlier one (a reload keeps nothing, but a page that outlived it must not mistake an id): each
+// request and each answer carries the document id (and the job of a page), and an answer that
+// matches no request still waiting is dropped
+const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 function call(name: string, ...args: (string | number | object)[]): void {
   inject?.(`window.${name}(${args.map((a) => JSON.stringify(a)).join(',')}); true;`);
@@ -256,18 +261,21 @@ function inLane<T>(step: () => Promise<T>): Promise<T> {
 // Opens a PDF file (file:// URI). Rejects with PdfError: 'password', 'invalid', 'timeout', 'unavailable'.
 export async function openPdf(uri: string): Promise<OpenPdf> {
   await boot();
-  const id = `p${++nextId}`;
+  const id = `${RUN}-${++nextId}`;
   const base64 = await new File(uri).base64();
   const message = await inLane(async () => {
+    // A clean slot, the parts in order, then the open with the length they must add up to: the
+    // page opens exactly the bytes of this file, or answers 'invalid'
+    call('__begin', id);
     for (let start = 0; start < base64.length; start += CHUNK) {
       call('__chunk', id, base64.slice(start, start + CHUNK));
     }
     const answer = waitFor(`open:${id}`, OPEN_MS);
-    call('__open', id);
+    call('__open', id, base64.length);
     return answer;
   });
   if (message.type === 'openError') throw new PdfError(message.reason);
-  if (message.type !== 'opened') throw new PdfError('invalid');
+  if (message.type !== 'opened' || message.id !== id) throw new PdfError('invalid');
 
   let closed = false;
   return {
@@ -282,6 +290,7 @@ export async function openPdf(uri: string): Promise<OpenPdf> {
         if (result.type !== 'page') {
           throw new PdfError('invalid', result.type === 'renderError' ? result.message : result.type);
         }
+        if (result.id !== id || result.job !== job) throw new PdfError('invalid', 'answer of another request');
         if (!result.data) throw new PdfError('invalid', 'empty page');
         return { base64: result.data, width: result.width, height: result.height };
       }),

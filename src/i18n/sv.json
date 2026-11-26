@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Lägg till ett e-postkonto, eller spara PDF:erna i en mapp.",
       "savedToFiles": "Sparat i Filer",
       "savedToFiles_android": "Sparade i mappen",
-      "sendFailed": "Det gick inte att skicka"
+      "sendFailed": "Det gick inte att skicka",
+      "notWritten": "Filen skrevs inte korrekt. Försök igen."
     },
     "readyMany_one": "{{count}} PDF klar",
     "readyMany_other": "{{count}} PDF:er klara",

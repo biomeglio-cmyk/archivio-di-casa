@@ -610,6 +610,10 @@ export function jpegComponents(data: Uint8Array): number {
 
 export type Step = { ppi: number; quality: number; rel: number; gray: boolean };
 
+// One candidate: its bytes and the pixel width of each image made lighter (by ref tag)
+// `degraded`: an image could only be encoded smaller than the step wanted
+export type Built = { bytes: Uint8Array; widths: Map<string, number>; degraded: boolean };
+
 type Eligible = { info: ImageInfo; how: Decodable };
 
 export function eligibleImages(analysis: Analysis): Eligible[] {
@@ -651,8 +655,10 @@ export async function build(
   step: Step,
   encode: Encode,
   options: { onImage?: (index: number, count: number) => void; check?: () => void } = {},
-): Promise<Uint8Array> {
+): Promise<Built> {
   const { doc } = analysis;
+  const widths = new Map<string, number>(); // pixel width of each image made lighter
+  let degraded = false;
   const context = doc.context;
   const touched = new Map<string, { ref: PDFRef; original: PDFObject }>();
   const assign = (ref: PDFRef, object: PDFRawStream) => {
@@ -663,25 +669,33 @@ export async function build(
     for (const [index, { info, how }] of images.entries()) {
       options.check?.();
       options.onImage?.(index + 1, images.length);
-      const out = outputSize(info, step);
+      let out = outputSize(info, step);
       const stream = info.stream;
-      let jpeg: Uint8Array;
-      try {
-        jpeg = await encode({
-          source:
-            how.kind === 'jpeg'
-              ? { kind: 'jpeg', data: stream.contents, width: info.width, height: info.height }
-              : { kind: 'rgb', data: flatePixels(stream, info.width, info.height, how.colours, how.predictor, out.width, out.height), width: out.width, height: out.height },
-          outWidth: out.width,
-          outHeight: out.height,
-          quality: step.quality / 100,
-          gray: step.gray,
-          output: 'jpeg',
-        });
-      } catch (error) {
-        if (error instanceof Error && error.name === 'ReduceCancelled') throw error;
-        continue; // this image stays as it is
+      // An image that can't be encoded at this size (memory of the WebView, time limit) is tried
+      // at half the size, twice: kept as it is, a heavy image would make this step look far too
+      // big and send the search down the ladder
+      let jpeg: Uint8Array | null = null;
+      for (let attempt = 0; attempt < 3 && !jpeg; attempt++) {
+        try {
+          jpeg = await encode({
+            source:
+              how.kind === 'jpeg'
+                ? { kind: 'jpeg', data: stream.contents, width: info.width, height: info.height }
+                : { kind: 'rgb', data: flatePixels(stream, info.width, info.height, how.colours, how.predictor, out.width, out.height), width: out.width, height: out.height },
+            outWidth: out.width,
+            outHeight: out.height,
+            quality: step.quality / 100,
+            gray: step.gray,
+            output: 'jpeg',
+          });
+        } catch (error) {
+          if (error instanceof Error && error.name === 'ReduceCancelled') throw error;
+          console.warn(`[pdf] image ${info.ref} (${info.width}×${info.height}) not encoded at ${out.width}×${out.height}: ${String(error)}`);
+          out = { width: Math.max(1, Math.round(out.width / 2)), height: Math.max(1, Math.round(out.height / 2)) };
+        }
       }
+      if (!jpeg) continue; // this image stays as it is
+      if (out.width < outputSize(info, step).width) degraded = true;
       const components = jpegComponents(jpeg);
       // Never a re-encoded image that is not smaller
       if (jpeg.length >= info.rawBytes || (components !== 1 && components !== 3)) continue;
@@ -703,9 +717,10 @@ export async function build(
       dict.set(name('ColorSpace'), name(components === 1 ? 'DeviceGray' : 'DeviceRGB'));
       dict.set(name('BitsPerComponent'), PDFNumber.of(8));
       assign(info.ref, PDFRawStream.of(dict, jpeg));
+      widths.set(info.ref.tag, out.width);
     }
     options.check?.();
-    return await save(doc);
+    return { bytes: await save(doc), widths, degraded };
   } finally {
     // The next step starts again from the images as they were
     for (const { ref, original } of touched.values()) context.assign(ref, original as PDFRawStream);
@@ -763,14 +778,14 @@ export type Memo = {
   base?: Uint8Array; // the lossless version, or the original if that is not smaller
   pages?: number;
   sizes: Map<string, number>;
-  smallest?: { bytes: Uint8Array; size: number; level: number; gray: boolean } | null; // null: nothing to reduce
+  smallest?: { bytes: Uint8Array; size: number; level: number; gray: boolean; widths: Map<string, number>; degraded: boolean } | null; // null: not safe
 };
 
 export const newMemo = (): Memo => ({ sizes: new Map() });
 
 export type OptimizeResult =
   // bytes null = the original as it is; level -1 = only the lossless pass; level ≥ 16 = grayscale
-  | { kind: 'file'; bytes: Uint8Array | null; size: number; fits: boolean; minBytes: number; level: number; scanPpi: number | null; ppi: number | null; jpegQuality?: number }
+  | { kind: 'file'; bytes: Uint8Array | null; size: number; fits: boolean; minBytes: number; level: number; scanPpi: number | null; ppi: number | null; jpegQuality?: number; degraded?: boolean }
   // Over the limit even at the smallest: nothing is made, the user decides
   | { kind: 'unreachable'; minBytes: number; nothingToSave: boolean }
   // A result did not open again with the same pages: the original stays
@@ -814,7 +829,7 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
     return { kind: 'file', ...asIs(), fits: false, minBytes: base.length, level: -1, scanPpi: null, ppi: null };
   }
 
-  const built = new Map<string, Uint8Array>(); // this call only
+  const built = new Map<string, Built>(); // this call only
   const keyOf = (level: number, gray: boolean, quality?: number) => `${level}${gray ? 'g' : ''}${quality ? `q${quality}` : ''}`;
   const stepOf = (level: number, gray: boolean, quality?: number): Step => {
     const [ppi, q, rel] = LADDER[level];
@@ -822,23 +837,23 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
   };
   const make = async (level: number, gray: boolean, phase: 'minimum' | 'fit', quality?: number) => {
     const key = keyOf(level, gray, quality);
-    let bytes = built.get(key);
-    if (!bytes) {
-      bytes = await build(analysis, images, stepOf(level, gray, quality), encode, {
+    let result = built.get(key);
+    if (!result) {
+      result = await build(analysis, images, stepOf(level, gray, quality), encode, {
         check,
         onImage: (index, count) => options.onProgress?.(phase, index, count),
       });
-      built.set(key, bytes);
-      memo.sizes.set(key, bytes.length);
+      built.set(key, result);
+      memo.sizes.set(key, result.bytes.length);
     }
-    return bytes;
+    return result;
   };
-  const sizeAt = async (level: number, gray: boolean) => memo.sizes.get(keyOf(level, gray)) ?? (await make(level, gray, 'fit')).length;
+  const sizeAt = async (level: number, gray: boolean) => memo.sizes.get(keyOf(level, gray)) ?? (await make(level, gray, 'fit')).bytes.length;
 
   // 3. The smallest: the last step (in grey when allowed), or the lossless version if smaller
   if (memo.smallest === undefined) {
-    const bytes = await make(LAST, allowGray, 'minimum');
-    memo.smallest = (await validate(bytes, pages)) ? { bytes, size: bytes.length, level: LAST, gray: allowGray } : null;
+    const { bytes, widths, degraded } = await make(LAST, allowGray, 'minimum');
+    memo.smallest = (await validate(bytes, pages)) ? { bytes, size: bytes.length, level: LAST, gray: allowGray, widths, degraded } : null;
     if (!memo.smallest) return { kind: 'unsafe' };
   }
   const smallest = memo.smallest;
@@ -854,8 +869,9 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
       fits: false,
       minBytes,
       level: smallest.level + (smallest.gray ? LADDER.length : 0),
-      scanPpi: scanPpi(analysis, smallest.level),
-      ppi: reachedPpi(images, smallest.level),
+      scanPpi: scanPpi(analysis, smallest.widths),
+      ppi: reachedPpi(images, smallest.widths),
+      degraded: smallest.degraded,
     };
   }
 
@@ -888,57 +904,59 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
   let chosen = built.get(keyOf(best, gray)) ?? (await make(best, gray, 'fit'));
   const [, q] = LADDER[best];
   let jpegQuality = q;
-  if (chosen.length < limitBytes * 0.97) {
+  if (chosen.bytes.length < limitBytes * 0.97) {
     for (let q2 = Math.min(q + 20, 90); q2 > q; q2 -= 4) {
       const candidate = await make(best, gray, 'fit', q2);
-      if (candidate.length <= limitBytes) {
+      if (candidate.bytes.length <= limitBytes) {
         chosen = candidate;
         jpegQuality = q2;
         break;
       }
     }
   }
-  if (chosen.length >= source.length) return { kind: 'file', bytes: null, size: source.length, fits: source.length <= limitBytes, minBytes, level: -1, scanPpi: null, ppi: null };
-  if (!(await validate(chosen, pages))) return { kind: 'unsafe' };
+  if (chosen.bytes.length >= source.length) return { kind: 'file', bytes: null, size: source.length, fits: source.length <= limitBytes, minBytes, level: -1, scanPpi: null, ppi: null };
+  if (!(await validate(chosen.bytes, pages))) return { kind: 'unsafe' };
   return {
     kind: 'file',
-    bytes: chosen,
-    size: chosen.length,
+    bytes: chosen.bytes,
+    size: chosen.bytes.length,
     fits: true,
     minBytes,
     level: best + (gray ? LADDER.length : 0),
-    scanPpi: scanPpi(analysis, best),
-    ppi: reachedPpi(images, best),
+    scanPpi: scanPpi(analysis, chosen.widths),
+    ppi: reachedPpi(images, chosen.widths),
     jpegQuality,
+    degraded: chosen.degraded,
   };
 }
 
-// The lowest ppi on the page of the reduced images at that step (null if none is drawn)
-function reachedPpi(images: Eligible[], level: number): number | null {
-  const [ppi, , rel] = LADDER[level];
+// The ppi on the page of an image in the file actually made (its width there, or as it was)
+const ppiIn = (info: ImageInfo, widths: Map<string, number>) => (ppiOf(info) * (widths.get(info.ref.tag) ?? info.width)) / info.width;
+
+// The lowest ppi on the page of the images, in the file actually made (null if none is drawn)
+function reachedPpi(images: Eligible[], widths: Map<string, number>): number | null {
   let lowest = Infinity;
   for (const { info } of images) {
-    const original = ppiOf(info);
-    if (!Number.isFinite(original)) continue;
-    lowest = Math.min(lowest, (original * outputSize(info, { ppi, rel }).width) / info.width);
+    if (Number.isFinite(ppiOf(info))) lowest = Math.min(lowest, ppiIn(info, widths));
   }
   return Number.isFinite(lowest) ? lowest : null;
 }
 
-// Legibility: an image filling most of a page with no real text on it is a scan; its ppi after
-// this step (null when there are no such pages)
-function scanPpi(analysis: Analysis, level: number): number | null {
-  const [p, , r] = LADDER[level];
+// Legibility: an image filling most of a page with no real text on it is a scan; its ppi in the
+// file actually made (null when there are no such pages)
+function scanPpi(analysis: Analysis, widths: Map<string, number>): number | null {
   const scans = analysis.infos.filter(
     (info) => info.pageCoverage > 0.6 && info.pages.size > 0 && ![...info.pages].some((page) => analysis.textPages.has(page)),
   );
   if (scans.length === 0) return null;
-  return Math.min(...scans.map((info) => Math.min(ppiOf(info), p) * r));
+  return Math.min(...scans.map((info) => ppiIn(info, widths)));
 }
 
-// Engine quality: -1 identical (only lossless), ≤ 4 high, ≤ GOOD_LEVEL good, then reduced (and grey)
-export function qualityOfLevel(level: number): 'original' | 'high' | 'good' | 'reduced' {
+// Engine quality: -1 identical (only lossless), ≤ 4 high, ≤ GOOD_LEVEL good, then reduced (and grey;
+// and any file where an image had to be made smaller than its step wanted)
+export function qualityOfLevel(level: number, degraded = false): 'original' | 'high' | 'good' | 'reduced' {
   if (level < 0) return 'original';
+  if (degraded) return 'reduced';
   if (level >= LADDER.length) return 'reduced';
   if (level <= 4) return 'high';
   if (level <= GOOD_LEVEL) return 'good';

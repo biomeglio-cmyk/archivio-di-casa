@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Legg til en e-postkonto, eller lagre PDF-ene i en mappe.",
       "savedToFiles": "Arkivert i Filer",
       "savedToFiles_android": "Lagret i mappen",
-      "sendFailed": "Kunne ikke sende"
+      "sendFailed": "Kunne ikke sende",
+      "notWritten": "Filen ble ikke skrevet riktig. Prøv igjen."
     },
     "readyMany_one": "{{count}} PDF klar",
     "readyMany_other": "{{count}} PDF-er klare",

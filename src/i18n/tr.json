@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Bir e-posta hesabı ekle veya PDF’leri bir klasöre kaydet.",
       "savedToFiles": "Dosyalar’a kaydedildi",
       "savedToFiles_android": "Klasöre kaydedildi",
-      "sendFailed": "Gönderilemedi"
+      "sendFailed": "Gönderilemedi",
+      "notWritten": "Dosya doğru yazılamadı. Tekrar dene."
     },
     "readyMany_one": "{{count}} PDF hazır",
     "readyMany_other": "{{count}} PDF hazır",

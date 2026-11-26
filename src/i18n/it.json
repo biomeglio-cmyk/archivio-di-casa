@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Aggiungi un account email, oppure salva i PDF in una cartella.",
       "savedToFiles": "Salvati in File",
       "savedToFiles_android": "Salvati nella cartella",
-      "sendFailed": "Impossibile inviare"
+      "sendFailed": "Impossibile inviare",
+      "notWritten": "Il file non è stato scritto correttamente. Riprova."
     },
     "readyMany_one": "{{count}} PDF pronto",
     "readyMany_other": "{{count}} PDF pronti",

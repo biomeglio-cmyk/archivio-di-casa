@@ -173,8 +173,10 @@ export async function buildTaxPackage(items: TaxItem[], title: string, options: 
   const mainName = `${title.replace(/[\\/:*?"<>|]/g, '-')}.pdf`;
   const target = new File(output, mainName);
   if (target.exists) target.delete();
-  target.write(main);
-  const files: PreparedFile[] = [{ uri: target.uri, name: mainName, bytes: target.size ?? main.length }];
+  await target.write(main); // asynchronous: the size is read once it has finished
+  const written = new File(target.uri);
+  if (!written.exists || written.size !== main.length) throw new Error(t('taxPackage.alerts.notWritten'));
+  const files: PreparedFile[] = [{ uri: target.uri, name: mainName, bytes: main.length }];
 
   const sentApart: string[] = [];
   for (const item of items) {

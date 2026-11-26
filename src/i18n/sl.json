@@ -1403,7 +1403,8 @@
       "noMailMessage_android": "Dodaj e-poštni račun ali shrani PDF-je v mapo.",
       "savedToFiles": "Shranjeno v Datoteke",
       "savedToFiles_android": "Shranjeno v mapo",
-      "sendFailed": "Pošiljanje ni uspelo"
+      "sendFailed": "Pošiljanje ni uspelo",
+      "notWritten": "Datoteka ni bila pravilno zapisana. Poskusi znova."
     },
     "readyMany_one": "Pripravljen {{count}} PDF",
     "readyMany_two": "Pripravljena {{count}} PDF-ja",

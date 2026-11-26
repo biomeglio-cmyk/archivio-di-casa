@@ -1292,7 +1292,8 @@
       "noMailMessage_android": "Füge ein E-Mail-Konto hinzu oder speichere die PDFs in einem Ordner.",
       "savedToFiles": "In Dateien gesichert",
       "savedToFiles_android": "Im Ordner gespeichert",
-      "sendFailed": "Senden fehlgeschlagen"
+      "sendFailed": "Senden fehlgeschlagen",
+      "notWritten": "Die Datei wurde nicht richtig geschrieben. Versuche es erneut."
     },
     "readyMany_one": "{{count}} PDF fertig",
     "readyMany_other": "{{count}} PDFs fertig",

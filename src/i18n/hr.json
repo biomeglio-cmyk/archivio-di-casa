@@ -1343,7 +1343,8 @@
       "noMailMessage_android": "Dodaj račun e-pošte ili spremi PDF-ove u mapu.",
       "savedToFiles": "Spremljeno u Datoteke",
       "savedToFiles_android": "Spremljeno u mapu",
-      "sendFailed": "Slanje nije uspjelo"
+      "sendFailed": "Slanje nije uspjelo",
+      "notWritten": "Datoteka nije ispravno zapisana. Pokušaj ponovno."
     },
     "readyMany_one": "Spreman {{count}} PDF",
     "readyMany_few": "Spremna {{count}} PDF-a",

@@ -1343,7 +1343,8 @@
       "noMailMessage_android": "Добавь аккаунт электронной почты или сохрани PDF в папку.",
       "savedToFiles": "Сохранено в Файлы",
       "savedToFiles_android": "Сохранено в папку",
-      "sendFailed": "Не удалось отправить"
+      "sendFailed": "Не удалось отправить",
+      "notWritten": "Файл записан неправильно. Попробуйте ещё раз."
     },
     "readyMany_one": "{{count}} PDF-файл готов",
     "readyMany_few": "{{count}} PDF-файла готовы",

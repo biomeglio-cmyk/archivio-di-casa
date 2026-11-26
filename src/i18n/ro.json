@@ -1343,7 +1343,8 @@
       "noMailMessage_android": "Adaugă un cont de e-mail sau salvează PDF-urile într-un dosar.",
       "savedToFiles": "Salvat în Fișiere",
       "savedToFiles_android": "Salvate în dosar",
-      "sendFailed": "Nu s-a putut trimite"
+      "sendFailed": "Nu s-a putut trimite",
+      "notWritten": "Fișierul nu a fost scris corect. Încearcă din nou."
     },
     "readyMany_one": "{{count}} PDF gata",
     "readyMany_few": "{{count}} PDF-uri gata",

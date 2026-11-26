@@ -1343,7 +1343,8 @@
       "noMailMessage_android": "Přidej e-mailový účet, nebo ulož PDF do složky.",
       "savedToFiles": "Uloženo do Souborů",
       "savedToFiles_android": "Uloženo do složky",
-      "sendFailed": "Odeslání se nezdařilo"
+      "sendFailed": "Odeslání se nezdařilo",
+      "notWritten": "Soubor se nezapsal správně. Zkus to znovu."
     },
     "readyMany_one": "Připraveno {{count}} PDF",
     "readyMany_few": "Připravena {{count}} PDF",

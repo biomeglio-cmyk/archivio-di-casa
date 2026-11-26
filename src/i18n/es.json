@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Añade una cuenta de correo o guarda los PDF en una carpeta.",
       "savedToFiles": "Guardado en Archivos",
       "savedToFiles_android": "Guardados en la carpeta",
-      "sendFailed": "No se ha podido enviar"
+      "sendFailed": "No se ha podido enviar",
+      "notWritten": "El archivo no se ha escrito correctamente. Vuelve a intentarlo."
     },
     "readyMany_one": "{{count}} PDF listo",
     "readyMany_other": "{{count}} PDF listos",

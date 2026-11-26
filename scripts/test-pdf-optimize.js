@@ -49,7 +49,7 @@ async function photo(width, height, { cmyk = false, quality = 92 } = {}) {
 
 // A phone scan of an A4 page of text: 2480 × 3508 px (300 ppi), off-white paper with grain, black
 // 10 pt text and a heading, JPEG 0.9 like the scanner's
-async function scanPhoto(seedValue) {
+async function scanPhoto(seedValue, quality = 90) {
   const W = 2480, H = 3508;
   const words = 'il contribuente dichiara che i dati indicati nel presente modello sono veritieri e che le spese sostenute nel periodo di imposta ammontano a euro come risulta dalla documentazione allegata ai sensi dell articolo comma lettera del testo unico'.split(' ');
   let s = seedValue * 7;
@@ -69,7 +69,7 @@ async function scanPhoto(seedValue) {
     const shade = (grain[i] % 13) - 6 - Math.round((Math.abs(i % W - W / 2) / W) * 18); // grain and a soft shadow at the sides
     for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.max(0, Math.min(255, data[i * channels + c] + shade));
   }
-  return new Uint8Array(await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90 }).toBuffer());
+  return new Uint8Array(await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality }).toBuffer());
 }
 
 function addImage(doc, { filter, width, height, bytes, colorSpace = 'DeviceRGB', bits = 8, extra = {} }) {
@@ -198,7 +198,7 @@ async function test(name, body) {
     assert.ok(Math.abs(optimize.ppiOf(images[0].info) - 900) < 0.5, `900 px on 1 inch: ${optimize.ppiOf(images[0].info)}`);
     const { encode: enc, calls } = counted();
     const [p, q, r] = optimize.LADDER[7];
-    const built = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, enc);
+    const { bytes: built } = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, enc);
     assert.strictEqual(calls.length, 1, 'encoded once for 10 pages');
     assert.strictEqual(calls[0].outWidth, 100, '100 ppi on 1 inch');
     await assertTextIntact(original, built);
@@ -251,7 +251,7 @@ async function test(name, body) {
     assert.deepStrictEqual(Buffer.from(decoded), Buffer.from(pixels), 'predictor undone exactly');
 
     const [p, q, r] = optimize.LADDER[9]; // 90 ppi, then 85 %
-    const built = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, encode);
+    const { bytes: built } = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, encode);
     const after = await PDFDocument.load(built);
     const outImage = after.context.lookup(image);
     assert.strictEqual(outImage.dict.lookup(PDFName.of('Filter')), PDFName.of('DCTDecode'));
@@ -280,7 +280,7 @@ async function test(name, body) {
     const images = optimize.eligibleImages(analysis);
     assert.deepStrictEqual(images.map((i) => i.info.ref.tag), [cmyk.tag], 'only the CMYK JPEG');
     const [p, q, r] = optimize.LADDER[7];
-    const built = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, encode);
+    const { bytes: built } = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, encode);
     const after = await PDFDocument.load(built);
     assert.strictEqual(after.context.lookup(cmyk).dict.lookup(PDFName.of('ColorSpace')), PDFName.of('DeviceRGB'));
     for (const ref of [jbig2, decode, tiny]) {
@@ -342,6 +342,65 @@ async function test(name, body) {
       }
     }
   });
+  // ---- Imported PDFs made of scanned pages (~1.5 MB each): page 2 turned, page 3 inside a Form ----
+  const scannedLines = [];
+  await test('imported scanned PDFs (2–4 pages of ~1.5 MB) at 200 KB', async () => {
+    const scans = [];
+    for (let i = 0; i < 4; i++) scans.push(await scanPhoto(20 + i, 80));
+    // A stand-in of a phone WebView that can't encode large images: fails over 0.3 MP, so even
+    // the step that fits (about 0.4 MP a page) has to fall back to half the size
+    const fragile = async (input) => {
+      if (input.outWidth * input.outHeight > 300_000) throw new Error('canvas too large');
+      return encode(input);
+    };
+    for (const count of [2, 3, 4]) {
+      const source = await scannedPdf(scans.slice(0, count));
+      const analysis = await optimize.analyse(source);
+      for (const info of analysis.infos) assert.ok(Math.abs(optimize.ppiOf(info) - 300) < 1, `scan at 300 ppi, read ${optimize.ppiOf(info)}`);
+      for (const [label, encoder] of [['', encode], [' (fragile WebView)', fragile]]) {
+        const r = await optimize.optimizeToLimit(source, 200_000, encoder, { allowOverLimit: false, memo: optimize.newMemo() });
+        assert.strictEqual(r.kind, 'file', `${count} pages${label}: ${r.kind}`);
+        scannedLines.push(`  ${count} pages (${Math.round(source.length / 1000)} KB)${label}: ${Math.round(r.size / 1000)} KB, level ${r.level}, ${Math.round(r.ppi)} ppi, JPEG q ${r.jpegQuality}, ${optimize.qualityOfLevel(r.level, r.degraded)}${r.degraded ? ' (images made smaller than the step)' : ''}, minimum ${Math.round(r.minBytes / 1000)} KB${r.scanPpi !== null && r.scanPpi < optimize.READABLE_SCAN_PPI ? `, scan warning at ${Math.round(r.scanPpi)} ppi` : ''}`);
+        if (encoder === encode) {
+          assert.ok(r.size >= 150_000 && r.size <= 200_000, `${count} pages: ${r.size} between 150 and 200 KB`);
+          assert.ok(r.level <= 12, `${count} pages: level ${r.level} well above the bottom of the ladder`);
+        } else {
+          // Never over the limit, and never described better than it is
+          assert.ok(r.size <= 200_000, `${count} pages${label}: ${r.size}`);
+          if (r.degraded) assert.strictEqual(optimize.qualityOfLevel(r.level, r.degraded), 'reduced');
+        }
+        assert.ok(r.bytes && r.bytes.length === r.size && r.size > 0, 'non-empty output');
+        const back = await PDFDocument.load(r.bytes);
+        assert.strictEqual(back.getPageCount(), count, 'reloads with its pages');
+        assert.strictEqual(back.getPage(1).getRotation().angle, 90, 'page 2 still turned');
+        // The ppi said is the ppi of the file made
+        const out = await optimize.analyse(r.bytes);
+        const real = Math.min(...out.infos.filter((i) => i.pages.size > 0).map((i) => optimize.ppiOf(i)));
+        assert.ok(Math.abs(real - r.ppi) < 1.5, `ppi said ${r.ppi}, in the file ${real}`);
+      }
+    }
+  });
+
+  async function scannedPdf(jpegs) {
+    const doc = await PDFDocument.create();
+    for (const [p, jpeg] of jpegs.entries()) {
+      const image = addImage(doc, { filter: 'DCTDecode', width: 2480, height: 3508, bytes: jpeg });
+      const page = doc.addPage([595, 842]);
+      if (p === 1) page.setRotation(degrees(90));
+      if (p === 2) {
+        // The scan inside a Form XObject drawn at half its size (Matrix 0.5, CTM × 1190 × 1684)
+        const form = doc.context.register(
+          PDFRawStream.of(doc.context.obj({ Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 1190, 1684], Matrix: [0.5, 0, 0, 0.5, 0, 0], Resources: { XObject: { Im0: image } } }), Buffer.from('q 1190 0 0 1684 0 0 cm /Im0 Do Q')),
+        );
+        page.node.setXObject(PDFName.of('Fm0'), form);
+        page.pushOperators(drawObject('Fm0'));
+      } else {
+        place(page, 'Im0', image, 0, 0, 595, 842);
+      }
+    }
+    return doc.save();
+  }
+
   function scanPage(jpeg) {
     const info = photoPdf.jpegInfo(jpeg);
     const printed = physical.printedSizeMm('a4', info.width / info.height, false);
@@ -350,6 +409,7 @@ async function test(name, body) {
 
   console.log(results.join('\n'));
   if (scanLines.length) console.log(scanLines.join('\n'));
+  if (scannedLines.length) console.log(scannedLines.join('\n'));
   if (process.exitCode) console.log('\n✗ pdf optimize: failures');
   else console.log(`\n✓ pdf optimize: ${results.length} tests`);
 

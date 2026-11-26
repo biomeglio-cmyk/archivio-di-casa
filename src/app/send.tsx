@@ -194,7 +194,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   // Runs one of the six actions on the prepared files
   async function deliver(action: DeliverAction) {
     const prepared = result?.prepared;
-    if (!prepared || busy || prepared.unreachable || prepared.files.length === 0) return;
+    if (!prepared || busy || prepared.unreachable || prepared.files.length === 0 || prepared.files.some((f) => f.bytes <= 0)) return;
     setDelivering(true);
     try {
       if (action === 'email') {
@@ -245,7 +245,9 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
       ? t('send.meta.failed')
       : t('send.meta.preparing');
   // The six actions wait while the limit can't be reached and the user hasn't chosen
-  const ready = Boolean(prepared) && !unreachable && (prepared?.files.length ?? 0) > 0 && !delivering;
+  // …and only ever act on real files (never an empty one)
+  const ready =
+    Boolean(prepared) && !unreachable && (prepared?.files.length ?? 0) > 0 && prepared!.files.every((f) => f.bytes > 0) && !delivering;
   const unreachableTitle = unreachable ? t('send.limit.unreachableTitle', { limit: sizeLimitLabel(limit) }) : '';
   const unreachableText = unreachable
     ? t(`send.limit.reason.${unreachable.reason}`, { size: formatBytes(unreachable.minBytes) })

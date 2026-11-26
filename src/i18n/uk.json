@@ -1403,7 +1403,8 @@
       "noMailMessage_android": "Додай обліковий запис електронної пошти або збережи PDF у папку.",
       "savedToFiles": "Збережено у Файли",
       "savedToFiles_android": "Збережено в папку",
-      "sendFailed": "Не вдалося надіслати"
+      "sendFailed": "Не вдалося надіслати",
+      "notWritten": "Файл записано неправильно. Спробуйте ще раз."
     },
     "readyMany_one": "{{count}} PDF готовий",
     "readyMany_few": "{{count}} PDF готові",

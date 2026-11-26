@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Lisää sähköpostitili tai tallenna PDF:t kansioon.",
       "savedToFiles": "Tallennettu Tiedostoihin",
       "savedToFiles_android": "Tallennettu kansioon",
-      "sendFailed": "Lähetys epäonnistui"
+      "sendFailed": "Lähetys epäonnistui",
+      "notWritten": "Tiedostoa ei kirjoitettu oikein. Yritä uudelleen."
     },
     "readyMany_one": "{{count}} PDF valmiina",
     "readyMany_other": "{{count}} PDF:ää valmiina",

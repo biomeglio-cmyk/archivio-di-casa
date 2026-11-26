@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Πρόσθεσε έναν λογαριασμό email ή αποθήκευσε τα PDF σε έναν φάκελο.",
       "savedToFiles": "Αποθηκεύτηκε στα Αρχεία",
       "savedToFiles_android": "Αποθηκεύτηκαν στον φάκελο",
-      "sendFailed": "Δεν ήταν δυνατή η αποστολή"
+      "sendFailed": "Δεν ήταν δυνατή η αποστολή",
+      "notWritten": "Το αρχείο δεν γράφτηκε σωστά. Δοκίμασε ξανά."
     },
     "readyMany_one": "{{count}} PDF έτοιμο",
     "readyMany_other": "{{count}} PDF έτοιμα",

@@ -95,7 +95,7 @@ export async function reducePdf(source: Uint8Array, key: string, limitBytes: num
     size: result.size,
     fits: result.fits,
     minBytes: result.minBytes,
-    quality: qualityOfLevel(result.level),
+    quality: qualityOfLevel(result.level, result.degraded),
     // Only when image-only pages fall below the readable ppi
     scanPpi: result.scanPpi !== null && result.scanPpi < READABLE_SCAN_PPI ? result.scanPpi : null,
     level: result.level,

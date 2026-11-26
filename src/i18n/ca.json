@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Afegeix un compte de correu o desa els PDF en una carpeta.",
       "savedToFiles": "Desat a Fitxers",
       "savedToFiles_android": "Desats a la carpeta",
-      "sendFailed": "No s’ha pogut enviar"
+      "sendFailed": "No s’ha pogut enviar",
+      "notWritten": "El fitxer no s’ha escrit correctament. Torna-ho a provar."
     },
     "readyMany_one": "{{count}} PDF a punt",
     "readyMany_other": "{{count}} PDF a punt",

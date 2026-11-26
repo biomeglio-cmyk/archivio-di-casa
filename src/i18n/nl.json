@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Voeg een e-mailaccount toe, of bewaar de PDF’s in een map.",
       "savedToFiles": "Bewaard in Bestanden",
       "savedToFiles_android": "Bewaard in de map",
-      "sendFailed": "Kan niet versturen"
+      "sendFailed": "Kan niet versturen",
+      "notWritten": "Het bestand is niet goed geschreven. Probeer het opnieuw."
     },
     "readyMany_one": "{{count}} PDF klaar",
     "readyMany_other": "{{count}} PDF’s klaar",

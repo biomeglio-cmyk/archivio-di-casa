@@ -1,9 +1,11 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { PDFDocument } from 'pdf-lib';
 
 import type { ComposeOptions } from '@/components/front-back-composer';
 import type { Category, DocumentFile } from '@/db/types';
 import { t } from '@/i18n';
 import { resolveDocumentFile } from '@/storage/document-files';
+import { validate } from '@/pdf/pdf-optimize';
 import { formatBytes } from '@/send/bytes';
 import { imageSize } from '@/send/images';
 import { buildPhotoPdf, jpegsOfPages, type PhotoFace, type PhotoPage } from '@/send/photo-pdf';
@@ -92,20 +94,47 @@ function outputFolder(): Directory {
   return directory;
 }
 
+// A file that would be offered but is missing, empty or not what was made: never sent
+export class UnsafeOutput extends Error {
+  constructor(detail: string) {
+    super(`output not valid: ${detail}`);
+    this.name = 'UnsafeOutput';
+  }
+}
+
+// The file as it is on disk: it must exist and not be empty (and have `expected` bytes)
+function checkedSize(uri: string, expected?: number): number {
+  const file = new File(uri);
+  const size = file.exists ? (file.size ?? 0) : 0;
+  if (size <= 0 || (expected !== undefined && size !== expected)) {
+    throw new UnsafeOutput(`${file.name}: ${size} bytes on disk${expected !== undefined ? ` of ${expected}` : ''}`);
+  }
+  return size;
+}
+
 // Copies a result into Paths.cache/invio/ with its readable name (replacing an older copy)
 async function toOutput(uri: string, name: string): Promise<PreparedFile> {
   const target = new File(outputFolder(), name);
   if (target.exists) target.delete();
   await new File(uri).copy(target);
-  return { uri: target.uri, name, bytes: target.size ?? 0 };
+  return { uri: target.uri, name, bytes: checkedSize(target.uri, fileBytes(uri)) };
 }
 
-// Writes bytes into Paths.cache/invio/ with a readable name
-function writeOutput(bytes: Uint8Array, name: string): PreparedFile {
+// Writes bytes into Paths.cache/invio/ with a readable name. write() is asynchronous: its size is
+// read only once it has finished (before, the file is empty or missing: "0 B")
+async function writeOutput(bytes: Uint8Array, name: string): Promise<PreparedFile> {
   const target = new File(outputFolder(), name);
   if (target.exists) target.delete();
-  target.write(bytes);
-  return { uri: target.uri, name, bytes: target.size ?? bytes.length };
+  await target.write(bytes);
+  return { uri: target.uri, name, bytes: checkedSize(target.uri, bytes.length) };
+}
+
+// A PDF about to be offered: read back from disk, it must open with its pages
+async function writePdf(bytes: Uint8Array, name: string, pages: number): Promise<PreparedFile> {
+  const file = await writeOutput(bytes, name);
+  const back = await new File(file.uri).bytes();
+  if (back.length !== bytes.length || !(await validate(back, pages))) throw new UnsafeOutput(`${name} does not open with ${pages} pages`);
+  return file;
 }
 
 function fileBytes(uri: string): number {
@@ -201,10 +230,17 @@ export async function prepareSend(
     const pages = await photoPages(withFaces, together);
     const source = await buildPhotoPdf(pages);
     const name = `${baseName}.pdf`;
-    if (limit === null) return single(writeOutput(source, name), pages.length, 'original', []);
+    if (limit === null) return single(await writePdf(source, name, pages.length), pages.length, 'original', []);
     const applied = await reduce(source, key, limit, options, 'photos');
     if (applied.kind === 'blocked') return applied.prepared;
-    const file = writeOutput(applied.bytes ?? source, name);
+    let file: PreparedFile;
+    try {
+      file = await writePdf(applied.bytes ?? source, name, pages.length);
+    } catch (error) {
+      if (!(error instanceof UnsafeOutput)) throw error;
+      console.warn(`[send] ${error.message}`);
+      return unreachable(source.length, 'notReducible');
+    }
     return { ...single(file, pages.length, applied.quality, applied.warnings), minBytes: applied.minBytes };
   }
 
@@ -240,7 +276,14 @@ export async function prepareSend(
   const applied = await reduce(source, `${key}:${combine}`, limit, options, 'photos');
   if (applied.kind === 'blocked') return applied.prepared;
   const jpegs = await jpegsOfPages(applied.bytes ?? source);
-  const files = jpegs.map((jpeg, index) => writeOutput(jpeg, names[index]));
+  const files: PreparedFile[] = [];
+  try {
+    for (const [index, jpeg] of jpegs.entries()) files.push(await writeOutput(jpeg, names[index]));
+  } catch (error) {
+    if (!(error instanceof UnsafeOutput)) throw error;
+    console.warn(`[send] ${error.message}`);
+    return unreachable(source.length, 'notReducible');
+  }
   return {
     files,
     pages: null,
@@ -273,7 +316,18 @@ async function prepareImportedPdf(file: DocumentFile, options: SendOptions, base
   if (applied.kind === 'blocked') return applied.prepared;
   const extra = { minBytes: applied.minBytes, warnings: applied.warnings };
   if (!applied.bytes) return original('original', extra);
-  const output = writeOutput(applied.bytes, name);
+  // The reduced file, read back from disk, must open with the pages of the original; otherwise
+  // the original stays and the sheet says it could not be reduced safely
+  let output: PreparedFile;
+  try {
+    const pages = (await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount();
+    output = await writePdf(applied.bytes, name, pages);
+  } catch (error) {
+    if (!(error instanceof UnsafeOutput)) throw error;
+    console.warn(`[send] ${error.message}`);
+    if (!options.allowOverLimit) return unreachable(originalBytes, 'notReducible');
+    return original('original', { minBytes: originalBytes, warnings: [atMinimum(originalBytes, limit)] });
+  }
   return { files: [output], pages: file.pageCount, bytes: output.bytes, quality: applied.quality, pdf: { outcome: 'reduced', originalBytes }, ...extra };
 }
 

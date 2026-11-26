@@ -1403,7 +1403,8 @@
       "noMailMessage_android": "Dodaj konto e-mail albo zapisz pliki PDF w folderze.",
       "savedToFiles": "Zachowano w Plikach",
       "savedToFiles_android": "Zapisano w folderze",
-      "sendFailed": "Nie udało się wysłać"
+      "sendFailed": "Nie udało się wysłać",
+      "notWritten": "Plik nie został poprawnie zapisany. Spróbuj ponownie."
     },
     "readyMany_one": "{{count}} plik PDF gotowy",
     "readyMany_few": "{{count}} pliki PDF gotowe",

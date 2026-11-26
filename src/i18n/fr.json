@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Ajoute un compte e-mail, ou enregistre les PDF dans un dossier.",
       "savedToFiles": "Enregistrés dans Fichiers",
       "savedToFiles_android": "Enregistrés dans le dossier",
-      "sendFailed": "Impossible d’envoyer"
+      "sendFailed": "Impossible d’envoyer",
+      "notWritten": "Le fichier n’a pas été écrit correctement. Réessayez."
     },
     "readyMany_one": "{{count}} PDF prêt",
     "readyMany_other": "{{count}} PDF prêts",

@@ -1283,7 +1283,8 @@
       "noMailMessage_android": "Adj hozzá egy e-mail-fiókot, vagy mentsd a PDF-eket egy mappába.",
       "savedToFiles": "Elmentve a Fájlokba",
       "savedToFiles_android": "Elmentve a mappába",
-      "sendFailed": "Nem sikerült elküldeni"
+      "sendFailed": "Nem sikerült elküldeni",
+      "notWritten": "A fájl írása nem sikerült. Próbáld újra."
     },
     "readyMany_one": "{{count}} PDF kész",
     "readyMany_other": "{{count}} PDF kész",

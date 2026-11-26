@@ -30,8 +30,14 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# local env files and secrets (EAS / Google Play keys must never be committed)
+.env
+.env.*
+!.env.example
+credentials.json
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
 
 # typescript
 *.tsbuildinfo

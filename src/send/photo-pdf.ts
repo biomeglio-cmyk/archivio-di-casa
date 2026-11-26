@@ -1,5 +1,6 @@
 import { PDFDocument, PDFName, PDFRawStream, PDFDict, PDFRef } from 'pdf-lib';
 
+import { jpegInfo } from '@/pdf/pdf-optimize';
 import { A4_MM, FACE_GAP_MM, MM_PER_INCH } from '@/send/physical-size';
 
 // Scans and photos made in the app as ONE PDF at full quality, with pdf-lib: the stored JPEGs
@@ -55,42 +56,5 @@ export async function jpegsOfPages(bytes: Uint8Array): Promise<Uint8Array[]> {
   return out;
 }
 
-// Size and EXIF orientation of a JPEG (null if it is not one). A photo turned by EXIF is
-// re-encoded upright before going into a PDF: PDF viewers ignore EXIF.
-export function jpegInfo(data: Uint8Array): { width: number; height: number; orientation: number } | null {
-  if (data[0] !== 0xff || data[1] !== 0xd8) return null;
-  let orientation = 1;
-  let i = 2;
-  while (i + 9 < data.length) {
-    if (data[i] !== 0xff) {
-      i++;
-      continue;
-    }
-    const marker = data[i + 1];
-    const length = (data[i + 2] << 8) | data[i + 3];
-    if (marker === 0xe1 && data[i + 4] === 0x45 && data[i + 5] === 0x78 && data[i + 6] === 0x69 && data[i + 7] === 0x66) {
-      orientation = exifOrientation(data, i + 10) ?? orientation;
-    }
-    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-      const height = (data[i + 5] << 8) | data[i + 6];
-      const width = (data[i + 7] << 8) | data[i + 8];
-      return { width, height, orientation };
-    }
-    i += 2 + length;
-  }
-  return null;
-}
-
-function exifOrientation(data: Uint8Array, tiff: number): number | null {
-  const little = data[tiff] === 0x49;
-  const u16 = (at: number) => (little ? data[at] | (data[at + 1] << 8) : (data[at] << 8) | data[at + 1]);
-  const u32 = (at: number) => (little ? u16(at) | (u16(at + 2) << 16) : (u16(at) << 16) | u16(at + 2));
-  const ifd = tiff + u32(tiff + 4);
-  const entries = u16(ifd);
-  for (let k = 0; k < entries; k++) {
-    const entry = ifd + 2 + k * 12;
-    if (entry + 10 > data.length) return null;
-    if (u16(entry) === 0x0112) return u16(entry + 8);
-  }
-  return null;
-}
+// Size and EXIF orientation of a JPEG (in pdf/pdf-optimize.ts, which needs it too)
+export { jpegInfo };

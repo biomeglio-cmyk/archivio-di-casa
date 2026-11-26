@@ -257,6 +257,16 @@ Questa sezione ha la precedenza sulla guida dove le due non coincidono.
 - **Barra in basso**: menu a vetro della guida (Home, Preferiti, Scadenze, Famiglia, "+", solo icone), con il badge su Scadenze.
 - **Prezzo**: 7 elementi gratis (documenti + tessere) e sblocco unico da 0,99 €. La logica del limite si prepara in Expo Go; l'acquisto vero (StoreKit / Google Play Billing) si collega con la prima development build.
 - **Solo iPhone nella prima versione** (decisione del 18 novembre 2026): `ios.supportsTablet` è `false` in `app.json`, quindi su iPad l'app gira in modalità compatibilità iPhone (finestra da iPhone, ingrandibile). L'adattamento a iPad (layout largo, più colonne, Split View) è rimandato a una versione successiva. Android non cambia.
+- **"Nuovo documento" (il "+")**: si discosta di proposito dal disegno Aggiungi. Lo ha deciso Step il 26 novembre 2026, con un mockup approvato.
+  - **Cosa resta:** l'intestazione (✕ e "Nuovo documento") e la scheda con il disegno del documento.
+  - **Pagina:** segue il tema, con fondo, schede e Tema notte v2; non è più sempre scura.
+  - **Sotto il disegno** c'è «Come vuoi aggiungerlo?» e poi cinque pulsanti veri, nessuno selezionato e senza stato selezionato:
+    - **«Scansiona»**: pulsante principale a tutta larghezza, pieno indaco (`gradient[0]`, bianco ≥ 4,5:1), con icona e testo bianchi affiancati;
+    - **«Dalle foto», «Da file PDF», «Tessera», «A mano»**: sotto, in una griglia a 2 colonne. Sono schede con bordo di 1 px (`dashed`, 3:1 sul fondo), con l'icona indaco sopra il testo.
+  - **Testo grande:** 2 colonne fino a XL e 1 da XXL; le parole non si spezzano mai.
+  - **Cosa non c'è più:** il pulsante di scatto tondo, il pulsante della galleria, le schede delle modalità e la fotocamera dentro la pagina. Dove manca lo scanner di sistema, «Scansiona» apre la nostra fotocamera a tutta pagina.
+  - **Dopo la prima scansione:** al posto della domanda compaiono «Pagine scansionate: N», «Avanti con N pagine» e «Scansiona un'altra pagina». Prima, il contatore non c'è.
+  - **Niente si apre da solo**, qui come in «Aggiungi pagine»: scanner, fotocamera e scelta di foto o file partono solo quando si tocca un pulsante.
 - **Ridisegno a passi**: 1) fondamenta (colori, Onest, ombre, componenti condivisi); 2) Home; 3) Cartella, Documento, Nuovo/Modifica; 4) Scadenze, Preferiti, Tessere, Famiglia, Persona; 5) Menu laterale, Notifiche, Impostazioni, Backup, Ricerca, Benvenuto; 6) Sblocca e limite. Ogni passo si prova sull'iPhone prima del successivo.
 
 ## Tema notte

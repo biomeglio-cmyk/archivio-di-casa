@@ -58,6 +58,12 @@ for (const [name, p] of [['light', LIGHT], ['dark', DARK], ['lightHC', LIGHT_HIG
   check(name, 'error on errorBackground (Da pagare)', p.error, p.errorBackground, 4.5);
   check(name, 'success on successBackground (Pagata)', p.success, p.successBackground, 4.5);
   check(name, 'white on badge', '#FFFFFF', p.badge, 4.5);
+  // "Nuovo documento": Scansiona (white on the indigo fill), the bordered choice buttons
+  check(name, 'white on Scansiona fill (gradient start)', '#FFFFFF', p.gradient[0], 4.5);
+  check(name, 'indigo icon on choice button (surface)', p.indigo, p.surface, 3);
+  check(name, 'text on choice button (surface)', p.text, p.surface, 4.5);
+  check(name, 'choice button border on background', p.dashed, p.background, 3);
+  check(name, 'textSecondary prompt on background', p.textSecondary, p.background, 4.5);
   check(name, 'white on destructive button', '#FFFFFF', p.destructive, 4.5);
   check(name, 'white on main gradient start', '#FFFFFF', p.gradient[0], 4.5);
   check(name, 'white on main gradient end', '#FFFFFF', p.gradient[1], 4.5);

@@ -4,12 +4,12 @@ import type { ComposeOptions } from '@/components/front-back-composer';
 import type { Category, DocumentFile } from '@/db/types';
 import { t } from '@/i18n';
 import { resolveDocumentFile } from '@/storage/document-files';
-import { compressToLimit, limitWarnings, type LadderStep, type QualityLabel, type Rendered } from '@/send/compression';
 import { formatBytes } from '@/send/bytes';
-import { reduceImportedPdf, ReduceCancelled, removeReduced, type PdfQuality, type ReduceProgress } from '@/send/imported-pdf';
-import { imageSize, renderImage } from '@/send/images';
-import { buildPdf, type PdfFace, type PdfPage } from '@/send/pdf';
-import { effectivePpi, printFormatFor, printedSizeMm, type PrintFormat } from '@/send/physical-size';
+import { imageSize } from '@/send/images';
+import { buildPhotoPdf, jpegsOfPages, type PhotoFace, type PhotoPage } from '@/send/photo-pdf';
+import { loadJpeg } from '@/send/photo-source';
+import { printFormatFor, printedSizeMm, type PrintFormat } from '@/send/physical-size';
+import { reducePdf, ReduceCancelled, type PdfQuality, type ReduceProgress, type ReduceResult } from '@/send/reduce-pdf';
 
 // From the documents and the options of the "Invia" sheet to ready-to-share files in the cache.
 // The originals in documents/ are only read, never changed.
@@ -23,7 +23,7 @@ export type SendOptions = {
   // The limit can't be reached and the user chose "Invia a 750 KB": the smallest file goes.
   // Without it nothing over the limit is ever prepared to be sent.
   allowOverLimit?: boolean;
-  // An imported PDF made lighter: image by image, and it can be stopped
+  // A reduction to a limit: image by image, and it can be stopped
   signal?: AbortSignal;
   onProgress?: (progress: ReduceProgress) => void;
 };
@@ -33,8 +33,8 @@ export type SendOptions = {
 export type PdfOutcome = 'original' | 'underLimit' | 'reduced';
 
 // Why a limit can't be reached: an imported PDF with the text intact, a PDF with nothing to make
-// lighter, a PDF that can't be opened (protected or damaged), photos and scans kept legible
-export type UnreachableReason = 'text' | 'nothingToSave' | 'notReducible' | 'legible';
+// lighter, a PDF that can't be opened (protected or damaged), scans and photos
+export type UnreachableReason = 'text' | 'nothingToSave' | 'notReducible' | 'photos';
 
 export type SendDocument = {
   title: string;
@@ -48,10 +48,10 @@ export type PreparedSend = {
   files: PreparedFile[];
   pages: number | null; // PDF pages (null for JPEG or an imported PDF we don't open)
   bytes: number; // total, of the files that will actually be sent
-  quality: QualityLabel | PdfQuality; // photos: buona / media / bassa; imported PDFs: alta / buona / ridotta
+  quality: PdfQuality; // the engine's: identica, alta, buona, ridotta
   warnings: string[];
   pdf?: { outcome: PdfOutcome; originalBytes: number };
-  minBytes?: number; // the smallest this document can get (imported PDFs, with a limit)
+  minBytes?: number; // the smallest this document can get (with a limit)
   // Over the limit even at the smallest: no files, the sheet asks before anything goes
   unreachable?: { minBytes: number; reason: UnreachableReason };
 };
@@ -59,36 +59,6 @@ export type PreparedSend = {
 function unreachable(minBytes: number, reason: UnreachableReason): PreparedSend {
   return { files: [], pages: null, bytes: 0, quality: 'original', warnings: [], minBytes, unreachable: { minBytes, reason } };
 }
-
-// A limit for photos and scans: the ladder, never under the legibility floor, never heavier than
-// the photos as they are (`asIs` is a cheap guess of that size: only above it is the original
-// version built to compare). Over the limit even so: unreachable, unless the user allowed it.
-async function toLimit<T>(
-  render: (step: LadderStep | null) => Promise<Rendered<T>>,
-  limitBytes: number,
-  asIs: number,
-  allowOverLimit: boolean,
-): Promise<{ output: Rendered<T>; quality: QualityLabel | 'original'; warnings: string[] } | { minBytes: number }> {
-  const result = await compressToLimit(render, limitBytes);
-  let output = result.output;
-  let quality: QualityLabel | 'original' = result.qualityLabel;
-  let warnings = result.warnings;
-  if (!result.fits || output.bytes > asIs) {
-    const original = await render(null);
-    if (original.bytes <= output.bytes) {
-      output = original;
-      quality = 'original';
-      warnings = [];
-    }
-  }
-  if (output.bytes > limitBytes) {
-    if (!allowOverLimit) return { minBytes: output.bytes };
-    warnings = limitWarnings(output, false, limitBytes);
-  }
-  return { output, quality, warnings };
-}
-
-const sizeOf = (uris: string[]) => uris.reduce((sum, uri) => sum + fileBytes(uri), 0);
 
 export { ReduceCancelled };
 
@@ -116,91 +86,92 @@ function isFrontBack(format: PrintFormat, faces: Face[]): boolean {
   return format === 'card' && faces.length === 2;
 }
 
-// Copies a result into Paths.cache/invio/ with its readable name (replacing an older copy)
-async function toOutput(uri: string, name: string): Promise<PreparedFile> {
+function outputFolder(): Directory {
   const directory = new Directory(Paths.cache, OUTPUT_FOLDER);
   if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
-  const target = new File(directory, name);
+  return directory;
+}
+
+// Copies a result into Paths.cache/invio/ with its readable name (replacing an older copy)
+async function toOutput(uri: string, name: string): Promise<PreparedFile> {
+  const target = new File(outputFolder(), name);
   if (target.exists) target.delete();
   await new File(uri).copy(target);
   return { uri: target.uri, name, bytes: target.size ?? 0 };
+}
+
+// Writes bytes into Paths.cache/invio/ with a readable name
+function writeOutput(bytes: Uint8Array, name: string): PreparedFile {
+  const target = new File(outputFolder(), name);
+  if (target.exists) target.delete();
+  target.write(bytes);
+  return { uri: target.uri, name, bytes: target.size ?? bytes.length };
 }
 
 function fileBytes(uri: string): number {
   return new File(uri).size ?? 0;
 }
 
-// ---- PDF from photos ----
+const atMinimum = (bytes: number, limit: number) => t('sendCompression.atMinimum', { size: formatBytes(bytes), limit: formatBytes(limit) });
 
-type PdfResult = { uri: string; pages: number };
+// A result of the engine for the sheet: the bytes to send (null = the source as it is) with their
+// quality and notices, or the "non raggiungibile" state
+type Applied =
+  | { kind: 'blocked'; prepared: PreparedSend }
+  | { kind: 'ready'; bytes: Uint8Array | null; quality: PdfQuality; warnings: string[]; minBytes: number };
 
-async function renderPdf(
-  docs: { faces: Face[]; format: PrintFormat }[],
-  together: boolean,
-  step: LadderStep | null, // null = original images, untouched
-): Promise<Rendered<PdfResult>> {
-  const pages: PdfPage[] = [];
-  let ppi = Infinity;
-  for (const doc of docs) {
-    // Only the front and back of an ID or a card share a page; any other scan keeps one page per page
-    const shared = together && isFrontBack(doc.format, doc.faces);
-    const rendered: PdfFace[] = [];
-    for (const face of doc.faces) {
-      const printed = printedSizeMm(doc.format, face.aspect, shared);
-      if (step) {
-        const image = await renderImage(face.uri, printed.width, step);
-        ppi = Math.min(ppi, image.ppi);
-        rendered.push({ uri: image.uri, widthMm: printed.width, heightMm: printed.height });
-      } else {
-        const size = await imageSize(face.uri);
-        ppi = Math.min(ppi, effectivePpi(size.width, printed.width));
-        rendered.push({ uri: face.uri, widthMm: printed.width, heightMm: printed.height });
-      }
-    }
-    if (shared) pages.push({ faces: rendered });
-    else rendered.forEach((face) => pages.push({ faces: [face] }));
+function apply(result: ReduceResult, limit: number, sourceSize: number, reason: UnreachableReason, allowOverLimit: boolean): Applied {
+  if (result.kind === 'unsafe') {
+    if (!allowOverLimit) return { kind: 'blocked', prepared: unreachable(sourceSize, 'notReducible') };
+    return { kind: 'ready', bytes: null, quality: 'original', warnings: [atMinimum(sourceSize, limit)], minBytes: sourceSize };
   }
-  const pdf = await buildPdf(pages);
-  return { ...pdf, bytes: fileBytes(pdf.uri), ppi };
+  if (result.kind === 'unreachable') {
+    return { kind: 'blocked', prepared: unreachable(result.minBytes, result.nothingToSave && reason === 'text' ? 'nothingToSave' : reason) };
+  }
+  const warnings = [
+    ...(result.fits ? [] : [atMinimum(result.size, limit)]),
+    ...(result.scanPpi !== null ? [t('sendCompression.scanPpi', { ppi: Math.round(result.scanPpi) })] : []),
+  ];
+  return { kind: 'ready', bytes: result.bytes, quality: result.quality, warnings, minBytes: result.minBytes };
 }
 
-// ---- JPEG ----
-
-type JpegResult = { uris: string[] };
-
-async function renderJpeg(
-  faces: Face[],
-  format: PrintFormat,
-  together: boolean,
-  step: LadderStep | null,
-  composer: Composer | null,
-): Promise<Rendered<JpegResult>> {
-  if (together && isFrontBack(format, faces)) {
-    if (!composer) throw new Error(t('sendPrepare.cannotCombine'));
-    // The combined image is as wide as one face printed at its size
-    const printedWidth = printedSizeMm(format, faces[0].aspect, false).width;
-    const width = step ? Math.round((step.maxPpi * printedWidth) / 25.4 * step.scale) : undefined;
-    const result = await composer({ width, quality: (step?.quality ?? 90) / 100 });
-    return { uris: [result.uri], bytes: fileBytes(result.uri), ppi: effectivePpi(result.width, printedWidth) };
+async function reduce(source: Uint8Array, key: string, limit: number, options: SendOptions, reason: UnreachableReason): Promise<Applied> {
+  let result: ReduceResult;
+  try {
+    result = await reducePdf(source, key, limit, {
+      signal: options.signal,
+      onProgress: options.onProgress,
+      allowOverLimit: Boolean(options.allowOverLimit),
+    });
+  } catch (error) {
+    if (error instanceof ReduceCancelled) throw error;
+    // Protected or damaged: only the source exists
+    console.warn(`[send] PDF not made lighter: ${String(error)}`);
+    result = { kind: 'unsafe' };
   }
+  return apply(result, limit, source.length, reason, Boolean(options.allowOverLimit));
+}
 
-  const uris: string[] = [];
-  let bytes = 0;
-  let ppi = Infinity;
-  for (const face of faces) {
-    const printed = printedSizeMm(format, face.aspect, false);
-    if (step) {
-      const image = await renderImage(face.uri, printed.width, step);
-      uris.push(image.uri);
-      bytes += fileBytes(image.uri);
-      ppi = Math.min(ppi, image.ppi);
-    } else {
-      uris.push(face.uri); // original file, copied as is
-      bytes += fileBytes(face.uri);
-      ppi = Math.min(ppi, effectivePpi((await imageSize(face.uri)).width, printed.width));
+// ---- Scans and photos: one PDF at full quality, then the engine ----
+
+type Doc = { faces: Face[]; format: PrintFormat };
+
+// The pages: only the front and back of an ID or a card share a page (when chosen); any other
+// scan keeps one page per photo. The stored JPEGs go in as they are.
+async function photoPages(docs: Doc[], together: boolean): Promise<PhotoPage[]> {
+  const pages: PhotoPage[] = [];
+  for (const doc of docs) {
+    const shared = together && isFrontBack(doc.format, doc.faces);
+    const faces: PhotoFace[] = [];
+    for (const face of doc.faces) {
+      const loaded = await loadJpeg(face.uri);
+      const printed = printedSizeMm(doc.format, loaded.width / loaded.height, shared);
+      faces.push({ jpeg: loaded.jpeg, widthMm: printed.width, heightMm: printed.height });
     }
+    if (shared) pages.push({ faces });
+    else faces.forEach((face) => pages.push({ faces: [face] }));
   }
-  return { uris, bytes, ppi };
+  return pages;
 }
 
 // ---- Entry point ----
@@ -223,46 +194,61 @@ export async function prepareSend(
   // Several documents always become one PDF, each document on its own page
   const format: SendFormat = docs.length > 1 ? 'pdf' : options.format;
   const together = docs.length > 1 ? true : options.together;
+  const limit = options.limitBytes;
+  const key = `photos:${format}:${together}:${withFaces.flatMap((d) => d.faces.map((f) => f.uri)).join('|')}`;
 
   if (format === 'pdf') {
-    if (options.limitBytes === null) {
-      const pdf = await renderPdf(withFaces, together, null);
-      return single(await toOutput(pdf.uri, `${baseName}.pdf`), pdf.pages, 'original', []);
-    }
-    const asIs = sizeOf(withFaces.flatMap((d) => d.faces.map((f) => f.uri))) + 20_000;
-    const result = await toLimit((step) => renderPdf(withFaces, together, step), options.limitBytes, asIs, Boolean(options.allowOverLimit));
-    if ('minBytes' in result) return unreachable(result.minBytes, 'legible');
-    const file = await toOutput(result.output.uri, `${baseName}.pdf`);
-    return single(file, result.output.pages, result.quality, result.warnings);
+    const pages = await photoPages(withFaces, together);
+    const source = await buildPhotoPdf(pages);
+    const name = `${baseName}.pdf`;
+    if (limit === null) return single(writeOutput(source, name), pages.length, 'original', []);
+    const applied = await reduce(source, key, limit, options, 'photos');
+    if (applied.kind === 'blocked') return applied.prepared;
+    const file = writeOutput(applied.bytes ?? source, name);
+    return { ...single(file, pages.length, applied.quality, applied.warnings), minBytes: applied.minBytes };
   }
 
+  // "Foto": the photos as JPEG files. The front and back of an ID or a card can be one image.
   const { faces, format: printFormat } = withFaces[0];
-  const render = (step: LadderStep | null) => renderJpeg(faces, printFormat, together, step, composer);
-  let output: Rendered<JpegResult>;
-  let quality: QualityLabel | 'original' = 'original';
-  let warnings: string[] = [];
-  if (options.limitBytes === null) {
-    output = await render(null);
-  } else {
-    const result = await toLimit(render, options.limitBytes, sizeOf(faces.map((f) => f.uri)), Boolean(options.allowOverLimit));
-    if ('minBytes' in result) return unreachable(result.minBytes, 'legible');
-    output = result.output;
-    quality = result.quality;
-    warnings = result.warnings;
-  }
+  const combine = together && isFrontBack(printFormat, faces);
+  if (combine && !composer) throw new Error(t('sendPrepare.cannotCombine'));
+  const combined = combine ? await composer!({ width: undefined, quality: 0.92 }) : null;
+  const uris = combined ? [combined.uri] : faces.map((f) => f.uri);
 
   // One file: just the name. An ID or a card: -fronte / -retro. Anything else: -pagina-1, -pagina-2…
   const names =
-    output.uris.length === 1
+    uris.length === 1
       ? [`${baseName}.jpg`]
       : isFrontBack(printFormat, faces)
         ? [`${baseName}-${t('sendPrepare.fileFront')}.jpg`, `${baseName}-${t('sendPrepare.fileBack')}.jpg`]
-        : output.uris.map((_, index) => `${baseName}-${t('sendPrepare.filePage', { number: index + 1 })}.jpg`);
-  const files: PreparedFile[] = [];
-  for (const [index, uri] of output.uris.entries()) {
-    files.push(await toOutput(uri, names[index]));
+        : uris.map((_, index) => `${baseName}-${t('sendPrepare.filePage', { number: index + 1 })}.jpg`);
+
+  if (limit === null) {
+    const files: PreparedFile[] = [];
+    for (const [index, uri] of uris.entries()) files.push(await toOutput(uri, names[index])); // as they are
+    return { files, pages: null, bytes: files.reduce((sum, f) => sum + f.bytes, 0), quality: 'original', warnings: [] };
   }
-  return { files, pages: null, bytes: files.reduce((sum, f) => sum + f.bytes, 0), quality, warnings };
+
+  // The same engine: each photo on its own page at its printed size, then the JPEGs taken back
+  const pages: PhotoPage[] = [];
+  for (const uri of uris) {
+    const loaded = await loadJpeg(uri);
+    const printed = printedSizeMm(printFormat, loaded.width / loaded.height, false);
+    pages.push({ faces: [{ jpeg: loaded.jpeg, widthMm: printed.width, heightMm: printed.height }] });
+  }
+  const source = await buildPhotoPdf(pages);
+  const applied = await reduce(source, `${key}:${combine}`, limit, options, 'photos');
+  if (applied.kind === 'blocked') return applied.prepared;
+  const jpegs = await jpegsOfPages(applied.bytes ?? source);
+  const files = jpegs.map((jpeg, index) => writeOutput(jpeg, names[index]));
+  return {
+    files,
+    pages: null,
+    bytes: files.reduce((sum, f) => sum + f.bytes, 0),
+    quality: applied.quality,
+    warnings: applied.warnings,
+    minBytes: applied.minBytes,
+  };
 }
 
 // ---- Imported PDF ----
@@ -280,46 +266,17 @@ async function prepareImportedPdf(file: DocumentFile, options: SendOptions, base
   if (limit === null) return original('original');
   // Already under the limit: the original, never recompressed
   if (originalBytes <= limit) return original('underLimit');
-  const overLimit = (bytes: number) => [t('sendCompression.tooBigText', { size: formatBytes(bytes), limit: formatBytes(limit) })];
 
-  let result;
-  try {
-    result = await reduceImportedPdf(source, limit, {
-      signal: options.signal ?? new AbortController().signal,
-      onProgress: options.onProgress ?? (() => undefined),
-      allowOverLimit: Boolean(options.allowOverLimit),
-    });
-  } catch (error) {
-    if (error instanceof ReduceCancelled) throw error;
-    // Protected or damaged: only the original exists
-    console.warn(`[send] imported PDF not made lighter: ${String(error)}`);
-    result = { kind: 'unsafe' as const };
-  }
-  // Could not be reduced safely (or a result didn't open again with its pages): the original
-  if (result.kind === 'unsafe') {
-    if (!options.allowOverLimit) return unreachable(originalBytes, 'notReducible');
-    return original('original', { minBytes: originalBytes, warnings: overLimit(originalBytes) });
-  }
-
-  if (result.kind === 'unreachable') return unreachable(result.minBytes, result.nothingToSave ? 'nothingToSave' : 'text');
-  const warnings = [
-    ...(result.fits ? [] : overLimit(result.bytes)),
-    ...(result.scanPpi !== null ? [t('sendCompression.scanPpi', { ppi: Math.round(result.scanPpi) })] : []),
-  ];
-  if (result.uri === null) return original('original', { minBytes: result.minBytes, warnings });
-  const output = await toOutput(result.uri, name);
-  removeReduced(result.uri);
-  return {
-    files: [output],
-    pages: file.pageCount,
-    bytes: output.bytes,
-    quality: result.quality,
-    warnings,
-    pdf: { outcome: 'reduced', originalBytes },
-    minBytes: result.minBytes,
-  };
+  options.onProgress?.({ phase: 'analyze' });
+  const bytes = await new File(source).bytes();
+  const applied = await reduce(bytes, `pdf:${source}`, limit, options, 'text');
+  if (applied.kind === 'blocked') return applied.prepared;
+  const extra = { minBytes: applied.minBytes, warnings: applied.warnings };
+  if (!applied.bytes) return original('original', extra);
+  const output = writeOutput(applied.bytes, name);
+  return { files: [output], pages: file.pageCount, bytes: output.bytes, quality: applied.quality, pdf: { outcome: 'reduced', originalBytes }, ...extra };
 }
 
-function single(file: PreparedFile, pages: number, quality: QualityLabel | 'original', warnings: string[]): PreparedSend {
+function single(file: PreparedFile, pages: number, quality: PdfQuality, warnings: string[]): PreparedSend {
   return { files: [file], pages, bytes: file.bytes, quality, warnings };
 }

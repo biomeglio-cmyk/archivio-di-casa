@@ -1,15 +1,14 @@
-import { Directory, File, Paths } from 'expo-file-system';
 import { decodeFromBase64, encodeToBase64 } from 'pdf-lib';
 
 import { newMemo, optimizeToLimit, qualityOfLevel, READABLE_SCAN_PPI, type Encode, type Memo } from '@/pdf/pdf-optimize';
 import { encodeImage } from '@/pdf/pdf-renderer';
 
-// "Peso massimo" for an imported PDF, with the TEXT INTACT: pdf/pdf-optimize.ts (the port of the
-// PDFLeggero engine) makes only the images inside it lighter; here they are decoded and encoded
-// one at a time by the hidden WebView (the Android-safe path; each request bound to its own id and
-// job), and the result is written. What is known of the last file (lossless version, sizes of the
-// steps, smallest version) is remembered, so another limit is quicker. The original in documents/
-// is only read.
+// "Peso massimo", the same for every PDF that leaves the app: imported PDFs, the PDF built from
+// scans and photos, the tax package. pdf/pdf-optimize.ts (the port of the PDFLeggero engine)
+// makes only the images inside it lighter, the text stays exactly the same; here the images are
+// decoded and encoded one at a time by the hidden WebView (the Android-safe path; each request
+// bound to its own id and job). What is known of the last few PDFs (lossless version, sizes of the
+// steps, smallest version) is remembered by `key`, so another limit is quicker.
 
 export type ReduceProgress = { phase: 'analyze' } | { phase: 'minimum' | 'fit'; index: number; count: number };
 
@@ -20,29 +19,21 @@ export class ReduceCancelled extends Error {
   }
 }
 
+// Engine quality: identical to the original (only lossless), alta, buona, ridotta
 export type PdfQuality = 'original' | 'high' | 'good' | 'reduced';
 
 export type ReduceResult =
-  // A file to send: `uri` null = the original itself
-  | { kind: 'file'; uri: string | null; bytes: number; fits: boolean; minBytes: number; quality: PdfQuality; scanPpi: number | null }
+  // A PDF to send: `bytes` null = the source itself
+  | { kind: 'file'; bytes: Uint8Array | null; size: number; fits: boolean; minBytes: number; quality: PdfQuality; scanPpi: number | null; level: number; ppi: number | null }
   // Over the limit even at the smallest: nothing is made, the user decides
   | { kind: 'unreachable'; minBytes: number; nothingToSave: boolean }
-  // A result did not open again with the same pages: only the original
+  // A result did not open again with the same pages: only the source
   | { kind: 'unsafe' };
 
-const WORK_FOLDER = 'invio-riduzione';
-let run = 0;
-let remembered: { key: string; memo: Memo } | null = null;
+export type ReduceOptions = { signal?: AbortSignal; onProgress?: (progress: ReduceProgress) => void; allowOverLimit: boolean };
 
-function remove(uri: string | null): void {
-  if (!uri) return;
-  try {
-    const file = new File(uri);
-    if (file.exists) file.delete();
-  } catch {
-    // the cache is cleared by the system anyway
-  }
-}
+const REMEMBERED = 4;
+const remembered = new Map<string, Memo>();
 
 // Base64 in pieces (fast where the engine has btoa/atob), pdf-lib's own otherwise
 function toBase64(bytes: Uint8Array): string {
@@ -62,14 +53,9 @@ function fromBase64(base64: string): Uint8Array {
   return out;
 }
 
-export async function reduceImportedPdf(
-  uri: string,
-  limitBytes: number,
-  options: { signal: AbortSignal; onProgress: (progress: ReduceProgress) => void; allowOverLimit: boolean },
-): Promise<ReduceResult> {
-  const { signal, onProgress } = options;
+export async function reducePdf(source: Uint8Array, key: string, limitBytes: number, options: ReduceOptions): Promise<ReduceResult> {
   const check = () => {
-    if (signal.aborted) throw new ReduceCancelled();
+    if (options.signal?.aborted) throw new ReduceCancelled();
   };
   const encode: Encode = async (input) => {
     check();
@@ -87,41 +73,32 @@ export async function reduceImportedPdf(
     return fromBase64(base64);
   };
 
-  onProgress({ phase: 'analyze' });
-  const source = await new File(uri).bytes();
+  options.onProgress?.({ phase: 'analyze' });
   check();
-  const key = `${uri}:${source.length}`;
-  if (remembered?.key !== key) remembered = { key, memo: newMemo() };
+  const memoKey = `${key}:${source.length}`;
+  let memo = remembered.get(memoKey);
+  if (!memo) {
+    memo = newMemo();
+    remembered.set(memoKey, memo);
+    if (remembered.size > REMEMBERED) remembered.delete(remembered.keys().next().value!);
+  }
   const result = await optimizeToLimit(source, limitBytes, encode, {
     allowOverLimit: options.allowOverLimit,
-    memo: remembered.memo,
+    memo,
     check,
-    onProgress: (phase, index, count) => onProgress({ phase, index, count }),
+    onProgress: (phase, index, count) => options.onProgress?.({ phase, index, count }),
   });
-
   if (result.kind !== 'file') return result;
-  let written: string | null = null;
-  if (result.bytes) {
-    const folder = new Directory(Paths.cache, WORK_FOLDER);
-    if (!folder.exists) folder.create({ intermediates: true, idempotent: true });
-    const target = new File(folder, `${++run}.pdf`);
-    if (target.exists) target.delete();
-    target.write(result.bytes);
-    written = target.uri;
-  }
   return {
     kind: 'file',
-    uri: written,
-    bytes: result.size,
+    bytes: result.bytes,
+    size: result.size,
     fits: result.fits,
     minBytes: result.minBytes,
     quality: qualityOfLevel(result.level),
     // Only when image-only pages fall below the readable ppi
     scanPpi: result.scanPpi !== null && result.scanPpi < READABLE_SCAN_PPI ? result.scanPpi : null,
+    level: result.level,
+    ppi: result.ppi,
   };
-}
-
-// A reduced file, once copied where it goes: no longer needed
-export function removeReduced(uri: string | null): void {
-  remove(uri);
 }

@@ -1219,9 +1219,7 @@
     "fileNotFound": "Soubor v telefonu nebyl nalezen."
   },
   "sendCompression": {
-    "tooBig": "Aby zůstal čitelný, má soubor {{size}} (zvolený limit: {{limit}}).",
-    "tooBigText": "S nezměněným textem nemůže soubor klesnout pod {{size}} (zvolený limit: {{limit}}).",
-    "lowPpi": "Drobný text nemusí být čitelný.",
+    "atMinimum": "Soubor má {{size}} (zvolený limit: {{limit}}): nejmenší možná velikost tohoto dokumentu.",
     "scanPpi": "Některé strany jsou jen obrázky (asi skeny) a mají teď asi {{ppi}} ppi: zkontroluj, že je drobný text stále čitelný."
   },
   "sendPreferences": {
@@ -1286,7 +1284,6 @@
       "minimumProgress": "Výpočet nejmenší velikosti: obrázek {{index}} z {{count}}…",
       "imageProgress": "Obrázek {{index}} z {{count}}…",
       "stop": "Přerušit",
-      "stopHint": "Odešle původní PDF",
       "underLimit": "PDF má už {{size}}, méně než {{limit}}: odešle se originál bez zmenšení.",
       "result": "Výsledek: {{size}} (originál: {{original}}).",
       "textKept": "Text zůstává beze změny, odlehčí se jen obrázky."
@@ -1298,7 +1295,7 @@
         "text": "Tento dokument nemůže s nezměněným textem klesnout pod {{size}}.",
         "nothingToSave": "Toto PDF nemá obrázky k odlehčení: nemůže klesnout pod {{size}}, velikost originálu.",
         "notReducible": "Toto PDF nelze bezpečně zmenšit (možná je chráněné nebo poškozené): zůstává originál, {{size}}.",
-        "legible": "Tento dokument nemůže klesnout pod {{size}} a zůstat čitelný."
+        "photos": "Tento dokument nemůže klesnout pod {{size}}."
       },
       "sendAt": "Odeslat s {{size}}",
       "cancelHint": "Zpět na Originál"
@@ -1307,8 +1304,6 @@
     "quality": {
       "high": "Vysoká kvalita",
       "good": "Dobrá kvalita",
-      "medium": "Střední kvalita",
-      "low": "Nízká kvalita",
       "reduced": "Snížená kvalita: zkontroluj, že je čitelná",
       "original": "Původní kvalita"
     },
@@ -1318,7 +1313,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Připravuji PDF…",
-    "progressRetry": "Zmenšuji fotky (pokus {{attempt}})…",
     "subtitle": "Připraveno {{date}} v Sottomano · {{documents}}",
     "subtitleWithTotal": "Připraveno {{date}} v Sottomano · {{documents}} · celkem {{total}}",
     "columns": {
@@ -1374,7 +1368,7 @@
     "prepare": "Připravit a odeslat",
     "unreachable": {
       "title": "Limit je nedosažitelný",
-      "message": "Balíček nemůže klesnout pod {{size}} a zůstat čitelný (zvolený limit: {{limit}})."
+      "message": "Balíček nemůže klesnout pod {{size}} (zvolený limit: {{limit}})."
     }
   },
   "trash": {

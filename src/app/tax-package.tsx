@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { announce } from '@/a11y/accessibility';
 import { AndroidBottomInset } from '@/components/android-bottom-inset';
 import { PrimaryButton } from '@/components/primary-button';
+import { SecondaryButton } from '@/components/secondary-button';
 import { Choice, Group, Row } from '@/components/grouped-list';
 import { Segmented } from '@/components/segmented';
 import { ThemedText } from '@/components/themed-text';
@@ -17,6 +18,7 @@ import { useI18n } from '@/i18n';
 import { formatBytes, loadSendPreferences, SIZE_LIMITS, sizeLimitLabel, type SizeLimit } from '@/send/send-preferences';
 import { emailFiles, saveToFiles, shareFiles } from '@/send/deliver';
 import type { PreparedFile } from '@/send/prepare';
+import { ReduceCancelled } from '@/send/reduce-pdf';
 import { buildYearPackages, loadTaxItems, taxYears, yearTitle } from '@/send/tax-package';
 import { chooseAction } from '@/utils/action-sheet';
 import { useThemedStyles } from '@/hooks/use-theme';
@@ -37,6 +39,8 @@ export default function TaxPackageScreen() {
   const { data: items } = useDbQuery((db) => loadTaxItems(db, id, year === ALL_YEARS ? null : year), [id, year]);
   const [limit, setLimit] = useState<SizeLimit>(() => loadSendPreferences().limit);
   const [progress, setProgress] = useState<string | null>(null);
+  const stopRef = useRef<AbortController | null>(null); // Interrompi, or leaving the screen
+  useEffect(() => () => stopRef.current?.abort(), []);
 
   const photos = items?.reduce((n, item) => n + item.files.filter((f) => f.kind === 'image').length, 0) ?? 0;
   const pdfs = items?.reduce((n, item) => n + item.files.filter((f) => f.kind === 'pdf').length, 0) ?? 0;
@@ -48,12 +52,26 @@ export default function TaxPackageScreen() {
   }, [progress]);
   const limitBytes = SIZE_LIMITS.find((l) => l.key === limit)?.bytes ?? null;
 
-  async function prepare() {
+  // `allowOverLimit`: the user chose "Invia a…" after a limit that can't be reached
+  async function prepare(allowOverLimit = false): Promise<void> {
     if (!items || !category) return;
+    const stop = new AbortController();
+    stopRef.current = stop;
     setProgress(t('taxPackageBuilder.progressFirst'));
     try {
-      const result = await buildYearPackages(items, category.name, limitBytes, setProgress);
+      const result = await buildYearPackages(items, category.name, {
+        limitBytes,
+        allowOverLimit,
+        signal: stop.signal,
+        onProgress: (text) => !stop.signal.aborted && setProgress(text),
+      });
       setProgress(null);
+      if (stop.signal.aborted) return; // Interrompi while the package was being built
+      // Over the limit even at the smallest: nothing is sent without asking
+      if (result.unreachable.length > 0 && limitBytes !== null) {
+        if (await confirmOverLimit(result.unreachable, limitBytes)) return prepare(true);
+        return;
+      }
       const label = year === ALL_YEARS ? category.name : yearTitle(category.name, year);
       const pdfs = result.years
         .map((y) =>
@@ -70,21 +88,19 @@ export default function TaxPackageScreen() {
           ? t('taxPackage.sentApart', { count: result.sentApart.length, titles: result.sentApart.join(', ') })
           : null,
       ].filter(Boolean);
-      // Over the limit even at the legibility floor: never sent without asking
-      const over = result.years.filter((y) => y.overLimit);
-      if (over.length > 0 && limitBytes !== null && !(await confirmOverLimit(over, limitBytes))) return;
       await deliver(result.files, label, [pdfs, ...notes].join('\n\n'));
     } catch (error) {
       setProgress(null);
+      if (error instanceof ReduceCancelled) return; // Interrompi
       Alert.alert(t('taxPackage.alerts.prepareFailed'), error instanceof Error ? error.message : String(error));
     }
   }
 
-  // "Limite non raggiungibile": the smallest legible size of each year over the limit, then
+  // "Limite non raggiungibile": the smallest size of each year over the limit, then
   // "Invia a 1,4 MB" or Annulla (VoiceOver reads the alert)
-  function confirmOverLimit(over: { year: number; bytes: number }[], limit: number): Promise<boolean> {
-    const largest = Math.max(...over.map((y) => y.bytes));
-    const lines = over.length > 1 ? over.map((y) => `${y.year}: ${formatBytes(y.bytes)}`).join('\n') + '\n\n' : '';
+  function confirmOverLimit(over: { year: number; minBytes: number }[], limit: number): Promise<boolean> {
+    const largest = Math.max(...over.map((y) => y.minBytes));
+    const lines = over.length > 1 ? over.map((y) => `${y.year}: ${formatBytes(y.minBytes)}`).join('\n') + '\n\n' : '';
     return new Promise((resolve) => {
       Alert.alert(
         t('taxPackage.unreachable.title'),
@@ -181,16 +197,19 @@ export default function TaxPackageScreen() {
         </View>
 
         {busy ? (
-          <WhiteCard style={styles.progress} accessible accessibilityLabel={progress} accessibilityState={{ busy }}>
-            <ActivityIndicator />
-            <ThemedText themeColor="textSecondary">{progress}</ThemedText>
-          </WhiteCard>
+          <>
+            <WhiteCard style={styles.progress} accessible accessibilityLabel={progress} accessibilityState={{ busy }}>
+              <ActivityIndicator />
+              <ThemedText themeColor="textSecondary">{progress}</ThemedText>
+            </WhiteCard>
+            <SecondaryButton label={t('send.pdfReduce.stop')} onPress={() => stopRef.current?.abort()} />
+          </>
         ) : (
           <PrimaryButton
             label={t('taxPackage.prepare')}
             symbol="square.and.arrow.up"
             disabled={!items?.length || !category}
-            onPress={prepare}
+            onPress={() => void prepare()}
           />
         )}
         <AndroidBottomInset />

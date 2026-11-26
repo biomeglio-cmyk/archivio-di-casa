@@ -770,7 +770,7 @@ export const newMemo = (): Memo => ({ sizes: new Map() });
 
 export type OptimizeResult =
   // bytes null = the original as it is; level -1 = only the lossless pass; level ≥ 16 = grayscale
-  | { kind: 'file'; bytes: Uint8Array | null; size: number; fits: boolean; minBytes: number; level: number; scanPpi: number | null }
+  | { kind: 'file'; bytes: Uint8Array | null; size: number; fits: boolean; minBytes: number; level: number; scanPpi: number | null; ppi: number | null; jpegQuality?: number }
   // Over the limit even at the smallest: nothing is made, the user decides
   | { kind: 'unreachable'; minBytes: number; nothingToSave: boolean }
   // A result did not open again with the same pages: the original stays
@@ -801,7 +801,7 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
   const baseIsOriginal = base === source;
   if (base.length <= limitBytes) {
     if (!baseIsOriginal && !(await validate(base, pages))) return { kind: 'unsafe' };
-    return { kind: 'file', bytes: baseIsOriginal ? null : base, size: base.length, fits: true, minBytes: base.length, level: -1, scanPpi: null };
+    return { kind: 'file', bytes: baseIsOriginal ? null : base, size: base.length, fits: true, minBytes: base.length, level: -1, scanPpi: null, ppi: null };
   }
 
   // 2. The images, from the lossless version
@@ -811,7 +811,7 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
   const asIs = () => ({ bytes: baseIsOriginal ? null : base, size: base.length });
   if (images.length === 0) {
     if (!options.allowOverLimit) return { kind: 'unreachable', minBytes: base.length, nothingToSave: true };
-    return { kind: 'file', ...asIs(), fits: false, minBytes: base.length, level: -1, scanPpi: null };
+    return { kind: 'file', ...asIs(), fits: false, minBytes: base.length, level: -1, scanPpi: null, ppi: null };
   }
 
   const built = new Map<string, Uint8Array>(); // this call only
@@ -846,8 +846,17 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
   const minBytes = Math.min(smallest.size, base.length);
   if (minBytes > limitBytes) {
     if (!options.allowOverLimit) return { kind: 'unreachable', minBytes, nothingToSave: false };
-    if (base.length <= smallest.size) return { kind: 'file', ...asIs(), fits: false, minBytes, level: -1, scanPpi: null };
-    return { kind: 'file', bytes: smallest.bytes, size: smallest.size, fits: false, minBytes, level: smallest.level + (smallest.gray ? LADDER.length : 0), scanPpi: scanPpi(analysis, smallest.level) };
+    if (base.length <= smallest.size) return { kind: 'file', ...asIs(), fits: false, minBytes, level: -1, scanPpi: null, ppi: null };
+    return {
+      kind: 'file',
+      bytes: smallest.bytes,
+      size: smallest.size,
+      fits: false,
+      minBytes,
+      level: smallest.level + (smallest.gray ? LADDER.length : 0),
+      scanPpi: scanPpi(analysis, smallest.level),
+      ppi: reachedPpi(images, smallest.level),
+    };
   }
 
   // 4. Binary search for the gentlest step that fits, in colour, then in grey
@@ -878,18 +887,42 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
   // 5. Leftover room spent on JPEG quality at the chosen geometry
   let chosen = built.get(keyOf(best, gray)) ?? (await make(best, gray, 'fit'));
   const [, q] = LADDER[best];
+  let jpegQuality = q;
   if (chosen.length < limitBytes * 0.97) {
     for (let q2 = Math.min(q + 20, 90); q2 > q; q2 -= 4) {
       const candidate = await make(best, gray, 'fit', q2);
       if (candidate.length <= limitBytes) {
         chosen = candidate;
+        jpegQuality = q2;
         break;
       }
     }
   }
-  if (chosen.length >= source.length) return { kind: 'file', bytes: null, size: source.length, fits: source.length <= limitBytes, minBytes, level: -1, scanPpi: null };
+  if (chosen.length >= source.length) return { kind: 'file', bytes: null, size: source.length, fits: source.length <= limitBytes, minBytes, level: -1, scanPpi: null, ppi: null };
   if (!(await validate(chosen, pages))) return { kind: 'unsafe' };
-  return { kind: 'file', bytes: chosen, size: chosen.length, fits: true, minBytes, level: best + (gray ? LADDER.length : 0), scanPpi: scanPpi(analysis, best) };
+  return {
+    kind: 'file',
+    bytes: chosen,
+    size: chosen.length,
+    fits: true,
+    minBytes,
+    level: best + (gray ? LADDER.length : 0),
+    scanPpi: scanPpi(analysis, best),
+    ppi: reachedPpi(images, best),
+    jpegQuality,
+  };
+}
+
+// The lowest ppi on the page of the reduced images at that step (null if none is drawn)
+function reachedPpi(images: Eligible[], level: number): number | null {
+  const [ppi, , rel] = LADDER[level];
+  let lowest = Infinity;
+  for (const { info } of images) {
+    const original = ppiOf(info);
+    if (!Number.isFinite(original)) continue;
+    lowest = Math.min(lowest, (original * outputSize(info, { ppi, rel }).width) / info.width);
+  }
+  return Number.isFinite(lowest) ? lowest : null;
 }
 
 // Legibility: an image filling most of a page with no real text on it is a scan; its ppi after

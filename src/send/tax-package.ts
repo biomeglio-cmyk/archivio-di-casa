@@ -1,16 +1,16 @@
 import { Directory, File, Paths } from 'expo-file-system';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 
 import { listDocumentFiles, listDocumentsByCategory } from '@/db/documents';
 import type { DocumentFile, DocumentListItem } from '@/db/types';
 import { t } from '@/i18n';
-import { compressToLimit, type LadderStep, type QualityLabel } from '@/send/compression';
+import { formatBytes } from '@/send/bytes';
 import { fileBaseName } from '@/send/file-name';
-import { imageSize, renderImage } from '@/send/images';
-import { A4_MM, MM_PER_INCH, printFormatFor, printedSizeMm, effectivePpi } from '@/send/physical-size';
+import { loadJpeg } from '@/send/photo-source';
+import { A4_MM, MM_PER_INCH, printFormatFor, printedSizeMm } from '@/send/physical-size';
 import type { PreparedFile } from '@/send/prepare';
+import { reducePdf, ReduceCancelled, type PdfQuality, type ReduceProgress, type ReduceResult } from '@/send/reduce-pdf';
 import { resolveDocumentFile } from '@/storage/document-files';
 import { formatDate, toISODate } from '@/utils/dates';
 import { formatEuro } from '@/utils/money';
@@ -19,8 +19,9 @@ import { formatEuro } from '@/utils/money';
 // page) and every document of the year, in date order: photos and imported PDFs together
 // (pdf-lib, pure JavaScript). A PDF that cannot be opened (password-protected or damaged) is
 // listed as "inviato a parte" and shared next to the main file, untouched.
-// Photos follow the size limit with the same ladder as "Invia"; imported PDFs are copied as
-// they are. Memory: one photo or one PDF at a time is read, embedded, then let go.
+// The package is built at full quality, then a size limit is reached with the same engine as
+// "Invia" (pdf/pdf-optimize.ts): photos and the images inside imported PDFs get lighter, text
+// stays the same. Over the limit even at the smallest, nothing is sent: the screen asks first.
 
 // The built-in key of "Spese 730" (its original icon): it survives a rename
 // A turn of the event loop: the screen can update between two heavy steps
@@ -69,31 +70,40 @@ export const yearTitle = (categoryName: string, year: number) => `${categoryName
 
 export type YearPackages = {
   files: PreparedFile[];
-  years: { year: number; pages: number; bytes: number; overLimit: boolean }[];
+  years: { year: number; pages: number; bytes: number }[];
   sentApart: string[];
   warnings: string[];
+  // Years whose package can't get under the limit: nothing is sent, the screen asks first
+  unreachable: { year: number; minBytes: number }[];
+};
+
+export type TaxBuildOptions = {
+  limitBytes: number | null; // null = "Originale"
+  allowOverLimit?: boolean; // the user chose "Invia a…" after the screen asked
+  signal?: AbortSignal; // Interrompi
+  onProgress?: (text: string) => void;
 };
 
 // "Tutti gli anni" (or one year): one PDF per year, each with its own index and total, then the
 // PDFs that could not be merged; all the files together for one delivery
-export async function buildYearPackages(
-  items: TaxItem[],
-  categoryName: string,
-  limitBytes: number | null,
-  onProgress?: (text: string) => void,
-): Promise<YearPackages> {
+export async function buildYearPackages(items: TaxItem[], categoryName: string, options: TaxBuildOptions): Promise<YearPackages> {
   const byYear = new Map<number, TaxItem[]>();
   for (const item of items) {
     const year = Number(item.date.slice(0, 4));
     byYear.set(year, [...(byYear.get(year) ?? []), item]);
   }
-  const result: YearPackages = { files: [], years: [], sentApart: [], warnings: [] };
+  const result: YearPackages = { files: [], years: [], sentApart: [], warnings: [], unreachable: [] };
   for (const year of [...byYear.keys()].sort((a, b) => b - a)) {
-    const built = await buildTaxPackage(byYear.get(year)!, yearTitle(categoryName, year), limitBytes, (text) =>
-      onProgress?.(byYear.size > 1 ? `${year}: ${text}` : text),
-    );
+    const built = await buildTaxPackage(byYear.get(year)!, yearTitle(categoryName, year), {
+      ...options,
+      onProgress: (text) => options.onProgress?.(byYear.size > 1 ? `${year}: ${text}` : text),
+    });
+    if (built.unreachable) {
+      result.unreachable.push({ year, minBytes: built.unreachable.minBytes });
+      continue;
+    }
     result.files.push(...built.files);
-    result.years.push({ year, pages: built.pages, bytes: built.bytes, overLimit: built.overLimit });
+    result.years.push({ year, pages: built.pages, bytes: built.bytes });
     result.sentApart.push(...built.sentApart);
     result.warnings.push(...built.warnings.map((w) => (byYear.size > 1 ? `${year}: ${w}` : w)));
   }
@@ -101,83 +111,89 @@ export async function buildYearPackages(
 }
 
 export type TaxPackage = {
-  files: PreparedFile[]; // the main PDF first, then the PDFs sent apart
+  files: PreparedFile[]; // the main PDF first, then the PDFs sent apart (none when unreachable)
   pages: number;
   bytes: number; // the main PDF
-  quality: QualityLabel | 'original';
+  quality: PdfQuality;
   sentApart: string[]; // titles of the documents whose PDF could not be merged
   warnings: string[];
-  // Over the limit even at the legibility floor: built, but the screen asks before sending it
-  overLimit: boolean;
+  unreachable: { minBytes: number } | null;
 };
 
-// One build, written to a file (never kept in memory between the attempts of the size ladder)
-type Built = { uri: string; pages: number; ppi: number; sentApart: Set<number> };
-
-// Builds the package; `limitBytes` null = "Originale" (photos at full size)
-export async function buildTaxPackage(
-  items: TaxItem[],
-  title: string, // "Spese 730 · 2025"
-  limitBytes: number | null,
-  onProgress?: (text: string) => void,
-): Promise<TaxPackage> {
-  const work = new Directory(Paths.cache, 'commercialista');
-  if (work.exists) work.delete();
-  work.create({ intermediates: true });
-
-  try {
-    let built: Built & { bytes: number };
-    let quality: QualityLabel | 'original' = 'original';
-    let overLimit = false;
-    const warnings: string[] = [];
-    let attempt = 0;
-    const render = async (step: LadderStep | null) => {
-      attempt++;
-      onProgress?.(attempt === 1 ? t('taxPackageBuilder.progressFirst') : t('taxPackageBuilder.progressRetry', { attempt }));
-      const result = await buildPdf(items, title, step, new File(work, `tentativo-${attempt}.pdf`));
-      return { ...result, bytes: new File(result.uri).size ?? 0 };
-    };
-
-    if (limitBytes === null) {
-      built = await render(null);
-    } else {
-      const compressed = await compressToLimit(render, limitBytes);
-      built = compressed.output;
-      quality = compressed.qualityLabel;
-      overLimit = !compressed.fits;
-      warnings.push(...compressed.warnings);
-    }
-
-    // The main PDF, then each PDF that could not be merged, with readable names
-    const output = new Directory(Paths.cache, OUTPUT_FOLDER);
-    if (!output.exists) output.create({ intermediates: true, idempotent: true });
-    // "Spese 730 – 2026.pdf": readable, as the accountant sees it (no characters iOS refuses)
-    const mainName = `${title.replace(/[\\/:*?"<>|]/g, '-')}.pdf`;
-    const main = new File(output, mainName);
-    if (main.exists) main.delete();
-    await new File(built.uri).copy(main);
-    const files: PreparedFile[] = [{ uri: main.uri, name: mainName, bytes: built.bytes }];
-
-    const sentApart: string[] = [];
-    for (const item of items) {
-      if (!built.sentApart.has(item.document.id)) continue;
-      sentApart.push(item.document.title);
-      for (const [index, pdf] of item.files.filter((f) => f.kind === 'pdf').entries()) {
-        const name = `${fileBaseName([item.document.title, index > 0 ? String(index + 1) : null])}.pdf`;
-        const target = new File(output, name);
-        if (target.exists) target.delete();
-        await resolveDocumentFile(pdf.path).copy(target);
-        files.push({ uri: target.uri, name, bytes: target.size ?? 0 });
-      }
-    }
-    return { files, pages: built.pages, bytes: built.bytes, quality, sentApart, warnings, overLimit };
-  } finally {
-    if (work.exists) work.delete();
-  }
+// The text of a step of the reduction, for the progress card
+function progressText(progress: ReduceProgress): string {
+  if (progress.phase === 'analyze') return t('send.pdfReduce.analyzing');
+  return t(progress.phase === 'minimum' ? 'send.pdfReduce.minimumProgress' : 'send.pdfReduce.imageProgress', {
+    index: progress.index,
+    count: progress.count,
+  });
 }
 
-// One full build at one ladder step (null = original size), saved to `target`
-async function buildPdf(items: TaxItem[], title: string, step: LadderStep | null, target: File): Promise<Built> {
+// Builds the package at full quality, then (with a limit) the same engine as "Invia": imported
+// PDFs inside the package are made lighter too, their text stays the same
+export async function buildTaxPackage(items: TaxItem[], title: string, options: TaxBuildOptions): Promise<TaxPackage> {
+  const { limitBytes } = options;
+  options.onProgress?.(t('taxPackageBuilder.progressFirst'));
+  const built = await buildPdf(items, title);
+  let main = built.bytes;
+  let quality: PdfQuality = 'original';
+  const warnings: string[] = [];
+  const atMinimum = (bytes: number, limit: number) => t('sendCompression.atMinimum', { size: formatBytes(bytes), limit: formatBytes(limit) });
+
+  if (limitBytes !== null && main.length > limitBytes) {
+    let result: ReduceResult;
+    try {
+      result = await reducePdf(main, `tax:${title}`, limitBytes, {
+        allowOverLimit: Boolean(options.allowOverLimit),
+        signal: options.signal,
+        onProgress: (progress) => options.onProgress?.(progressText(progress)),
+      });
+    } catch (error) {
+      if (error instanceof ReduceCancelled) throw error;
+      console.warn(`[tax] package not made lighter: ${String(error)}`);
+      result = { kind: 'unsafe' };
+    }
+    if (result.kind === 'unreachable' || (result.kind === 'unsafe' && !options.allowOverLimit)) {
+      const minBytes = result.kind === 'unreachable' ? result.minBytes : main.length;
+      return { files: [], pages: built.pages, bytes: 0, quality, sentApart: [], warnings: [], unreachable: { minBytes } };
+    }
+    if (result.kind === 'unsafe') warnings.push(atMinimum(main.length, limitBytes));
+    else {
+      if (result.bytes) main = result.bytes;
+      quality = result.quality;
+      if (!result.fits) warnings.push(atMinimum(result.size, limitBytes));
+      if (result.scanPpi !== null) warnings.push(t('sendCompression.scanPpi', { ppi: Math.round(result.scanPpi) }));
+    }
+  }
+
+  // The main PDF, then each PDF that could not be merged, with readable names
+  const output = new Directory(Paths.cache, OUTPUT_FOLDER);
+  if (!output.exists) output.create({ intermediates: true, idempotent: true });
+  // "Spese 730 – 2026.pdf": readable, as the accountant sees it (no characters iOS refuses)
+  const mainName = `${title.replace(/[\\/:*?"<>|]/g, '-')}.pdf`;
+  const target = new File(output, mainName);
+  if (target.exists) target.delete();
+  target.write(main);
+  const files: PreparedFile[] = [{ uri: target.uri, name: mainName, bytes: target.size ?? main.length }];
+
+  const sentApart: string[] = [];
+  for (const item of items) {
+    if (!built.sentApart.has(item.document.id)) continue;
+    sentApart.push(item.document.title);
+    for (const [index, pdf] of item.files.filter((f) => f.kind === 'pdf').entries()) {
+      const name = `${fileBaseName([item.document.title, index > 0 ? String(index + 1) : null])}.pdf`;
+      const apart = new File(output, name);
+      if (apart.exists) apart.delete();
+      await resolveDocumentFile(pdf.path).copy(apart);
+      files.push({ uri: apart.uri, name, bytes: apart.size ?? 0 });
+    }
+  }
+  return { files, pages: built.pages, bytes: files[0].bytes, quality, sentApart, warnings, unreachable: null };
+}
+
+// The whole package at full quality: photos as they are stored (re-encoded only when not an
+// upright JPEG), imported PDFs with their pages copied as they are
+async function buildPdf(items: TaxItem[], title: string): Promise<{ bytes: Uint8Array; pages: number; sentApart: Set<number> }> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
   pdf.setCreator('Sottomano');
@@ -186,7 +202,6 @@ async function buildPdf(items: TaxItem[], title: string, step: LadderStep | null
 
   const startPage = new Map<number, number>(); // document id → first page (1-based, index included)
   const sentApart = new Set<number>();
-  let ppi = Infinity;
   const indexPages = countIndexPages(items.length);
 
   for (const item of items) {
@@ -196,15 +211,9 @@ async function buildPdf(items: TaxItem[], title: string, step: LadderStep | null
 
     // Photos: one A4 page each, centered at their printed size
     for (const file of item.files.filter((f) => f.kind === 'image')) {
-      const uri = resolveDocumentFile(file.path).uri;
-      const size = await imageSize(uri);
-      const printed = printedSizeMm(format === 'card' ? 'card' : 'a4', size.width / size.height, false);
-      const image = step
-        ? await renderImage(uri, printed.width, step)
-        : await asJpeg(uri, size, printed.width); // "Originale": full size, as JPEG (HEIC/PNG too)
-      ppi = Math.min(ppi, image.ppi);
-      const jpeg = await pdf.embedJpg(await new File(image.uri).bytes());
-      new File(image.uri).delete(); // the rendered copy is not needed any more
+      const loaded = await loadJpeg(resolveDocumentFile(file.path).uri);
+      const printed = printedSizeMm(format === 'card' ? 'card' : 'a4', loaded.width / loaded.height, false);
+      const jpeg = await pdf.embedJpg(loaded.jpeg);
       const width = printed.width * PT_PER_MM;
       const height = printed.height * PT_PER_MM;
       pdf.addPage([PAGE.width, PAGE.height]).drawImage(jpeg, {
@@ -230,21 +239,12 @@ async function buildPdf(items: TaxItem[], title: string, step: LadderStep | null
 
   // The index, inserted in front now that every page number is known
   drawIndex(pdf, indexPages, items, title, startPage, sentApart, font, bold);
-
-  await target.write(await pdf.save({ useObjectStreams: true }));
-  return { uri: target.uri, pages: pdf.getPageCount(), ppi: ppi === Infinity ? 300 : ppi, sentApart };
+  return { bytes: await pdf.save({ useObjectStreams: true }), pages: pdf.getPageCount(), sentApart };
 }
 
 // Index rows per page are fixed, so the number of index pages is known before drawing them
 function countIndexPages(rows: number): number {
   return rows <= ROWS_FIRST_PAGE ? 1 : 1 + Math.ceil((rows - ROWS_FIRST_PAGE) / ROWS_OTHER_PAGES);
-}
-
-// "Originale": the photo at full size, re-encoded as JPEG only so pdf-lib can embed any format
-async function asJpeg(uri: string, size: { width: number; height: number }, printedWidthMm: number) {
-  const image = await ImageManipulator.manipulate(uri).renderAsync();
-  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.92 });
-  return { uri: saved.uri, ppi: effectivePpi(size.width, printedWidthMm) };
 }
 
 function drawIndex(

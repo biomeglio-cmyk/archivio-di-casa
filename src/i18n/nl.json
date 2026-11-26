@@ -1162,9 +1162,7 @@
     "fileNotFound": "Bestand niet gevonden op de telefoon."
   },
   "sendCompression": {
-    "tooBig": "Om leesbaar te blijven is het bestand {{size}} (gekozen limiet: {{limit}}).",
-    "tooBigText": "Met intacte tekst kan het bestand niet onder {{size}} komen (gekozen limiet: {{limit}}).",
-    "lowPpi": "Kleine tekst is misschien niet leesbaar.",
+    "atMinimum": "Het bestand is {{size}} (gekozen limiet: {{limit}}): het minimum voor dit document.",
     "scanPpi": "Sommige pagina’s zijn alleen afbeelding (waarschijnlijk scans) en zijn nu ongeveer {{ppi}} ppi: controleer of kleine tekst nog leesbaar is."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "Kleinste grootte berekenen: afbeelding {{index}} van {{count}}…",
       "imageProgress": "Afbeelding {{index}} van {{count}}…",
       "stop": "Stoppen",
-      "stopHint": "Verstuurt de originele PDF",
       "underLimit": "De PDF is al {{size}}, minder dan {{limit}}: het origineel wordt verstuurd, niet verkleind.",
       "result": "Resultaat: {{size}} (origineel: {{original}}).",
       "textKept": "De tekst blijft hetzelfde, alleen de afbeeldingen worden lichter."
@@ -1240,7 +1237,7 @@
         "text": "Dit document kan met intacte tekst niet onder {{size}} komen.",
         "nothingToSave": "Deze PDF heeft geen afbeeldingen om lichter te maken: hij kan niet onder {{size}} komen, de grootte van het origineel.",
         "notReducible": "Deze PDF kan niet veilig worden verkleind (misschien beveiligd of beschadigd): het origineel blijft, {{size}}.",
-        "legible": "Dit document kan niet onder {{size}} komen en leesbaar blijven."
+        "photos": "Dit document kan niet onder {{size}} komen."
       },
       "sendAt": "Versturen met {{size}}",
       "cancelHint": "Terug naar Origineel"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "Hoge kwaliteit",
       "good": "Goede kwaliteit",
-      "medium": "Gemiddelde kwaliteit",
-      "low": "Lage kwaliteit",
       "reduced": "Lagere kwaliteit: controleer of alles leesbaar blijft",
       "original": "Originele kwaliteit"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "PDF voorbereiden…",
-    "progressRetry": "Foto’s verkleinen (poging {{attempt}})…",
     "subtitle": "Gemaakt op {{date}} met Sottomano · {{documents}}",
     "subtitleWithTotal": "Gemaakt op {{date}} met Sottomano · {{documents}} · totaal {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Maak klaar en stuur",
     "unreachable": {
       "title": "Limiet niet haalbaar",
-      "message": "Het pakket kan niet onder {{size}} komen en leesbaar blijven (gekozen limiet: {{limit}})."
+      "message": "Het pakket kan niet onder {{size}} komen (gekozen limiet: {{limit}})."
     }
   },
   "trash": {

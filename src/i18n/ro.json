@@ -1219,9 +1219,7 @@
     "fileNotFound": "Fișierul nu a fost găsit pe telefon."
   },
   "sendCompression": {
-    "tooBig": "Ca să rămână lizibil, fișierul are {{size}} (limita aleasă: {{limit}}).",
-    "tooBigText": "Cu textul intact, fișierul nu poate coborî sub {{size}} (limita aleasă: {{limit}}).",
-    "lowPpi": "Textul mic s-ar putea să nu fie lizibil.",
+    "atMinimum": "Fișierul are {{size}} (limita aleasă: {{limit}}): minimul posibil pentru acest document.",
     "scanPpi": "Unele pagini sunt doar imagini (probabil scanări) și acum au aproximativ {{ppi}} ppi: verifică dacă textul mic se mai citește."
   },
   "sendPreferences": {
@@ -1286,7 +1284,6 @@
       "minimumProgress": "Se calculează dimensiunea minimă: imaginea {{index}} din {{count}}…",
       "imageProgress": "Imaginea {{index}} din {{count}}…",
       "stop": "Oprește",
-      "stopHint": "Trimite PDF-ul original",
       "underLimit": "PDF-ul are deja {{size}}, sub {{limit}}: se trimite originalul, fără reducere.",
       "result": "Rezultat: {{size}} (originalul are {{original}}).",
       "textKept": "Textul rămâne neschimbat, doar imaginile devin mai ușoare."
@@ -1298,7 +1295,7 @@
         "text": "Acest document nu poate coborî sub {{size}} cu textul intact.",
         "nothingToSave": "Acest PDF nu are imagini de ușurat: nu poate coborî sub {{size}}, dimensiunea originalului.",
         "notReducible": "Acest PDF nu poate fi redus în siguranță (poate e protejat sau deteriorat): rămâne originalul, {{size}}.",
-        "legible": "Acest document nu poate coborî sub {{size}} rămânând lizibil."
+        "photos": "Acest document nu poate coborî sub {{size}}."
       },
       "sendAt": "Trimite la {{size}}",
       "cancelHint": "Înapoi la Original"
@@ -1307,8 +1304,6 @@
     "quality": {
       "high": "Calitate înaltă",
       "good": "Calitate bună",
-      "medium": "Calitate medie",
-      "low": "Calitate scăzută",
       "reduced": "Calitate redusă: verifică dacă se citește bine",
       "original": "Calitate originală"
     },
@@ -1318,7 +1313,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Se pregătește PDF-ul…",
-    "progressRetry": "Se reduc pozele (încercarea {{attempt}})…",
     "subtitle": "Pregătit pe {{date}} cu Sottomano · {{documents}}",
     "subtitleWithTotal": "Pregătit pe {{date}} cu Sottomano · {{documents}} · total {{total}}",
     "columns": {
@@ -1374,7 +1368,7 @@
     "prepare": "Pregătește și trimite",
     "unreachable": {
       "title": "Limită imposibil de atins",
-      "message": "Pachetul nu poate coborî sub {{size}} rămânând lizibil (limita aleasă: {{limit}})."
+      "message": "Pachetul nu poate coborî sub {{size}} (limita aleasă: {{limit}})."
     }
   },
   "trash": {

@@ -1276,9 +1276,7 @@
     "fileNotFound": "Nie znaleziono pliku na telefonie."
   },
   "sendCompression": {
-    "tooBig": "Aby pozostał czytelny, plik ma {{size}} (wybrany limit: {{limit}}).",
-    "tooBigText": "Z nienaruszonym tekstem plik nie może zejść poniżej {{size}} (wybrany limit: {{limit}}).",
-    "lowPpi": "Drobny tekst może być nieczytelny.",
+    "atMinimum": "Plik ma {{size}} (wybrany limit: {{limit}}): to najmniejszy możliwy rozmiar tego dokumentu.",
     "scanPpi": "Niektóre strony to tylko obrazy (prawdopodobnie skany) i mają teraz około {{ppi}} ppi: sprawdź, czy mały tekst jest nadal czytelny."
   },
   "sendPreferences": {
@@ -1344,7 +1342,6 @@
       "minimumProgress": "Obliczanie minimalnego rozmiaru: obraz {{index}} z {{count}}…",
       "imageProgress": "Obraz {{index}} z {{count}}…",
       "stop": "Przerwij",
-      "stopHint": "Wysyła oryginalny PDF",
       "underLimit": "PDF ma już {{size}}, mniej niż {{limit}}: wysyłany jest oryginał, bez zmniejszania.",
       "result": "Wynik: {{size}} (oryginał: {{original}}).",
       "textKept": "Tekst pozostaje bez zmian, odchudzane są tylko obrazy."
@@ -1356,7 +1353,7 @@
         "text": "Ten dokument nie może zejść poniżej {{size}} z nienaruszonym tekstem.",
         "nothingToSave": "Ten PDF nie ma obrazów do odchudzenia: nie może zejść poniżej {{size}}, rozmiaru oryginału.",
         "notReducible": "Tego PDF nie da się bezpiecznie zmniejszyć (może jest chroniony lub uszkodzony): zostaje oryginał, {{size}}.",
-        "legible": "Ten dokument nie może zejść poniżej {{size}} i pozostać czytelny."
+        "photos": "Ten dokument nie może zejść poniżej {{size}}."
       },
       "sendAt": "Wyślij z {{size}}",
       "cancelHint": "Wróć do Oryginał"
@@ -1365,8 +1362,6 @@
     "quality": {
       "high": "Wysoka jakość",
       "good": "Dobra jakość",
-      "medium": "Średnia jakość",
-      "low": "Niska jakość",
       "reduced": "Obniżona jakość: sprawdź, czy da się przeczytać",
       "original": "Oryginalna jakość"
     },
@@ -1377,7 +1372,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Przygotowywanie PDF…",
-    "progressRetry": "Zmniejszanie zdjęć (próba {{attempt}})…",
     "subtitle": "Przygotowano {{date}} w Sottomano · {{documents}}",
     "subtitleWithTotal": "Przygotowano {{date}} w Sottomano · {{documents}} · razem {{total}}",
     "columns": {
@@ -1436,7 +1430,7 @@
     "prepare": "Przygotuj i wyślij",
     "unreachable": {
       "title": "Limit nieosiągalny",
-      "message": "Pakiet nie może zejść poniżej {{size}} i pozostać czytelny (wybrany limit: {{limit}})."
+      "message": "Pakiet nie może zejść poniżej {{size}} (wybrany limit: {{limit}})."
     }
   },
   "trash": {

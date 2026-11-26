@@ -1276,9 +1276,7 @@
     "fileNotFound": "Datoteke ni v telefonu."
   },
   "sendCompression": {
-    "tooBig": "Da ostane berljiva, ima datoteka {{size}} (izbrana omejitev: {{limit}}).",
-    "tooBigText": "Z nespremenjenim besedilom datoteka ne more pod {{size}} (izbrana omejitev: {{limit}}).",
-    "lowPpi": "Drobno besedilo morda ne bo berljivo.",
+    "atMinimum": "Datoteka ima {{size}} (izbrana omejitev: {{limit}}): to je najmanjša možna velikost tega dokumenta.",
     "scanPpi": "Nekatere strani so samo slike (verjetno skeni) in imajo zdaj približno {{ppi}} ppi: preveri, ali je drobno besedilo še berljivo."
   },
   "sendPreferences": {
@@ -1344,7 +1342,6 @@
       "minimumProgress": "Izračun najmanjše velikosti: slika {{index}} od {{count}} …",
       "imageProgress": "Slika {{index}} od {{count}} …",
       "stop": "Prekini",
-      "stopHint": "Pošlje izvirni PDF",
       "underLimit": "PDF ima že {{size}}, manj kot {{limit}}: pošlje se izvirnik, brez zmanjšanja.",
       "result": "Rezultat: {{size}} (izvirnik: {{original}}).",
       "textKept": "Besedilo ostane enako, olajšajo se samo slike."
@@ -1356,7 +1353,7 @@
         "text": "Ta dokument z nespremenjenim besedilom ne more pod {{size}}.",
         "nothingToSave": "Ta PDF nima slik za olajšanje: ne more pod {{size}}, velikost izvirnika.",
         "notReducible": "Tega PDF-ja ni mogoče varno zmanjšati (morda je zaščiten ali poškodovan): ostane izvirnik, {{size}}.",
-        "legible": "Ta dokument ne more pod {{size}} in ostati berljiv."
+        "photos": "Ta dokument ne more pod {{size}}."
       },
       "sendAt": "Pošlji z {{size}}",
       "cancelHint": "Nazaj na Izvirnik"
@@ -1365,8 +1362,6 @@
     "quality": {
       "high": "Visoka kakovost",
       "good": "Dobra kakovost",
-      "medium": "Srednja kakovost",
-      "low": "Nizka kakovost",
       "reduced": "Znižana kakovost: preveri, ali je še berljivo",
       "original": "Izvirna kakovost"
     },
@@ -1377,7 +1372,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Pripravljam PDF …",
-    "progressRetry": "Zmanjšujem fotografije ({{attempt}}. poskus) …",
     "subtitle": "Pripravljeno {{date}} s Sottomanom · {{documents}}",
     "subtitleWithTotal": "Pripravljeno {{date}} s Sottomanom · {{documents}} · skupaj {{total}}",
     "columns": {
@@ -1436,7 +1430,7 @@
     "prepare": "Pripravi in pošlji",
     "unreachable": {
       "title": "Omejitev ni dosegljiva",
-      "message": "Paket ne more pod {{size}} in ostati berljiv (izbrana omejitev: {{limit}})."
+      "message": "Paket ne more pod {{size}} (izbrana omejitev: {{limit}})."
     }
   },
   "trash": {

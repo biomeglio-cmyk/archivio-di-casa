@@ -1162,9 +1162,7 @@
     "fileNotFound": "Finner ikke filen på telefonen."
   },
   "sendCompression": {
-    "tooBig": "For å forbli lesbar er filen {{size}} (valgt grense: {{limit}}).",
-    "tooBigText": "Med teksten intakt kan filen ikke komme under {{size}} (valgt grense: {{limit}}).",
-    "lowPpi": "Liten tekst kan være vanskelig å lese.",
+    "atMinimum": "Filen er {{size}} (valgt grense: {{limit}}): det minste mulige for dette dokumentet.",
     "scanPpi": "Noen sider er bare bilder (trolig skanninger) og er nå på omtrent {{ppi}} ppi: sjekk at liten tekst fortsatt kan leses."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "Finner minste størrelse: bilde {{index}} av {{count}}…",
       "imageProgress": "Bilde {{index}} av {{count}}…",
       "stop": "Stopp",
-      "stopHint": "Sender den originale PDF-en",
       "underLimit": "PDF-en er allerede {{size}}, under {{limit}}: originalen sendes uten å bli gjort mindre.",
       "result": "Resultat: {{size}} (originalen er {{original}}).",
       "textKept": "Teksten forblir den samme, bare bildene gjøres lettere."
@@ -1240,7 +1237,7 @@
         "text": "Dette dokumentet kan ikke komme under {{size}} med teksten intakt.",
         "nothingToSave": "Denne PDF-en har ingen bilder å gjøre lettere: den kan ikke komme under {{size}}, originalens størrelse.",
         "notReducible": "Denne PDF-en kan ikke gjøres mindre på en trygg måte (den kan være beskyttet eller skadet): originalen beholdes, {{size}}.",
-        "legible": "Dette dokumentet kan ikke komme under {{size}} og forbli lesbart."
+        "photos": "Dette dokumentet kan ikke komme under {{size}}."
       },
       "sendAt": "Send med {{size}}",
       "cancelHint": "Tilbake til Original"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "Høy kvalitet",
       "good": "God kvalitet",
-      "medium": "Middels kvalitet",
-      "low": "Lav kvalitet",
       "reduced": "Redusert kvalitet: sjekk at det fortsatt kan leses",
       "original": "Originalkvalitet"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Klargjør PDF-en …",
-    "progressRetry": "Forminsker bildene (forsøk {{attempt}}) …",
     "subtitle": "Laget {{date}} med Sottomano · {{documents}}",
     "subtitleWithTotal": "Laget {{date}} med Sottomano · {{documents}} · totalt {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Klargjør og send",
     "unreachable": {
       "title": "Grensen kan ikke nås",
-      "message": "Pakken kan ikke komme under {{size}} og forbli lesbar (valgt grense: {{limit}})."
+      "message": "Pakken kan ikke komme under {{size}} (valgt grense: {{limit}})."
     }
   },
   "trash": {

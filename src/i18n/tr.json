@@ -1162,9 +1162,7 @@
     "fileNotFound": "Dosya telefonda bulunamadı."
   },
   "sendCompression": {
-    "tooBig": "Okunabilir kalması için dosya {{size}} (seçilen sınır: {{limit}}).",
-    "tooBigText": "Metin aynen korunursa dosya {{size}} altına inemez (seçilen sınır: {{limit}}).",
-    "lowPpi": "Küçük yazılar okunamayabilir.",
+    "atMinimum": "Dosya {{size}} (seçilen sınır: {{limit}}): bu belge için mümkün olan en küçük boyut.",
     "scanPpi": "Bazı sayfalar yalnızca resim (büyük olasılıkla tarama) ve artık yaklaşık {{ppi}} ppi: küçük yazıların hâlâ okunabildiğini kontrol et."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "En küçük boyut hesaplanıyor: resim {{index}}/{{count}}…",
       "imageProgress": "Resim {{index}}/{{count}}…",
       "stop": "Durdur",
-      "stopHint": "Orijinal PDF’i gönderir",
       "underLimit": "PDF zaten {{size}}, {{limit}} altında: orijinal küçültülmeden gönderilir.",
       "result": "Sonuç: {{size}} (orijinal: {{original}}).",
       "textKept": "Metin aynı kalır, yalnızca resimler hafifletilir."
@@ -1240,7 +1237,7 @@
         "text": "Bu belge, metin aynen korunarak {{size}} altına inemez.",
         "nothingToSave": "Bu PDF’te hafifletilecek resim yok: orijinalin boyutu olan {{size}} altına inemez.",
         "notReducible": "Bu PDF güvenli şekilde küçültülemiyor (korumalı veya bozuk olabilir): orijinal kalır, {{size}}.",
-        "legible": "Bu belge okunabilir kalarak {{size}} altına inemez."
+        "photos": "Bu belge {{size}} altına inemez."
       },
       "sendAt": "{{size}} ile gönder",
       "cancelHint": "Orijinal’e dön"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "Yüksek kalite",
       "good": "İyi kalite",
-      "medium": "Orta kalite",
-      "low": "Düşük kalite",
       "reduced": "Düşürülmüş kalite: okunabildiğini kontrol et",
       "original": "Orijinal kalite"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "PDF hazırlanıyor…",
-    "progressRetry": "Fotoğraflar küçültülüyor ({{attempt}}. deneme)…",
     "subtitle": "{{date}} tarihinde Sottomano ile hazırlandı · {{documents}}",
     "subtitleWithTotal": "{{date}} tarihinde Sottomano ile hazırlandı · {{documents}} · toplam {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Hazırla ve gönder",
     "unreachable": {
       "title": "Sınıra ulaşılamıyor",
-      "message": "Paket okunabilir kalarak {{size}} altına inemez (seçilen sınır: {{limit}})."
+      "message": "Paket {{size}} altına inemez (seçilen sınır: {{limit}})."
     }
   },
   "trash": {

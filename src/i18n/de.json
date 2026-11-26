@@ -1171,9 +1171,7 @@
     "fileNotFound_android": "Datei auf dem Smartphone nicht gefunden."
   },
   "sendCompression": {
-    "tooBig": "Damit sie lesbar bleibt, hat die Datei {{size}} (gewähltes Limit: {{limit}}).",
-    "tooBigText": "Mit unverändertem Text kann die Datei nicht unter {{size}} kommen (gewähltes Limit: {{limit}}).",
-    "lowPpi": "Kleiner Text ist eventuell nicht lesbar.",
+    "atMinimum": "Die Datei hat {{size}} (gewähltes Limit: {{limit}}): das Minimum für dieses Dokument.",
     "scanPpi": "Einige Seiten sind nur Bilder (wahrscheinlich Scans) und haben jetzt etwa {{ppi}} ppi: Prüfe, ob kleiner Text noch lesbar ist."
   },
   "sendPreferences": {
@@ -1237,7 +1235,6 @@
       "minimumProgress": "Kleinste Größe wird ermittelt: Bild {{index}} von {{count}} …",
       "imageProgress": "Bild {{index}} von {{count}} …",
       "stop": "Abbrechen",
-      "stopHint": "Sendet das Original-PDF",
       "underLimit": "Das PDF hat schon {{size}}, weniger als {{limit}}: Das Original wird unverkleinert gesendet.",
       "result": "Ergebnis: {{size}} (Original: {{original}}).",
       "textKept": "Der Text bleibt unverändert, nur die Bilder werden verkleinert."
@@ -1249,7 +1246,7 @@
         "text": "Dieses Dokument kann mit unverändertem Text nicht unter {{size}} kommen.",
         "nothingToSave": "Dieses PDF hat keine Bilder zum Verkleinern: Es kann nicht unter {{size}} kommen, die Größe des Originals.",
         "notReducible": "Dieses PDF lässt sich nicht sicher verkleinern (vielleicht geschützt oder beschädigt): Das Original bleibt, {{size}}.",
-        "legible": "Dieses Dokument kann nicht unter {{size}} kommen und lesbar bleiben."
+        "photos": "Dieses Dokument kann nicht unter {{size}} kommen."
       },
       "sendAt": "Mit {{size}} senden",
       "cancelHint": "Zurück zu Original"
@@ -1258,8 +1255,6 @@
     "quality": {
       "high": "Hohe Qualität",
       "good": "Gute Qualität",
-      "medium": "Mittlere Qualität",
-      "low": "Niedrige Qualität",
       "reduced": "Reduzierte Qualität: Prüfe, ob alles lesbar bleibt",
       "original": "Originalqualität"
     },
@@ -1268,7 +1263,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "PDF wird vorbereitet …",
-    "progressRetry": "Fotos werden verkleinert (Versuch {{attempt}}) …",
     "subtitle": "Erstellt am {{date}} mit Sottomano · {{documents}}",
     "subtitleWithTotal": "Erstellt am {{date}} mit Sottomano · {{documents}} · Summe {{total}}",
     "columns": {
@@ -1321,7 +1315,7 @@
     "prepare": "Vorbereiten und senden",
     "unreachable": {
       "title": "Limit nicht erreichbar",
-      "message": "Das Paket kann nicht unter {{size}} kommen und lesbar bleiben (gewähltes Limit: {{limit}})."
+      "message": "Das Paket kann nicht unter {{size}} kommen (gewähltes Limit: {{limit}})."
     }
   },
   "trash": {

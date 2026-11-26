@@ -47,6 +47,31 @@ async function photo(width, height, { cmyk = false, quality = 92 } = {}) {
   return new Uint8Array(await image.jpeg({ quality }).toBuffer());
 }
 
+// A phone scan of an A4 page of text: 2480 × 3508 px (300 ppi), off-white paper with grain, black
+// 10 pt text and a heading, JPEG 0.9 like the scanner's
+async function scanPhoto(seedValue) {
+  const W = 2480, H = 3508;
+  const words = 'il contribuente dichiara che i dati indicati nel presente modello sono veritieri e che le spese sostenute nel periodo di imposta ammontano a euro come risulta dalla documentazione allegata ai sensi dell articolo comma lettera del testo unico'.split(' ');
+  let s = seedValue * 7;
+  const lines = [];
+  for (let line = 0; line < 62; line++) {
+    let text = '';
+    while (text.length < 92) text += words[(s++ * 13) % words.length] + ' ';
+    lines.push(`<text x="236" y="${520 + line * 46}" font-family="Helvetica" font-size="40" fill="#1a1a1a">${text}</text>`);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#f4f1ea"/>` +
+    `<text x="236" y="380" font-family="Helvetica" font-weight="bold" font-size="72" fill="#111">Ricevuta n. ${seedValue} – Spese mediche 2025</text>${lines.join('')}</svg>`;
+  const { data } = await sharp(Buffer.from(svg)).raw().toBuffer({ resolveWithObject: true });
+  const grain = noise(W * H);
+  const channels = data.length / (W * H);
+  const rgb = Buffer.alloc(W * H * 3);
+  for (let i = 0; i < W * H; i++) {
+    const shade = (grain[i] % 13) - 6 - Math.round((Math.abs(i % W - W / 2) / W) * 18); // grain and a soft shadow at the sides
+    for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.max(0, Math.min(255, data[i * channels + c] + shade));
+  }
+  return new Uint8Array(await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90 }).toBuffer());
+}
+
 function addImage(doc, { filter, width, height, bytes, colorSpace = 'DeviceRGB', bits = 8, extra = {} }) {
   const dict = doc.context.obj({ Type: 'XObject', Subtype: 'Image', Width: width, Height: height, ColorSpace: colorSpace, BitsPerComponent: bits, Filter: filter, ...extra });
   return doc.context.register(PDFRawStream.of(dict, bytes));
@@ -284,7 +309,47 @@ async function test(name, body) {
     await assert.rejects(optimize.lossless(new Uint8Array(Buffer.from(text, 'latin1'))));
   });
 
+  // ---- Scans made in the app: A4 photos of text, as one PDF at full quality, then the engine ----
+  const photoPdf = require(ROOT + '/src/send/photo-pdf.ts');
+  const physical = require(ROOT + '/src/send/physical-size.ts');
+  const scanLines = [];
+  await test('scan-like documents (A4 photos of text): 1 page and 10 pages', async () => {
+    const page1 = await scanPhoto(1);
+    const one = await photoPdf.buildPhotoPdf([scanPage(page1)]);
+    const ten = await photoPdf.buildPhotoPdf(await Promise.all(Array.from({ length: 10 }, async (_, i) => scanPage(await scanPhoto(i + 1)))));
+    // The PDF of photos keeps the stored JPEG as it is (no re-encoding)
+    const [back] = await photoPdf.jpegsOfPages(one);
+    assert.deepStrictEqual(Buffer.from(back), Buffer.from(page1), 'the original JPEG inside');
+    for (const [label, source] of [['1 page', one], ['10 pages', ten]]) {
+      const memo = optimize.newMemo();
+      for (const limit of [200_000, 500_000, 1_000_000]) {
+        const r = await optimize.optimizeToLimit(source, limit, encode, { allowOverLimit: false, memo });
+        const kb = (b) => `${Math.round(b / 1000)} KB`;
+        scanLines.push(
+          r.kind === 'file'
+            ? `  ${label.padEnd(8)} (${kb(source.length)}) at ${kb(limit).padStart(7)}: ${kb(r.size).padStart(7)}, level ${r.level}, ${r.ppi === null ? 'original' : `${Math.round(r.ppi)} ppi`}, JPEG q ${r.jpegQuality ?? (r.level >= 0 ? optimize.LADDER[r.level % 16][1] : '-')}, ${optimize.qualityOfLevel(r.level)}`
+            : `  ${label.padEnd(8)} (${kb(source.length)}) at ${kb(limit).padStart(7)}: not reachable, minimum ${kb(r.minBytes)}`,
+        );
+        if (r.kind === 'file') {
+          assert.ok(r.size <= limit && r.size <= source.length, 'under the limit, never over the original');
+          // Uses the budget: close to the limit when it had to reduce
+          if (r.level >= 0) assert.ok(r.size > limit * 0.6, `uses the budget: ${r.size} of ${limit}`);
+        }
+        if (label === '1 page' && limit === 200_000) {
+          assert.strictEqual(r.kind, 'file');
+          assert.ok(['high', 'good'].includes(optimize.qualityOfLevel(r.level)), `a single A4 page at 200 KB is at least "buona": level ${r.level}`);
+        }
+      }
+    }
+  });
+  function scanPage(jpeg) {
+    const info = photoPdf.jpegInfo(jpeg);
+    const printed = physical.printedSizeMm('a4', info.width / info.height, false);
+    return { faces: [{ jpeg, widthMm: printed.width, heightMm: printed.height }] };
+  }
+
   console.log(results.join('\n'));
+  if (scanLines.length) console.log(scanLines.join('\n'));
   if (process.exitCode) console.log('\n✗ pdf optimize: failures');
   else console.log(`\n✓ pdf optimize: ${results.length} tests`);
 

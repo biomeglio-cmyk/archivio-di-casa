@@ -1162,9 +1162,7 @@
     "fileNotFound": "Fichier introuvable sur le téléphone."
   },
   "sendCompression": {
-    "tooBig": "Pour rester lisible, le fichier fait {{size}} (limite choisie : {{limit}}).",
-    "tooBigText": "Avec le texte intact, le fichier ne peut pas descendre sous {{size}} (limite choisie : {{limit}}).",
-    "lowPpi": "Les petits caractères risquent d’être illisibles.",
+    "atMinimum": "Le fichier fait {{size}} (limite choisie : {{limit}}) : c’est le minimum possible pour ce document.",
     "scanPpi": "Certaines pages ne sont que des images (probablement des scans) et sont maintenant à environ {{ppi}} ppi : vérifiez que les petits textes restent lisibles."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "Calcul du poids minimum : image {{index}} sur {{count}}…",
       "imageProgress": "Image {{index}} sur {{count}}…",
       "stop": "Arrêter",
-      "stopHint": "Envoie le PDF d’origine",
       "underLimit": "Le PDF fait déjà {{size}}, moins de {{limit}} : l’original est envoyé, sans réduction.",
       "result": "Résultat : {{size}} (l’original fait {{original}}).",
       "textKept": "Le texte reste identique, seules les images sont allégées."
@@ -1240,7 +1237,7 @@
         "text": "Ce document ne peut pas descendre sous {{size}} avec le texte intact.",
         "nothingToSave": "Ce PDF n’a pas d’images à alléger : il ne peut pas descendre sous {{size}}, le poids de l’original.",
         "notReducible": "Ce PDF ne peut pas être réduit sans risque (il est peut-être protégé ou endommagé) : l’original reste, {{size}}.",
-        "legible": "Ce document ne peut pas descendre sous {{size}} en restant lisible."
+        "photos": "Ce document ne peut pas descendre sous {{size}}."
       },
       "sendAt": "Envoyer à {{size}}",
       "cancelHint": "Revenir à Original"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "Haute qualité",
       "good": "Bonne qualité",
-      "medium": "Qualité moyenne",
-      "low": "Basse qualité",
       "reduced": "Qualité réduite : vérifiez que tout reste lisible",
       "original": "Qualité d’origine"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Préparation du PDF…",
-    "progressRetry": "Réduction des photos (tentative {{attempt}})…",
     "subtitle": "Préparé le {{date}} avec Sottomano · {{documents}}",
     "subtitleWithTotal": "Préparé le {{date}} avec Sottomano · {{documents}} · total {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Préparer et envoyer",
     "unreachable": {
       "title": "Limite impossible à atteindre",
-      "message": "Le dossier ne peut pas descendre sous {{size}} en restant lisible (limite choisie : {{limit}})."
+      "message": "Le dossier ne peut pas descendre sous {{size}} (limite choisie : {{limit}})."
     }
   },
   "trash": {

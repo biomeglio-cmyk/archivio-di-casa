@@ -1162,9 +1162,7 @@
     "fileNotFound": "A fájl nem található a telefonon."
   },
   "sendCompression": {
-    "tooBig": "Hogy olvasható maradjon, a fájl {{size}} (választott korlát: {{limit}}).",
-    "tooBigText": "Változatlan szöveggel a fájl nem lehet kisebb {{size}}-nál (választott korlát: {{limit}}).",
-    "lowPpi": "Az apró szöveg nem biztos, hogy olvasható lesz.",
+    "atMinimum": "A fájl {{size}} (választott korlát: {{limit}}): ez a dokumentum legkisebb lehetséges mérete.",
     "scanPpi": "Néhány oldal csak kép (valószínűleg szkennelés), és most nagyjából {{ppi}} ppi: ellenőrizd, hogy az apró szöveg olvasható-e még."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "A legkisebb méret számítása: {{index}}. kép / {{count}}…",
       "imageProgress": "{{index}}. kép / {{count}}…",
       "stop": "Leállítás",
-      "stopHint": "Az eredeti PDF-et küldi el",
       "underLimit": "A PDF már most {{size}}, kevesebb mint {{limit}}: az eredeti megy el, kicsinyítés nélkül.",
       "result": "Eredmény: {{size}} (eredeti: {{original}}).",
       "textKept": "A szöveg változatlan marad, csak a képek lesznek könnyebbek."
@@ -1240,7 +1237,7 @@
         "text": "Ez a dokumentum változatlan szöveggel nem lehet kisebb {{size}}-nál.",
         "nothingToSave": "Ebben a PDF-ben nincs könnyíthető kép: nem lehet kisebb {{size}}-nál, az eredeti méreténél.",
         "notReducible": "Ez a PDF nem kicsinyíthető biztonságosan (talán védett vagy sérült): az eredeti marad, {{size}}.",
-        "legible": "Ez a dokumentum nem lehet kisebb {{size}}-nál úgy, hogy olvasható maradjon."
+        "photos": "Ez a dokumentum nem lehet kisebb {{size}}-nál."
       },
       "sendAt": "Küldés {{size}} méretben",
       "cancelHint": "Vissza: Eredeti"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "Magas minőség",
       "good": "Jó minőség",
-      "medium": "Közepes minőség",
-      "low": "Alacsony minőség",
       "reduced": "Csökkentett minőség: ellenőrizd, hogy olvasható-e",
       "original": "Eredeti minőség"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "PDF előkészítése…",
-    "progressRetry": "Fotók kicsinyítése ({{attempt}}. próbálkozás)…",
     "subtitle": "Készült: {{date}}, Sottomano · {{documents}}",
     "subtitleWithTotal": "Készült: {{date}}, Sottomano · {{documents}} · összesen {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Előkészítés és küldés",
     "unreachable": {
       "title": "A korlát nem érhető el",
-      "message": "A csomag nem lehet kisebb {{size}}-nál úgy, hogy olvasható maradjon (választott korlát: {{limit}})."
+      "message": "A csomag nem lehet kisebb {{size}}-nál (választott korlát: {{limit}})."
     }
   },
   "trash": {

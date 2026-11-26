@@ -1162,9 +1162,7 @@
     "fileNotFound": "File not found on the phone."
   },
   "sendCompression": {
-    "tooBig": "To stay readable the file is {{size}} (chosen limit: {{limit}}).",
-    "tooBigText": "With its text intact the file can’t go below {{size}} (chosen limit: {{limit}}).",
-    "lowPpi": "Small text may not be readable.",
+    "atMinimum": "The file is {{size}} (chosen limit: {{limit}}): the smallest possible for this document.",
     "scanPpi": "Some pages are images only (probably scans) and are now at about {{ppi}} ppi: check that small text is still readable."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "Working out the smallest size: image {{index}} of {{count}}…",
       "imageProgress": "Image {{index}} of {{count}}…",
       "stop": "Stop",
-      "stopHint": "Sends the original PDF",
       "underLimit": "The PDF is already {{size}}, under {{limit}}: the original is sent, not reduced.",
       "result": "Result: {{size}} (the original is {{original}}).",
       "textKept": "The text stays the same; only the images are made lighter."
@@ -1240,7 +1237,7 @@
         "text": "This document can’t go below {{size}} with its text intact.",
         "nothingToSave": "This PDF has no images to make lighter: it can’t go below {{size}}, the size of the original.",
         "notReducible": "This PDF can’t be reduced safely (it may be protected or damaged): the original stays, {{size}}.",
-        "legible": "This document can’t go below {{size}} and stay readable."
+        "photos": "This document can’t go below {{size}}."
       },
       "sendAt": "Send at {{size}}",
       "cancelHint": "Back to Original"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "High quality",
       "good": "Good quality",
-      "medium": "Medium quality",
-      "low": "Low quality",
       "reduced": "Reduced quality: check that it is still readable",
       "original": "Original quality"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Preparing the PDF…",
-    "progressRetry": "Reducing the photos (attempt {{attempt}})…",
     "subtitle": "Prepared on {{date}} with Sottomano · {{documents}}",
     "subtitleWithTotal": "Prepared on {{date}} with Sottomano · {{documents}} · total {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Prepare and send",
     "unreachable": {
       "title": "Limit not reachable",
-      "message": "The package can’t go below {{size}} and stay readable (chosen limit: {{limit}})."
+      "message": "The package can’t go below {{size}} (chosen limit: {{limit}})."
     }
   },
   "trash": {

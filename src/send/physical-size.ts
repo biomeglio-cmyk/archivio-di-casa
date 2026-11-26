@@ -1,4 +1,4 @@
-// Physical size of a document on paper, used to turn pixels into effective ppi.
+// Physical size of a document on paper: where each photo goes on the page (and so its ppi).
 // ID-1 cards (Documenti, Tessere e card) are 85.6 × 54 mm; everything else is placed on an A4 page.
 
 import type { Category } from '@/db/types';
@@ -32,14 +32,4 @@ export function printedSizeMm(format: PrintFormat, aspect: number, sharedPage: b
   const box = faceBox(format, sharedPage);
   const width = Math.min(box.width, box.height * aspect);
   return { width, height: width / aspect };
-}
-
-// Effective pixels per inch of an image printed this wide
-export function effectivePpi(pixelWidth: number, printedWidthMm: number): number {
-  return pixelWidth / (printedWidthMm / MM_PER_INCH);
-}
-
-// Largest pixel width allowed by a ppi limit for this printed width
-export function maxPixelWidth(maxPpi: number, printedWidthMm: number): number {
-  return Math.round(maxPpi * (printedWidthMm / MM_PER_INCH));
 }

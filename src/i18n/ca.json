@@ -1162,9 +1162,7 @@
     "fileNotFound": "No es troba el fitxer al telèfon."
   },
   "sendCompression": {
-    "tooBig": "Per continuar sent llegible, el fitxer pesa {{size}} (límit triat: {{limit}}).",
-    "tooBigText": "Amb el text intacte, el fitxer no pot baixar de {{size}} (límit triat: {{limit}}).",
-    "lowPpi": "Potser el text petit no es llegirà bé.",
+    "atMinimum": "El fitxer pesa {{size}} (límit triat: {{limit}}): és el mínim possible per a aquest document.",
     "scanPpi": "Algunes pàgines són només imatge (probablement escanejos) i ara són a uns {{ppi}} ppi: comprova que el text petit encara es llegeixi."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "Calculant el pes mínim: imatge {{index}} de {{count}}…",
       "imageProgress": "Imatge {{index}} de {{count}}…",
       "stop": "Atura",
-      "stopHint": "Envia el PDF original",
       "underLimit": "El PDF ja pesa {{size}}, menys de {{limit}}: s’envia l’original, sense reduir-lo.",
       "result": "Resultat: {{size}} (l’original pesa {{original}}).",
       "textKept": "El text no canvia, només s’alleugereixen les imatges."
@@ -1240,7 +1237,7 @@
         "text": "Aquest document no pot baixar de {{size}} amb el text intacte.",
         "nothingToSave": "Aquest PDF no té imatges per alleugerir: no pot baixar de {{size}}, el pes de l’original.",
         "notReducible": "Aquest PDF no es pot reduir de manera segura (potser està protegit o malmès): es queda l’original, {{size}}.",
-        "legible": "Aquest document no pot baixar de {{size}} i continuar sent llegible."
+        "photos": "Aquest document no pot baixar de {{size}}."
       },
       "sendAt": "Envia amb {{size}}",
       "cancelHint": "Torna a Original"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "Qualitat alta",
       "good": "Qualitat bona",
-      "medium": "Qualitat mitjana",
-      "low": "Qualitat baixa",
       "reduced": "Qualitat reduïda: comprova que es llegeixi bé",
       "original": "Qualitat original"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "S’està preparant el PDF…",
-    "progressRetry": "S’estan reduint les fotos (intent {{attempt}})…",
     "subtitle": "Preparat el {{date}} amb Sottomano · {{documents}}",
     "subtitleWithTotal": "Preparat el {{date}} amb Sottomano · {{documents}} · total {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Preparar i enviar",
     "unreachable": {
       "title": "Límit no assolible",
-      "message": "El paquet no pot baixar de {{size}} i continuar sent llegible (límit triat: {{limit}})."
+      "message": "El paquet no pot baixar de {{size}} (límit triat: {{limit}})."
     }
   },
   "trash": {

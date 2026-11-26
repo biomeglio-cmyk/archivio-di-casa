@@ -126,7 +126,7 @@ export async function printFiles(files: PreparedFile[]): Promise<void> {
     return;
   }
   // Android prints the HTML with no access to local files (file:// images come out blank): there
-  // the photos go inline as base64, like in buildPdf. They are the prepared JPEGs, already reduced.
+  // the photos go inline as base64. They are the prepared JPEGs, already reduced.
   const sources = await Promise.all(
     files.map(async (f) => (Platform.OS === 'android' ? `data:image/jpeg;base64,${await new File(f.uri).base64()}` : f.uri)),
   );

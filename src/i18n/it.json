@@ -1162,9 +1162,7 @@
     "fileNotFound": "File non trovato sul telefono."
   },
   "sendCompression": {
-    "tooBig": "Per restare leggibile il file pesa {{size}} (limite scelto: {{limit}}).",
-    "tooBigText": "Con il testo intatto il file non può scendere sotto {{size}} (limite scelto: {{limit}}).",
-    "lowPpi": "Il testo piccolo potrebbe non essere leggibile.",
+    "atMinimum": "Il file pesa {{size}} (limite scelto: {{limit}}): è il minimo possibile per questo documento.",
     "scanPpi": "Alcune pagine sono solo immagine (probabilmente scansioni) e ora sono a circa {{ppi}} ppi: controlla che il testo piccolo sia ancora leggibile."
   },
   "sendPreferences": {
@@ -1228,7 +1226,6 @@
       "minimumProgress": "Calcolo del peso minimo: immagine {{index}} di {{count}}…",
       "imageProgress": "Immagine {{index}} di {{count}}…",
       "stop": "Interrompi",
-      "stopHint": "Invia il PDF originale",
       "underLimit": "Il PDF pesa già {{size}}, meno di {{limit}}: viene inviato l’originale, senza ridurlo.",
       "result": "Risultato: {{size}} (l’originale pesa {{original}}).",
       "textKept": "Il testo resta invariato, vengono alleggerite solo le immagini."
@@ -1240,7 +1237,7 @@
         "text": "Questo documento non può scendere sotto {{size}} con il testo intatto.",
         "nothingToSave": "Questo PDF non ha immagini da alleggerire: non può scendere sotto {{size}}, il peso dell’originale.",
         "notReducible": "Questo PDF non si può ridurre in modo sicuro (forse è protetto o danneggiato): resta l’originale, {{size}}.",
-        "legible": "Questo documento non può scendere sotto {{size}} restando leggibile."
+        "photos": "Questo documento non può scendere sotto {{size}}."
       },
       "sendAt": "Invia a {{size}}",
       "cancelHint": "Torna a Originale"
@@ -1249,8 +1246,6 @@
     "quality": {
       "high": "Qualità alta",
       "good": "Qualità buona",
-      "medium": "Qualità media",
-      "low": "Qualità bassa",
       "reduced": "Qualità ridotta: controlla che si legga bene",
       "original": "Qualità originale"
     },
@@ -1259,7 +1254,6 @@
   },
   "taxPackageBuilder": {
     "progressFirst": "Preparo il PDF…",
-    "progressRetry": "Riduco le foto (tentativo {{attempt}})…",
     "subtitle": "Preparato il {{date}} con Sottomano · {{documents}}",
     "subtitleWithTotal": "Preparato il {{date}} con Sottomano · {{documents}} · totale {{total}}",
     "columns": {
@@ -1312,7 +1306,7 @@
     "prepare": "Prepara e invia",
     "unreachable": {
       "title": "Limite non raggiungibile",
-      "message": "Il pacchetto non può scendere sotto {{size}} restando leggibile (limite scelto: {{limit}})."
+      "message": "Il pacchetto non può scendere sotto {{size}} (limite scelto: {{limit}})."
     }
   },
   "trash": {

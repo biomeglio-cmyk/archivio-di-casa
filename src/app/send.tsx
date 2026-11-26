@@ -24,7 +24,7 @@ import { usesFrontBack } from '@/utils/page-labels';
 import { fileBaseName } from '@/send/file-name';
 import { imageSize } from '@/send/images';
 import { loadSendItems, type SendItem } from '@/send/load';
-import type { ReduceProgress } from '@/send/imported-pdf';
+import type { ReduceProgress } from '@/send/reduce-pdf';
 import { prepareSend, ReduceCancelled, type PreparedSend, type SendFormat } from '@/send/prepare';
 import {
   formatBytes,
@@ -165,8 +165,8 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
     };
   }, [key, items, format, together, limit.bytes, allowOverLimit, baseName, needsComposer, aspects]);
 
-  // "Immagine 4 di 27…" while an imported PDF is made lighter (only for the options shown)
-  const reducing = busy && importedPdf && limit.bytes !== null && progress?.key === key ? progress : null;
+  // "Immagine 4 di 27…" while a document is made lighter (only for the options shown)
+  const reducing = busy && limit.bytes !== null && progress?.key === key ? progress : null;
 
   function chooseLimit(next: SizeLimit) {
     if (importedPdf) setPdfLimit(next);
@@ -374,14 +374,8 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
       ) : (
         prepared && limit.bytes !== null && <QualityRow quality={prepared.quality} />
       )}
-      {importedPdf && !unreachable && (
-        <ImportedPdfInfo
-          prepared={prepared}
-          limitLabel={sizeLimitLabel(limit)}
-          reducing={reducing}
-          onStop={cancelLimit}
-        />
-      )}
+      {reducing && <ReduceProgressBox progress={reducing} onStop={cancelLimit} />}
+      {importedPdf && !unreachable && !reducing && <ImportedPdfInfo prepared={prepared} limitLabel={sizeLimitLabel(limit)} />}
       {multi && (
         <Text style={styles.small}>{t('send.severalInfo')}</Text>
       )}
@@ -435,10 +429,8 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
 // colour alone)
 const QUALITY_SYMBOL: Record<PreparedSend['quality'], SFSymbol> = {
   original: 'checkmark.seal',
-  high: 'checkmark.seal',
-  good: 'checkmark.circle',
-  medium: 'circle.lefthalf.filled',
-  low: 'exclamationmark.triangle',
+  high: 'checkmark.circle',
+  good: 'circle.lefthalf.filled',
   reduced: 'exclamationmark.triangle',
 };
 
@@ -487,38 +479,37 @@ function Unreachable({ title, text, sendLabel, onSend, onCancel }: {
 
 // Under "Peso massimo" for an imported PDF: what will go, or the progress of the reduction with
 // Interrompi (back to the original)
-function ImportedPdfInfo({ prepared, limitLabel, reducing, onStop }: {
-  prepared: PreparedSend | undefined;
-  limitLabel: string;
-  reducing: ReduceProgress | null;
-  onStop: () => void;
-}) {
+// The progress of a reduction to a limit ("Immagine 4 di 27…") with Interrompi (back to Originale)
+function ReduceProgressBox({ progress, onStop }: { progress: ReduceProgress; onStop: () => void }) {
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
-  if (reducing) {
-    const text =
-      reducing.phase === 'analyze'
-        ? t('send.pdfReduce.analyzing')
-        : t(reducing.phase === 'minimum' ? 'send.pdfReduce.minimumProgress' : 'send.pdfReduce.imageProgress', {
-            index: reducing.index,
-            count: reducing.count,
-          });
-    return (
-      <View style={styles.reduceBox}>
-        <View style={styles.metaRow} accessible accessibilityLabel={text} accessibilityState={{ busy: true }}>
-          <ActivityIndicator size="small" />
-          <Text style={styles.reduceText}>{text}</Text>
-        </View>
-        <Pressable
-          onPress={onStop}
-          accessibilityRole="button"
-          accessibilityHint={t('send.pdfReduce.stopHint')}
-          style={({ pressed }) => [styles.stop, pressed && styles.dimmed]}>
-          <Text style={styles.stopText}>{t('send.pdfReduce.stop')}</Text>
-        </Pressable>
+  const text =
+    progress.phase === 'analyze'
+      ? t('send.pdfReduce.analyzing')
+      : t(progress.phase === 'minimum' ? 'send.pdfReduce.minimumProgress' : 'send.pdfReduce.imageProgress', {
+          index: progress.index,
+          count: progress.count,
+        });
+  return (
+    <View style={styles.reduceBox}>
+      <View style={styles.metaRow} accessible accessibilityLabel={text} accessibilityState={{ busy: true }}>
+        <ActivityIndicator size="small" />
+        <Text style={styles.reduceText}>{text}</Text>
       </View>
-    );
-  }
+      <Pressable
+        onPress={onStop}
+        accessibilityRole="button"
+        accessibilityHint={t('send.limit.cancelHint')}
+        style={({ pressed }) => [styles.stop, pressed && styles.dimmed]}>
+        <Text style={styles.stopText}>{t('send.pdfReduce.stop')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function ImportedPdfInfo({ prepared, limitLabel }: { prepared: PreparedSend | undefined; limitLabel: string }) {
+  const { t } = useI18n();
+  const styles = useThemedStyles(makeStyles);
   const pdf = prepared?.pdf;
   if (!pdf) return null;
   if (pdf.outcome === 'underLimit') {

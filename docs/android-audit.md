@@ -58,6 +58,18 @@ Legend:
   - blob: worker creation in a page loaded from `source={{ html }}` (opaque origin);
   - that a 1×1, `opacity: 0` WebView keeps running timers (we already avoid `requestAnimationFrame`);
   - memory with the ~4 MB of injected pdf.js and fonts on low-end phones.
+- **Update (first release APK):** the opaque-origin worker was the failure. Pages stayed white with an endless spinner. Reproduced in desktop Chrome under a sandboxed (opaque) origin: the module Worker from a `blob:` URL fires a bare `error`, pdf.js (given a `workerPort`) never answers, and every open times out. The cover images queue in front of Visualizza, so the wait looked endless. The page also retried a failed page forever.
+  - **Fixed on Android** (`pdf-renderer.tsx` `BOOT_OPTIONS`):
+    - pdf.js runs on the page with no Worker, through `globalThis.pdfjsWorker`;
+    - the page gets a real https `baseUrl`;
+    - no ImageDecoder or OffscreenCanvas;
+    - pages are capped at 5 MP and 4096 px a side;
+    - scripts and JPEGs travel in 256 KB parts.
+  - **Safety nets on both platforms:**
+    - pdf.js errors and warnings go to the RN log (`adb logcat -s ReactNativeJS`, prefix `[pdf`);
+    - a 90 s open limit;
+    - a page that fails twice shows a message with "Apri con un'altra app".
+  - **iOS keeps its Worker.**
 - ❌ `onContentProcessDidTerminate` is iOS-only (`pdf-renderer.tsx:238`). Android needs **`onRenderProcessGone`** with the same `reset()` + remount. Otherwise a killed renderer makes every PDF time out until the next launch.
 
 ### PDF fallback viewer in Visualizza — ❌

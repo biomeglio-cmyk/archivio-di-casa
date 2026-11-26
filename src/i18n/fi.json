@@ -541,7 +541,10 @@
     "zoomOut": "Loitonna",
     "zoomIn": "Lähennä",
     "pageShort": "Sivu {{number}}/{{total}}",
-    "openWith": "Avaa sovelluksessa…"
+    "openWith": "Avaa sovelluksessa…",
+    "pdfNotShown": "Tätä PDF-tiedostoa ei voi näyttää tässä.",
+    "pageNotShown": "Tätä sivua ei voi näyttää tässä.",
+    "openWithOtherApp": "Avaa toisessa apissa"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} sivu",

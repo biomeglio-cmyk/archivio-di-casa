@@ -544,7 +544,10 @@
     "zoomOut": "Verkleinern",
     "zoomIn": "Vergrößern",
     "pageShort": "Seite {{number}} von {{total}}",
-    "openWith": "Öffnen mit …"
+    "openWith": "Öffnen mit …",
+    "pdfNotShown": "Dieses PDF kann hier nicht angezeigt werden.",
+    "pageNotShown": "Diese Seite kann hier nicht angezeigt werden.",
+    "openWithOtherApp": "In anderer App öffnen"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} Seite",

@@ -541,7 +541,10 @@
     "zoomOut": "Uzaklaştır",
     "zoomIn": "Yakınlaştır",
     "pageShort": "Sayfa {{number}}/{{total}}",
-    "openWith": "Şununla aç…"
+    "openWith": "Şununla aç…",
+    "pdfNotShown": "Bu PDF burada gösterilemiyor.",
+    "pageNotShown": "Bu sayfa burada gösterilemiyor.",
+    "openWithOtherApp": "Başka bir uygulamada aç"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} sayfa",

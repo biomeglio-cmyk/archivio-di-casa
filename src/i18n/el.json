@@ -541,7 +541,10 @@
     "zoomOut": "Σμίκρυνση",
     "zoomIn": "Μεγέθυνση",
     "pageShort": "Σελ. {{number}} από {{total}}",
-    "openWith": "Άνοιγμα με…"
+    "openWith": "Άνοιγμα με…",
+    "pdfNotShown": "Αυτό το PDF δεν μπορεί να εμφανιστεί εδώ.",
+    "pageNotShown": "Αυτή η σελίδα δεν μπορεί να εμφανιστεί εδώ.",
+    "openWithOtherApp": "Άνοιγμα σε άλλη εφαρμογή"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} σελίδα",

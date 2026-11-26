@@ -541,7 +541,10 @@
     "zoomOut": "Zoom uit",
     "zoomIn": "Zoom in",
     "pageShort": "Pagina {{number}} van {{total}}",
-    "openWith": "Open met…"
+    "openWith": "Open met…",
+    "pdfNotShown": "Deze pdf kan hier niet worden getoond.",
+    "pageNotShown": "Deze pagina kan hier niet worden getoond.",
+    "openWithOtherApp": "Open in andere app"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} pagina",

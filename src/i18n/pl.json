@@ -595,7 +595,10 @@
     "zoomOut": "Pomniejsz",
     "zoomIn": "Powiększ",
     "pageShort": "Str. {{number}} z {{total}}",
-    "openWith": "Otwórz w…"
+    "openWith": "Otwórz w…",
+    "pdfNotShown": "Nie można tu wyświetlić tego pliku PDF.",
+    "pageNotShown": "Nie można tu wyświetlić tej strony.",
+    "openWithOtherApp": "Otwórz w innej aplikacji"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} strona",

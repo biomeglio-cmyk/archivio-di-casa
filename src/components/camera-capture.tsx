@@ -7,6 +7,8 @@ import { useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useBottomInset } from '@/hooks/use-bottom-inset';
+
 import { announce } from '@/a11y/accessibility';
 import { Text } from '@/components/text';
 import { cropToGuideFrame } from '@/capture/crop-photo';
@@ -45,6 +47,7 @@ function CameraCaptureContent({ onDone, onCancel }: Props) {
   const cameraRef = useRef<CameraView>(null);
   const picture = useLargestPictureSize(cameraRef); // full sensor resolution, not the preview size
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: never under the navigation buttons
   const { width, height } = useWindowDimensions();
   const frame = guideFrameRect(width, height);
 
@@ -90,7 +93,7 @@ function CameraCaptureContent({ onDone, onCancel }: Props) {
 
   if (!permission.granted) {
     return (
-      <View style={[styles.screen, styles.centered, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <View style={[styles.screen, styles.centered, { paddingTop: insets.top, paddingBottom: bottomInset }]}>
         <Icon name="camera" tintColor="#FFFFFF" size={44} accessibilityElementsHidden />
         <Text style={styles.permissionTitle}>{t('cameraCapture.permissionTitle')}</Text>
         <Text style={styles.permissionText}>{t('cameraCapture.permissionText')}</Text>
@@ -126,7 +129,7 @@ function CameraCaptureContent({ onDone, onCancel }: Props) {
             {pageNumber === 1 ? t('cameraCapture.readable') : t('cameraCapture.pageReadable', { number: pageNumber })}
           </Text>
         </View>
-        <View style={[styles.previewBar, { paddingBottom: insets.bottom + 16 }]}>
+        <View style={[styles.previewBar, { paddingBottom: bottomInset + 16 }]}>
           <Pressable style={styles.secondaryButton} onPress={() => setPreviewUri(null)} accessibilityRole="button">
             <Text style={styles.secondaryLabel}>{t('cameraCapture.retake')}</Text>
           </Pressable>
@@ -176,7 +179,7 @@ function CameraCaptureContent({ onDone, onCancel }: Props) {
         </Text>
       </View>
 
-      <View style={[styles.cameraBar, { paddingBottom: insets.bottom + 24 }]}>
+      <View style={[styles.cameraBar, { paddingBottom: bottomInset + 24 }]}>
         <View style={styles.sideSlot} />
         <Pressable
           onPress={shoot}

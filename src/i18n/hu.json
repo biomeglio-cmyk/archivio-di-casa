@@ -541,7 +541,10 @@
     "zoomOut": "Kicsinyítés",
     "zoomIn": "Nagyítás",
     "pageShort": "{{number}} / {{total}}",
-    "openWith": "Megnyitás ezzel…"
+    "openWith": "Megnyitás ezzel…",
+    "pdfNotShown": "Ez a PDF itt nem jeleníthető meg.",
+    "pageNotShown": "Ez az oldal itt nem jeleníthető meg.",
+    "openWithOtherApp": "Megnyitás másik appban"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} oldal",

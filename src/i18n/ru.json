@@ -568,7 +568,10 @@
     "zoomOut": "Уменьшить",
     "zoomIn": "Увеличить",
     "pageShort": "Стр. {{number}} из {{total}}",
-    "openWith": "Открыть в…"
+    "openWith": "Открыть в…",
+    "pdfNotShown": "Этот PDF нельзя показать здесь.",
+    "pageNotShown": "Эту страницу нельзя показать здесь.",
+    "openWithOtherApp": "Открыть в другом приложении"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} страница",

@@ -3,11 +3,19 @@
 // started from blob: URLs. The app calls the functions below with injected JavaScript; the page
 // answers with postMessage (JSON):
 //   __file(name, base64)                      a font or decoder pdf.js may ask for
-//   __boot(librarySource, workerSource)       → { type: 'ready' } | { type: 'bootError', message }
+//   __source(name, part)                      Android: pdf.js ('library', 'worker') in parts
+//   __boot(librarySource, workerSource, options) → { type: 'ready' } | { type: 'bootError', message }
 //   __chunk(id, base64Part)                   the PDF arrives in parts (big files)
 //   __open(id)                                → { type: 'opened', id, pages } | { type: 'openError', id, reason }
-//   __render(id, job, page, width, quality)   → { type: 'page', id, job, data, width, height } | { type: 'renderError', id, job }
+//   __render(id, job, page, width, quality)   → { type: 'page', id, job, data, width, height } | { type: 'renderError', id, job, message }
 //   __close(id)
+// With options.partSize the JPEG arrives first as { type: 'pagePart', id, job, data } messages and
+// 'page' carries no data. Errors and pdf.js warnings arrive as { type: 'log', level, message }.
+// options (Android; iOS passes {} and keeps the defaults):
+//   mainThread   pdf.js runs without a separate worker (its "fake worker", on this page)
+//   safeImages   no ImageDecoder / OffscreenCanvas: images decoded by pdf.js itself, plain canvas
+//   maxPixels, maxSide  a page is drawn smaller than asked rather than on a canvas too big to draw
+//   partSize     the JPEG is sent in parts of this many characters
 // reason: 'password' (protected) or 'invalid' (damaged, not a PDF). Nothing is ever shown on
 // screen and nothing leaves the phone.
 
@@ -45,8 +53,44 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
   var files = {};
   var parts = {};
   var docs = {};
+  var sources = {};
+  var options = {};
+  var logs = 0;
   function send(message) {
     window.ReactNativeWebView.postMessage(JSON.stringify(message));
+  }
+  // Errors and warnings reach the app's log (adb logcat on Android): a failure is never silent
+  function log(level, parts) {
+    if (logs >= 200) return;
+    logs++;
+    var text = Array.prototype.map.call(parts, function (part) {
+      if (part && part.stack) return String(part.stack);
+      if (part && part.message) return String(part.message);
+      try { return typeof part === 'string' ? part : JSON.stringify(part); } catch (e) { return String(part); }
+    }).join(' ');
+    try { send({ type: 'log', level: level, message: text.slice(0, 600) }); } catch (e) {}
+  }
+  ['error', 'warn'].forEach(function (level) {
+    var original = console[level];
+    console[level] = function () {
+      log(level, arguments);
+      if (original) original.apply(console, arguments);
+    };
+  });
+  var originalLog = console.log;
+  console.log = function () {
+    // pdf.js prints its warnings with console.log ("Warning: …")
+    if (typeof arguments[0] === 'string' && arguments[0].indexOf('Warning') === 0) log('warn', arguments);
+    if (originalLog) originalLog.apply(console, arguments);
+  };
+  window.addEventListener('error', function (event) {
+    log('error', [event.message || 'error', (event.filename || '') + ':' + (event.lineno || 0), event.error || '']);
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    log('error', ['unhandled rejection', event.reason]);
+  });
+  function reasonOf(error) {
+    return String((error && (error.message || error.name)) || error || 'unknown');
   }
   function blobUrl(source) {
     return URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
@@ -65,13 +109,30 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
     };
   }
   window.__file = function (name, base64) { files[name] = base64; };
-  window.__boot = function (librarySource, workerSource) {
-    import(blobUrl(librarySource)).then(function (module) {
+  window.__source = function (name, part) { (sources[name] = sources[name] || []).push(part); };
+  function source(given, name) {
+    var text = given || (sources[name] || []).join('');
+    delete sources[name];
+    return text;
+  }
+  window.__boot = function (librarySource, workerSource, bootOptions) {
+    options = bootOptions || {};
+    var library = source(librarySource, 'library');
+    var worker = WORKER_PRELUDE + source(workerSource, 'worker');
+    import(blobUrl(library)).then(function (module) {
       lib = module;
-      lib.GlobalWorkerOptions.workerPort = new Worker(blobUrl(WORKER_PRELUDE + workerSource), { type: 'module' });
+      if (options.mainThread) {
+        // No Worker at all: pdf.js finds its worker code here and runs it on this page
+        return import(blobUrl(worker)).then(function (workerModule) {
+          globalThis.pdfjsWorker = workerModule;
+        });
+      }
+      lib.GlobalWorkerOptions.workerPort = new Worker(blobUrl(worker), { type: 'module' });
+    }).then(function () {
       send({ type: 'ready' });
     }, function (error) {
-      send({ type: 'bootError', message: String((error && error.message) || error) });
+      log('error', ['boot failed', error]);
+      send({ type: 'bootError', message: reasonOf(error) });
     });
   };
   window.__chunk = function (id, part) { (parts[id] = parts[id] || []).push(part); };
@@ -96,8 +157,11 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
         wasmUrl: 'local:wasm/',
         disableWorkerRendering: true,
         stopAtErrors: false,
+        isImageDecoderSupported: options.safeImages ? false : undefined,
+        isOffscreenCanvasSupported: options.safeImages ? false : undefined,
       });
     } catch (error) {
+      log('error', ['open failed', error]);
       return send({ type: 'openError', id: id, reason: 'invalid' });
     }
     // A protected PDF: no prompt, only the answer "password"
@@ -110,19 +174,36 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
       send({ type: 'opened', id: id, pages: doc.numPages });
     }, function (error) {
       var name = error && error.name;
+      if (name !== 'PasswordException') log('error', ['open failed', error]);
       send({ type: 'openError', id: id, reason: name === 'PasswordException' ? 'password' : 'invalid' });
     });
   };
+  // The scale of a page: "width" px wide, but never a canvas over the limits (too big a canvas
+  // is drawn blank without any error)
+  function scaleFor(base, width) {
+    var scale = width / base.width;
+    var w = base.width * scale;
+    var h = base.height * scale;
+    if (options.maxPixels && w * h > options.maxPixels) scale *= Math.sqrt(options.maxPixels / (w * h));
+    var side = Math.max(base.width, base.height) * scale;
+    if (options.maxSide && side > options.maxSide) scale *= options.maxSide / side;
+    return scale;
+  }
+  function renderFailed(id, job, error) {
+    log('error', ['render failed', error]);
+    send({ type: 'renderError', id: id, job: job, message: reasonOf(error) });
+  }
   window.__render = function (id, job, pageNumber, width, quality) {
     var doc = docs[id];
-    if (!doc) return send({ type: 'renderError', id: id, job: job });
+    if (!doc) return renderFailed(id, job, 'document not open');
     doc.getPage(pageNumber).then(function (page) {
       var base = page.getViewport({ scale: 1 });
-      var viewport = page.getViewport({ scale: width / base.width });
+      var viewport = page.getViewport({ scale: scaleFor(base, width) });
       var canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(viewport.width));
       canvas.height = Math.max(1, Math.round(viewport.height));
       var context = canvas.getContext('2d');
+      if (!context) throw new Error('no canvas context ' + canvas.width + 'x' + canvas.height);
       // White paper under the page: a JPEG has no transparency
       context.fillStyle = '#FFFFFF';
       context.fillRect(0, 0, canvas.width, canvas.height);
@@ -133,10 +214,19 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
         // Frees the canvas memory at once (iOS limits the total of canvases)
         canvas.width = 0;
         canvas.height = 0;
-        send({ type: 'page', id: id, job: job, data: url.slice(url.indexOf(',') + 1), width: size.width, height: size.height });
+        // A canvas the system could not allocate gives "data:," instead of an image
+        if (url.indexOf('data:image/') !== 0 || url.length < 100) throw new Error('empty canvas ' + size.width + 'x' + size.height);
+        var data = url.slice(url.indexOf(',') + 1);
+        if (options.partSize) {
+          for (var start = 0; start < data.length; start += options.partSize) {
+            send({ type: 'pagePart', id: id, job: job, data: data.slice(start, start + options.partSize) });
+          }
+          data = '';
+        }
+        send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height });
       });
-    }).catch(function () {
-      send({ type: 'renderError', id: id, job: job });
+    }).catch(function (error) {
+      renderFailed(id, job, error);
     });
   };
   window.__close = function (id) {

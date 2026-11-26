@@ -568,7 +568,10 @@
     "zoomOut": "Smanji",
     "zoomIn": "Povećaj",
     "pageShort": "{{number}} od {{total}}",
-    "openWith": "Otvori pomoću…"
+    "openWith": "Otvori pomoću…",
+    "pdfNotShown": "Ovaj PDF ne može se ovdje prikazati.",
+    "pageNotShown": "Ova se stranica ne može ovdje prikazati.",
+    "openWithOtherApp": "Otvori u drugoj aplikaciji"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} stranica",

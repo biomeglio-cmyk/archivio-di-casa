@@ -568,7 +568,10 @@
     "zoomOut": "Zmenšiť",
     "zoomIn": "Zväčšiť",
     "pageShort": "Str. {{number}} z {{total}}",
-    "openWith": "Otvoriť v…"
+    "openWith": "Otvoriť v…",
+    "pdfNotShown": "Toto PDF tu nemožno zobraziť.",
+    "pageNotShown": "Túto stránku tu nemožno zobraziť.",
+    "openWithOtherApp": "Otvoriť v inej aplikácii"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} strana",

@@ -541,7 +541,10 @@
     "zoomOut": "Zooma ut",
     "zoomIn": "Zooma in",
     "pageShort": "Sida {{number}} av {{total}}",
-    "openWith": "Öppna med …"
+    "openWith": "Öppna med …",
+    "pdfNotShown": "Den här PDF:en kan inte visas här.",
+    "pageNotShown": "Den här sidan kan inte visas här.",
+    "openWithOtherApp": "Öppna i en annan app"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} sida",

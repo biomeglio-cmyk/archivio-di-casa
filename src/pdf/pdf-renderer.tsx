@@ -1,7 +1,7 @@
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import { useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { WebView as NativeWebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
 import { PDFJS_FONTS, PDFJS_LIBRARY, PDFJS_WASM, PDFJS_WORKER } from '@/pdf/pdfjs-assets';
@@ -19,8 +19,11 @@ import { RENDERER_HTML } from '@/pdf/renderer-page';
 export type PdfFailure = 'password' | 'invalid' | 'timeout' | 'unavailable';
 
 export class PdfError extends Error {
-  constructor(readonly reason: PdfFailure) {
-    super(`PDF ${reason}`);
+  constructor(
+    readonly reason: PdfFailure,
+    detail?: string,
+  ) {
+    super(detail ? `PDF ${reason}: ${detail}` : `PDF ${reason}`);
   }
 }
 
@@ -41,14 +44,45 @@ const BOOT_MS = 30_000;
 const OPEN_MS = 25_000;
 const RENDER_MS = 25_000;
 const CHUNK = 512 * 1024; // the PDF reaches the WebView in parts of 512 KB (as base64)
+const ASSET_MS = 20_000; // reading one of pdf.js's files from the app
+
+// Android's WebView (Chromium), as robust as it can be made without a device to try it on:
+// - pdf.js runs on the page itself, with no Worker: a module Worker started from a blob: URL is
+//   the part most likely to fail silently there (the document would never open)
+// - images decoded by pdf.js itself and drawn on a plain canvas (no ImageDecoder, no
+//   OffscreenCanvas, which depend on the GPU of each phone)
+// - pages never larger than 5 MP or 4096 px a side: a canvas over the limit of the phone stays
+//   blank without an error
+// - the scripts and the drawn pages cross the bridge in parts of 256 KB, never in one huge string
+// - the page has a real (never contacted) https origin instead of the opaque one of
+//   loadDataWithBaseURL(""), so its blob: URLs are same-origin
+// iOS keeps exactly what it had (a module Worker, no limits, one message per page).
+const ANDROID = Platform.OS === 'android';
+const BOOT_OPTIONS = ANDROID
+  ? { mainThread: true, safeImages: true, maxPixels: 5_000_000, maxSide: 4096, partSize: 256 * 1024 }
+  : {};
+const SOURCE_PART = 256 * 1024;
+const ANDROID_BASE_URL = 'https://sottomano.invalid/';
+// Android: the page reads nothing from the phone or the network, everything arrives through
+// injectJavaScript (on iOS these stay the defaults)
+const ANDROID_WEBVIEW = {
+  allowFileAccess: false,
+  allowFileAccessFromFileURLs: false,
+  allowUniversalAccessFromFileURLs: false,
+  mixedContentMode: 'never',
+  cacheEnabled: false,
+  domStorageEnabled: false,
+} as const;
 
 type Message =
   | { type: 'ready' }
   | { type: 'bootError'; message: string }
   | { type: 'opened'; id: string; pages: number }
   | { type: 'openError'; id: string; reason: 'password' | 'invalid' }
+  | { type: 'pagePart'; id: string; job: number; data: string }
   | { type: 'page'; id: string; job: number; data: string; width: number; height: number }
-  | { type: 'renderError'; id: string; job: number };
+  | { type: 'renderError'; id: string; job: number; message?: string }
+  | { type: 'log'; level: 'error' | 'warn'; message: string };
 
 type Waiter = {
   resolve: (message: Message) => void;
@@ -62,11 +96,12 @@ let inject: ((code: string) => void) | null = null;
 let booted: Promise<void> | null = null;
 let onHostReady: (() => void) | null = null;
 const waiters = new Map<string, Waiter>();
+const pageParts = new Map<string, string[]>(); // render key → the parts of its JPEG received so far
 let lane: Promise<unknown> = Promise.resolve(); // one step at a time in the WebView
 let nextId = 0;
 let nextJob = 0;
 
-function call(name: string, ...args: (string | number)[]): void {
+function call(name: string, ...args: (string | number | object)[]): void {
   inject?.(`window.${name}(${args.map((a) => JSON.stringify(a)).join(',')}); true;`);
 }
 
@@ -74,7 +109,9 @@ function waitFor(key: string, ms: number): Promise<Message> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       waiters.delete(key);
-      reject(new PdfError('timeout'));
+      pageParts.delete(key);
+      console.warn(`[pdf] ${key}: no answer within ${ms / 1000} s`);
+      reject(new PdfError('timeout', key));
     }, ms);
     waiters.set(key, { resolve, reject, timer });
   });
@@ -82,6 +119,7 @@ function waitFor(key: string, ms: number): Promise<Message> {
 
 function settle(key: string, message: Message): void {
   const waiter = waiters.get(key);
+  pageParts.delete(key);
   if (!waiter) return; // too late: the caller already gave up
   waiters.delete(key);
   clearTimeout(waiter.timer);
@@ -92,6 +130,7 @@ function settle(key: string, message: Message): void {
 // step fails and the next request starts pdf.js again
 function reset(): void {
   booted = null;
+  pageParts.clear();
   for (const [key, waiter] of waiters) {
     clearTimeout(waiter.timer);
     waiter.reject(new PdfError('unavailable'));
@@ -113,20 +152,57 @@ function onMessage(event: WebViewMessageEvent): void {
     case 'opened':
     case 'openError':
       return settle(`open:${message.id}`, message);
-    case 'page':
+    case 'pagePart': {
+      const key = `render:${message.id}:${message.job}`;
+      if (!waiters.has(key)) return;
+      const parts = pageParts.get(key) ?? [];
+      parts.push(message.data);
+      pageParts.set(key, parts);
+      return;
+    }
+    case 'page': {
+      const key = `render:${message.id}:${message.job}`;
+      const parts = pageParts.get(key);
+      return settle(key, parts ? { ...message, data: message.data + parts.join('') } : message);
+    }
     case 'renderError':
       return settle(`render:${message.id}:${message.job}`, message);
+    case 'log':
+      // In the system log of release builds too (adb logcat -s ReactNativeJS); a plain log, not a
+      // warning: pdf.js reports many harmless things (and "fake worker" is expected on Android)
+      console.log(`[pdf.js ${message.level}] ${message.message}`);
+      return;
+  }
+}
+
+// A file of pdf.js inside the app, as a local file: in release builds Android keeps it in the APK
+// (res/raw), and downloadAsync copies it into the cache first. A limit, so it can never hang.
+async function assetFile(module: number): Promise<File> {
+  const local = (async () => {
+    const asset = await Asset.fromModule(module).downloadAsync();
+    const uri = asset.localUri;
+    if (!uri || !uri.startsWith('file:')) throw new PdfError('unavailable', `asset not local: ${uri ?? asset.uri}`);
+    const file = new File(uri);
+    if (!file.exists || file.size === 0) throw new PdfError('unavailable', `asset missing: ${uri}`);
+    return file;
+  })();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new PdfError('timeout', 'asset')), ASSET_MS);
+  });
+  try {
+    return await Promise.race([local, limit]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 async function assetText(module: number): Promise<string> {
-  const asset = await Asset.fromModule(module).downloadAsync();
-  return new File(asset.localUri ?? asset.uri).text();
+  return (await assetFile(module)).text();
 }
 
 async function assetBase64(module: number): Promise<string> {
-  const asset = await Asset.fromModule(module).downloadAsync();
-  return new File(asset.localUri ?? asset.uri).base64();
+  return (await assetFile(module)).base64();
 }
 
 // Starts pdf.js the first time it is needed (fonts and decoders first, then the library)
@@ -148,11 +224,23 @@ function boot(): Promise<void> {
     }
     const [library, worker] = await Promise.all([assetText(PDFJS_LIBRARY), assetText(PDFJS_WORKER)]);
     const answer = waitFor('boot', BOOT_MS);
-    call('__boot', library, worker);
+    if (ANDROID) {
+      for (const [name, text] of [['library', library], ['worker', worker]] as const) {
+        for (let start = 0; start < text.length; start += SOURCE_PART) {
+          call('__source', name, text.slice(start, start + SOURCE_PART));
+        }
+      }
+      call('__boot', '', '', BOOT_OPTIONS);
+    } else {
+      call('__boot', library, worker, BOOT_OPTIONS);
+    }
     const message = await answer;
-    if (message.type !== 'ready') throw new PdfError('unavailable');
+    if (message.type !== 'ready') {
+      throw new PdfError('unavailable', message.type === 'bootError' ? message.message : message.type);
+    }
   })();
-  booted.catch(() => {
+  booted.catch((error: unknown) => {
+    console.warn(`[pdf] pdf.js did not start: ${String(error)}`);
     booted = null; // tries again on the next request
   });
   return booted;
@@ -191,7 +279,10 @@ export async function openPdf(uri: string): Promise<OpenPdf> {
         const answer = waitFor(`render:${id}:${job}`, RENDER_MS);
         call('__render', id, job, page, Math.round(width), quality);
         const result = await answer;
-        if (result.type !== 'page') throw new PdfError('invalid');
+        if (result.type !== 'page') {
+          throw new PdfError('invalid', result.type === 'renderError' ? result.message : result.type);
+        }
+        if (!result.data) throw new PdfError('invalid', 'empty page');
         return { base64: result.data, width: result.width, height: result.height };
       }),
     close: () => {
@@ -218,15 +309,16 @@ export function PdfRendererHost() {
 
   return (
     <View
-      style={styles.hidden}
+      style={[styles.hidden, ANDROID && styles.hiddenAndroid]}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
       <WebView
         key={generation}
         ref={ref}
-        source={{ html: RENDERER_HTML }}
+        source={ANDROID ? { html: RENDERER_HTML, baseUrl: ANDROID_BASE_URL } : { html: RENDERER_HTML }}
         originWhitelist={['*']}
+        {...(ANDROID && ANDROID_WEBVIEW)}
         onMessage={onMessage}
         onLoadEnd={() => {
           inject = (code) => ref.current?.injectJavaScript(code);
@@ -241,10 +333,12 @@ export function PdfRendererHost() {
         }}
         // Android: the renderer process crashed or was killed (memory). Handling it keeps the app
         // alive; then the same restart as on iOS, so the next PDF doesn't time out.
-        onRenderProcessGone={() => {
+        onRenderProcessGone={(event) => {
+          console.warn(`[pdf] WebView renderer gone (crash: ${String(event.nativeEvent.didCrash)})`);
           reset();
           setGeneration((g) => g + 1);
         }}
+        onError={(event) => console.warn(`[pdf] WebView error: ${event.nativeEvent.description}`)}
         javaScriptEnabled
         scrollEnabled={false}
         style={styles.web}
@@ -262,6 +356,13 @@ const styles = StyleSheet.create({
     top: -10,
     opacity: 0,
     overflow: 'hidden',
+  },
+  // Android: inside the screen and not fully transparent, so the WebView is never treated as
+  // off-screen (paused); 1 px at 1 % is still invisible
+  hiddenAndroid: {
+    left: 0,
+    top: 0,
+    opacity: 0.01,
   },
   web: {
     width: 1,

@@ -568,7 +568,10 @@
     "zoomOut": "Micșorează",
     "zoomIn": "Mărește",
     "pageShort": "Pag. {{number}} din {{total}}",
-    "openWith": "Deschide cu…"
+    "openWith": "Deschide cu…",
+    "pdfNotShown": "Acest PDF nu poate fi afișat aici.",
+    "pageNotShown": "Această pagină nu poate fi afișată aici.",
+    "openWithOtherApp": "Deschide în altă aplicație"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} pagină",

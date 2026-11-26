@@ -541,7 +541,10 @@
     "zoomOut": "Dézoomer",
     "zoomIn": "Zoomer",
     "pageShort": "Page {{number}} sur {{total}}",
-    "openWith": "Ouvrir avec…"
+    "openWith": "Ouvrir avec…",
+    "pdfNotShown": "Impossible d’afficher ce PDF ici.",
+    "pageNotShown": "Impossible d’afficher cette page ici.",
+    "openWithOtherApp": "Ouvrir dans une autre app"
   },
   "pdf": {
     "pages_one": "PDF, {{count}} page",

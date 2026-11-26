@@ -21,6 +21,8 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 import { WebView } from 'react-native-webview';
 
 import { announce, useReduceMotion } from '@/a11y/accessibility';
@@ -60,6 +62,7 @@ export default function ViewDocumentScreen() {
   const documentId = Number(id);
   const versionId = version ? Number(version) : null;
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: never under the navigation buttons
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const { data: document } = useDbQuery((db) => getDocumentDetail(db, documentId), [documentId]);
@@ -77,7 +80,7 @@ export default function ViewDocumentScreen() {
   const pdf = files?.find((f) => f.kind === 'pdf') ?? null;
   const images = (files ?? []).filter((f) => f.kind === 'image');
   const topBar = insets.top + 76;
-  const bottomBar = insets.bottom + 30 + 56 + 16; // the zoom bar and a little room above it
+  const bottomBar = bottomInset + 30 + 56 + 16; // the zoom bar and a little room above it
 
   // At 100% a page fits the free area: the screen width minus equal margins, and never taller
   // than the space between the top bar and the zoom bar; always centered
@@ -184,7 +187,7 @@ export default function ViewDocumentScreen() {
         scrollEventThrottle={32}>
         <View style={[styles.pages, { width: screenWidth, paddingTop: topBar, paddingBottom: bottomBar }]}>
           {pdf && nativePdf ? (
-            <PdfPage file={pdf} width={maxWidth} height={maxHeight} onOpenWith={openWith} />
+            <PdfPage file={pdf} width={maxWidth} height={maxHeight} onOpenWith={openWith} renderFailed={drawable} />
           ) : pdf ? (
             sizes.map((size, index) => {
               const number = index + 1;
@@ -192,6 +195,10 @@ export default function ViewDocumentScreen() {
               // Page 1 already exists as an image (the cover): shown until the sharper one is ready
               const uri = drawn?.uri ?? (number === 1 && pdf.thumbPath ? resolveDocumentFile(pdf.thumbPath).uri : null);
               const label = t('viewDocument.pageOf', { number, total: pdfCount });
+              // Not drawn (tried twice): a message and another app instead of a spinner forever
+              if (!uri && pdfPages.failedPages[number]) {
+                return <PageFailed key={number} size={size} label={label} onOpenWith={openWith} />;
+              }
               return uri ? (
                 <Image
                   key={number}
@@ -254,7 +261,7 @@ export default function ViewDocumentScreen() {
       </LinearGradient>
 
       <View
-        style={[styles.zoomBar, { bottom: insets.bottom + 30 }]}
+        style={[styles.zoomBar, { bottom: bottomInset + 30 }]}
         accessibilityRole="toolbar"
         accessibilityLabel={t('viewDocument.zoom')}>
         <RoundButton
@@ -284,16 +291,44 @@ export default function ViewDocumentScreen() {
   );
 }
 
-type PdfPageProps = { file: DocumentFile; width: number; height: number; onOpenWith: () => void };
+type PageFailedProps = { size: { width: number; height: number }; label: string; onOpenWith: () => void };
+
+// A PDF page pdf.js could not draw: the white page with the message and "Apri con un'altra app"
+function PageFailed({ size, label, onOpenWith }: PageFailedProps) {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useI18n();
+  return (
+    <View style={[styles.page, styles.pageFailed, size]} accessibilityLabel={label}>
+      <Icon name="exclamationmark.triangle" tintColor={PAPER_TEXT} size={32} />
+      <Text style={styles.pdfFallbackNote}>{t('viewDocument.pageNotShown')}</Text>
+      <OpenWithButton onPress={onOpenWith} />
+    </View>
+  );
+}
+
+function OpenWithButton({ onPress }: { onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useI18n();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.openWith, pressed && styles.dimmed]}>
+      <Icon name="arrow.up.forward.app" tintColor="#FFFFFF" size={18} accessibilityElementsHidden />
+      <Text style={styles.openWithLabel}>{t('viewDocument.openWithOtherApp')}</Text>
+    </Pressable>
+  );
+}
+
+// renderFailed: pdf.js could not show it (not protected nor damaged): the message says so
+type PdfPageProps = { file: DocumentFile; width: number; height: number; onOpenWith: () => void; renderFailed: boolean };
 
 // WKWebView draws the PDF; it may only read files inside our documents folder.
 // Android's WebView can't show PDFs: there a white page with the generic PDF icon, the note
-// ("Protetto da password", "Non leggibile") and "Apri con…" hands the file to a PDF app.
-function PdfPage({ file, width, height, onOpenWith }: PdfPageProps) {
+// ("Protetto da password", "Non leggibile", or "Non riesco a mostrare questo PDF qui") and
+// "Apri con un'altra app" hands the file to a PDF app.
+function PdfPage({ file, width, height, onOpenWith, renderFailed }: PdfPageProps) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
   if (Platform.OS === 'android') {
-    const note = pdfNote(file, t);
+    const note = pdfNote(file, t) ?? (renderFailed ? t('viewDocument.pdfNotShown') : null);
     const pageWidth = Math.min(width, 240);
     return (
       <View style={[styles.pdfFallback, { width, height }]}>
@@ -303,13 +338,7 @@ function PdfPage({ file, width, height, onOpenWith }: PdfPageProps) {
           <Text style={styles.pdfFallbackLabel}>PDF</Text>
           {note && <Text style={styles.pdfFallbackNote}>{note}</Text>}
         </View>
-        <Pressable
-          onPress={onOpenWith}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.openWith, pressed && styles.dimmed]}>
-          <Icon name="arrow.up.forward.app" tintColor="#FFFFFF" size={18} accessibilityElementsHidden />
-          <Text style={styles.openWithLabel}>{t('viewDocument.openWith')}</Text>
-        </Pressable>
+        <OpenWithButton onPress={onOpenWith} />
       </View>
     );
   }
@@ -369,6 +398,12 @@ const makeStyles = (c: Palette) =>
   pagePending: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  pageFailed: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+    paddingHorizontal: 20,
   },
   loading: {
     marginTop: 80,

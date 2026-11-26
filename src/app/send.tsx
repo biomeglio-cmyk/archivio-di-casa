@@ -52,10 +52,14 @@ const WARNING_COLORS = (p: Palette) => ({ text: onSoftTint(p, '#B35400', '#FFB08
 export default function SendSheet() {
   const { ids, label } = useLocalSearchParams<{ ids: string; label?: string }>();
   const { data: items } = useDbQuery((db) => loadSendItems(db, ids.split(',').map(Number)), [ids]);
+  // The form reads its documents once: useDbQuery loads them again after ANY change to the
+  // database (a PDF preview finished, a reminder saved) or of language and theme, and a new list
+  // would start the preparation again from the beginning
+  const [frozen, setFrozen] = useState<SendItem[] | null>(null);
+  if (items && frozen === null) setFrozen(items);
 
-  // The form reads its documents once, so it waits for them
-  if (!items) return null;
-  return <SendForm items={items} label={label ?? null} />;
+  if (!frozen) return null;
+  return <SendForm items={frozen} label={label ?? null} />;
 }
 
 type Result = { key: string; prepared?: PreparedSend; error?: string };
@@ -135,8 +139,11 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const allowOverLimit = acceptedFor === choice;
   const key = JSON.stringify({ choice, allowOverLimit });
   const busy = result?.key !== key;
+  // The proportions matter only to the composer: when they arrive they must not start another
+  // preparation for the other options
+  const composerAspects = needsComposer ? aspects : null;
   useEffect(() => {
-    if (needsComposer && !aspects) return; // the composer needs the real proportions first
+    if (needsComposer && !composerAspects) return; // the composer needs the real proportions first
     let active = true;
     // Another option, Interrompi or closing the sheet stop the reduction of an imported PDF
     const stop = new AbortController();
@@ -163,7 +170,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
       active = false;
       stop.abort();
     };
-  }, [key, items, format, together, limit.bytes, allowOverLimit, baseName, needsComposer, aspects]);
+  }, [key, items, format, together, limit.bytes, allowOverLimit, baseName, needsComposer, composerAspects]);
 
   // "Immagine 4 di 27…" while a document is made lighter (only for the options shown)
   const reducing = busy && limit.bytes !== null && progress?.key === key ? progress : null;

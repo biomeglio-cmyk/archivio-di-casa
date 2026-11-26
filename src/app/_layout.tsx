@@ -20,7 +20,7 @@ import { useAppGeneration } from '@/backup/app-reload';
 import { AccessibilityProvider, useReduceMotion } from '@/a11y/accessibility';
 import { ThemeProvider as AppThemeProvider } from '@/theme/theme-provider';
 import { AppLock } from '@/components/app-lock';
-import { DialogHost } from '@/components/dialog-host';
+import { DialogHost, ScreenDialogs } from '@/components/dialog-host';
 import { ICON_FONTS } from '@/components/icon';
 import { ToastHost } from '@/components/toast';
 import { onAppCommit } from '@/dev/render-warning';
@@ -111,7 +111,7 @@ function RootContent() {
         <NavigationBar style={theme.isDark ? 'light' : 'dark'} />
         {/* Reminders: scheduled at start, tapping one opens its document */}
         <AppNotifications />
-        <Stack>
+        <Stack screenLayout={({ children }) => <ScreenDialogs>{children}</ScreenDialogs>}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen
             name="add-document"
@@ -320,8 +320,9 @@ function RootContent() {
         <PdfPreviews />
         {/* After the Stack, so it is drawn on top of the first screen while it fades */}
         <SplashOverlay />
-        {/* Choice sheets and text prompts asked with chooseAction() / promptText() */}
-        <DialogHost />
+        {/* Choice sheets and text prompts asked with chooseAction() / promptText(): drawn by the
+            focused screen (ScreenDialogs, the Stack's screenLayout); this one only as a fallback */}
+        <DialogHost fallback />
         {/* "Blocca con Face ID": above everything, even the open sheets and modals */}
         <AppLock />
         {/* Short confirmations ("Copiato") over every screen, sheet and modal */}

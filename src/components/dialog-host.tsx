@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useIsFocused } from 'expo-router';
 import { ToastSlot } from '@/components/toast';
 import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
@@ -9,21 +10,22 @@ import { type Palette } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
-import { setDialogPresenter, type DialogRequest } from '@/utils/action-sheet';
+import { registerDialogPresenter, type DialogRequest } from '@/utils/action-sheet';
 
-// Mounted once at the root: draws the requests of chooseAction() (our ActionSheet) and
-// promptText() (a dialog with one text field), on iOS and Android alike.
-export function DialogHost() {
+// Draws the requests of chooseAction() (our ActionSheet) and promptText() (a dialog with one text
+// field), on iOS and Android alike. One inside every screen of the root Stack (ScreenDialogs below,
+// the focused screen answers) and one at the root as a fallback.
+export function DialogHost({ active = true, fallback = false }: { active?: boolean; fallback?: boolean }) {
   const [request, setRequest] = useState<DialogRequest | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setDialogPresenter((next) => {
+    if (!active) return;
+    return registerDialogPresenter((next) => {
       setRequest(next);
       setVisible(true);
-    });
-    return () => setDialogPresenter(null);
-  }, []);
+    }, fallback);
+  }, [active, fallback]);
 
   if (!request) return null;
 
@@ -211,3 +213,15 @@ const makeStyles = (c: Palette) =>
       opacity: 0.75,
     },
   });
+
+// The `screenLayout` of the root Stack: each screen with its own DialogHost, which answers while
+// the screen is focused (on iOS the sheet must open from the screen on top)
+export function ScreenDialogs({ children }: { children: ReactNode }) {
+  const focused = useIsFocused();
+  return (
+    <>
+      {children}
+      <DialogHost active={focused} />
+    </>
+  );
+}

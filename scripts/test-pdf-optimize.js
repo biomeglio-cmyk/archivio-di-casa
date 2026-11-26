@@ -381,6 +381,15 @@ async function test(name, body) {
     }
   });
 
+  await test('remembered sizes that are wrong never give a result over the limit', async () => {
+    const source = await scannedPdf([await scanPhoto(40, 80), await scanPhoto(41, 80)]);
+    const memo = optimize.newMemo();
+    // As if an earlier run had measured every step far too small (the WebView encoded differently)
+    for (let level = 0; level < optimize.LADDER.length; level++) memo.sizes.set(String(level), 10_000);
+    const r = await optimize.optimizeToLimit(source, 200_000, encode, { allowOverLimit: false, memo });
+    assert.ok(r.kind === 'unreachable' || (r.kind === 'file' && r.fits && r.size <= 200_000), `${r.kind} ${r.size}`);
+  });
+
   async function scannedPdf(jpegs) {
     const doc = await PDFDocument.create();
     for (const [p, jpeg] of jpegs.entries()) {

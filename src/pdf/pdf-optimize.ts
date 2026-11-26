@@ -844,7 +844,8 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
         onImage: (index, count) => options.onProgress?.(phase, index, count),
       });
       built.set(key, result);
-      memo.sizes.set(key, result.bytes.length);
+      // A build where an image had to be made smaller is not a size to trust for the next limit
+      if (!result.degraded) memo.sizes.set(key, result.bytes.length);
     }
     return result;
   };
@@ -889,31 +890,46 @@ export async function optimizeToLimit(source: Uint8Array, limitBytes: number, en
     }
     return best;
   };
-  let gray = false;
-  let best = await search(false);
-  if (best === null && allowGray) {
-    best = await search(true);
-    gray = best !== null;
-  }
-  if (best === null) {
-    // Can't happen (the smallest fits), but never send over the limit on our own
-    return { kind: 'unreachable', minBytes, nothingToSave: false };
-  }
+  // The search and the refinement; the result is measured again at the end. Sizes remembered from
+  // an earlier limit come from a build that the WebView may encode differently now (memory, time
+  // limits): a result over the limit makes the search run once more on fresh builds, and is never
+  // returned as fitting.
+  const pick = async () => {
+    let gray = false;
+    let best = await search(false);
+    if (best === null && allowGray) {
+      best = await search(true);
+      gray = best !== null;
+    }
+    if (best === null) return null;
 
-  // 5. Leftover room spent on JPEG quality at the chosen geometry
-  let chosen = built.get(keyOf(best, gray)) ?? (await make(best, gray, 'fit'));
-  const [, q] = LADDER[best];
-  let jpegQuality = q;
-  if (chosen.bytes.length < limitBytes * 0.97) {
-    for (let q2 = Math.min(q + 20, 90); q2 > q; q2 -= 4) {
-      const candidate = await make(best, gray, 'fit', q2);
-      if (candidate.bytes.length <= limitBytes) {
-        chosen = candidate;
-        jpegQuality = q2;
-        break;
+    // 5. Leftover room spent on JPEG quality at the chosen geometry
+    let chosen = built.get(keyOf(best, gray)) ?? (await make(best, gray, 'fit'));
+    const [, q] = LADDER[best];
+    let jpegQuality = q;
+    if (chosen.bytes.length < limitBytes * 0.97) {
+      for (let q2 = Math.min(q + 20, 90); q2 > q; q2 -= 4) {
+        const candidate = await make(best, gray, 'fit', q2);
+        if (candidate.bytes.length <= limitBytes) {
+          chosen = candidate;
+          jpegQuality = q2;
+          break;
+        }
       }
     }
+    return { best, gray, chosen, jpegQuality };
+  };
+  let picked = await pick();
+  if (picked && picked.chosen.bytes.length > limitBytes) {
+    memo.sizes.clear();
+    built.clear();
+    picked = await pick();
   }
+  if (!picked || picked.chosen.bytes.length > limitBytes) {
+    // Never send over the limit on our own: the sheet asks first
+    return { kind: 'unreachable', minBytes, nothingToSave: false };
+  }
+  const { best, gray, chosen, jpegQuality } = picked;
   if (chosen.bytes.length >= source.length) return { kind: 'file', bytes: null, size: source.length, fits: source.length <= limitBytes, minBytes, level: -1, scanPpi: null, ppi: null };
   if (!(await validate(chosen.bytes, pages))) return { kind: 'unsafe' };
   return {

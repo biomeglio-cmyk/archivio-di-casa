@@ -6,6 +6,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { getDocumentDetail } from '@/db/documents';
 import { moveToTrash, TRASH_DAYS } from '@/db/trash';
+import { useCloseWhenMissing } from '@/hooks/use-close-when-missing';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
@@ -20,7 +21,8 @@ export default function DeleteDocumentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const documentId = Number(id);
   const db = useSQLiteContext();
-  const { data: document } = useDbQuery((d) => getDocumentDetail(d, documentId), [documentId]);
+  const { data: document, error: documentError } = useDbQuery((d) => getDocumentDetail(d, documentId), [documentId]);
+  useCloseWhenMissing(document, documentError);
   const [busy, setBusy] = useState(false);
 
   if (!document) return <View style={styles.fill} />;

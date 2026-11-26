@@ -12,6 +12,7 @@ import {
   moveDocumentsToOther,
 } from '@/db/categories';
 import { moveToTrash, TRASH_DAYS } from '@/db/trash';
+import { useCloseWhenMissing } from '@/hooks/use-close-when-missing';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useI18n } from '@/i18n';
 import { deletePassword } from '@/security/password-vault';
@@ -31,7 +32,8 @@ export default function DeleteCategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const categoryId = Number(id);
   const db = useSQLiteContext();
-  const { data: category } = useDbQuery((d) => getCategory(d, categoryId), [categoryId]);
+  const { data: category, error: categoryError } = useDbQuery((d) => getCategory(d, categoryId), [categoryId]);
+  useCloseWhenMissing(category, categoryError);
   const { data: count } = useDbQuery((d) => countDocumentsInCategory(d, categoryId), [categoryId]);
   const [choice, setChoice] = useState<Choice>('move');
   const [busy, setBusy] = useState(false);

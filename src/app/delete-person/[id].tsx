@@ -6,6 +6,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { ConfirmChoice, ConfirmDialog } from '@/components/confirm-dialog';
 import { countDocumentsOfPerson, deletePerson, getPerson } from '@/db/people';
 import { TRASH_DAYS } from '@/db/trash';
+import { useCloseWhenMissing } from '@/hooks/use-close-when-missing';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useI18n } from '@/i18n';
 import { type Palette } from '@/constants/theme';
@@ -22,7 +23,8 @@ export default function DeletePersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const personId = Number(id);
   const db = useSQLiteContext();
-  const { data: person } = useDbQuery((d) => getPerson(d, personId), [personId]);
+  const { data: person, error: personError } = useDbQuery((d) => getPerson(d, personId), [personId]);
+  useCloseWhenMissing(person, personError);
   const { data: count } = useDbQuery((d) => countDocumentsOfPerson(d, personId), [personId]);
   const [choice, setChoice] = useState<Choice>('family');
   const [busy, setBusy] = useState(false);

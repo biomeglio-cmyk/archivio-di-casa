@@ -24,7 +24,7 @@ import { usesFrontBack } from '@/utils/page-labels';
 import { fileBaseName } from '@/send/file-name';
 import { imageSize } from '@/send/images';
 import { loadSendItems, type SendItem } from '@/send/load';
-import type { ReduceProgress } from '@/send/reduce-pdf';
+import { forgetReductions, type ReduceProgress } from '@/send/reduce-pdf';
 import { prepareSend, ReduceCancelled, type PreparedSend, type SendFormat } from '@/send/prepare';
 import {
   formatBytes,
@@ -57,6 +57,8 @@ export default function SendSheet() {
   // would start the preparation again from the beginning
   const [frozen, setFrozen] = useState<SendItem[] | null>(null);
   if (items && frozen === null) setFrozen(items);
+  // The sizes and versions remembered between limits are only for this sheet
+  useEffect(() => () => forgetReductions(), []);
 
   if (!frozen) return null;
   return <SendForm items={frozen} label={label ?? null} />;

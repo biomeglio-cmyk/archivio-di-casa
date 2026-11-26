@@ -53,6 +53,12 @@ function fromBase64(base64: string): Uint8Array {
   return out;
 }
 
+// What was remembered (whole PDFs: the lossless and the smallest versions) is let go when the
+// screen that asked closes: Invia, Invia al commercialista
+export function forgetReductions(): void {
+  remembered.clear();
+}
+
 // FNV-1a on every byte (a fraction of a second even for tens of MB)
 function contentHash(data: Uint8Array): string {
   let hash = 0x811c9dc5;

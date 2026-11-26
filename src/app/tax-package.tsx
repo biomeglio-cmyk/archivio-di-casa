@@ -18,7 +18,7 @@ import { useI18n } from '@/i18n';
 import { formatBytes, loadSendPreferences, SIZE_LIMITS, sizeLimitLabel, type SizeLimit } from '@/send/send-preferences';
 import { emailFiles, saveToFiles, shareFiles } from '@/send/deliver';
 import type { PreparedFile } from '@/send/prepare';
-import { ReduceCancelled } from '@/send/reduce-pdf';
+import { forgetReductions, ReduceCancelled } from '@/send/reduce-pdf';
 import { buildYearPackages, loadTaxItems, taxYears, yearTitle } from '@/send/tax-package';
 import { chooseAction } from '@/utils/action-sheet';
 import { useThemedStyles } from '@/hooks/use-theme';
@@ -40,7 +40,13 @@ export default function TaxPackageScreen() {
   const [limit, setLimit] = useState<SizeLimit>(() => loadSendPreferences().limit);
   const [progress, setProgress] = useState<string | null>(null);
   const stopRef = useRef<AbortController | null>(null); // Interrompi, or leaving the screen
-  useEffect(() => () => stopRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      stopRef.current?.abort();
+      forgetReductions(); // the versions remembered between limits are only for this screen
+    },
+    [],
+  );
 
   const photos = items?.reduce((n, item) => n + item.files.filter((f) => f.kind === 'image').length, 0) ?? 0;
   const pdfs = items?.reduce((n, item) => n + item.files.filter((f) => f.kind === 'pdf').length, 0) ?? 0;

@@ -341,7 +341,8 @@
     "framePage": "Κάδραρε τη σελίδα {{number}}",
     "shoot": "Λήψη φωτογραφίας",
     "finishWithPages_one": "Τέλος, {{count}} σελίδα",
-    "finishWithPages_other": "Τέλος, {{count}} σελίδες"
+    "finishWithPages_other": "Τέλος, {{count}} σελίδες",
+    "shootFailed": "Η φωτογραφία δεν τραβήχτηκε. Δοκίμασε ξανά."
   },
   "coverField": {
     "label": "Εξώφυλλο",

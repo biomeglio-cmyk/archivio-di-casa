@@ -341,7 +341,8 @@
     "framePage": "Cadre la page {{number}}",
     "shoot": "Prendre la photo",
     "finishWithPages_one": "Terminer, {{count}} page",
-    "finishWithPages_other": "Terminer, {{count}} pages"
+    "finishWithPages_other": "Terminer, {{count}} pages",
+    "shootFailed": "Photo non prise. Réessayez."
   },
   "coverField": {
     "label": "Couverture",

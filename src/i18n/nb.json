@@ -341,7 +341,8 @@
     "framePage": "Ramme inn side {{number}}",
     "shoot": "Ta bilde",
     "finishWithPages_one": "Ferdig, {{count}} side",
-    "finishWithPages_other": "Ferdig, {{count}} sider"
+    "finishWithPages_other": "Ferdig, {{count}} sider",
+    "shootFailed": "Bildet ble ikke tatt. Prøv igjen."
   },
   "coverField": {
     "label": "Omslag",

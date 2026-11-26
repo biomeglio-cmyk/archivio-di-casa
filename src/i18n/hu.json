@@ -341,7 +341,8 @@
     "framePage": "Igazítsd be a(z) {{number}}. oldalt",
     "shoot": "Fotó készítése",
     "finishWithPages_one": "Kész, {{count}} oldal",
-    "finishWithPages_other": "Kész, {{count}} oldal"
+    "finishWithPages_other": "Kész, {{count}} oldal",
+    "shootFailed": "A fotó nem készült el. Próbáld újra."
   },
   "coverField": {
     "label": "Borító",

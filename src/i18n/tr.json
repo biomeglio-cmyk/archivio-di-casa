@@ -341,7 +341,8 @@
     "framePage": "Sayfa {{number}} çerçevele",
     "shoot": "Fotoğraf çek",
     "finishWithPages_one": "Bitti, {{count}} sayfa",
-    "finishWithPages_other": "Bitti, {{count}} sayfa"
+    "finishWithPages_other": "Bitti, {{count}} sayfa",
+    "shootFailed": "Fotoğraf çekilemedi. Tekrar dene."
   },
   "coverField": {
     "label": "Kapak",

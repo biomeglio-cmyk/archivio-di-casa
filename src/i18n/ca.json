@@ -341,7 +341,8 @@
     "framePage": "Enquadra la pàgina {{number}}",
     "shoot": "Fer una foto",
     "finishWithPages_one": "Fet, {{count}} pàgina",
-    "finishWithPages_other": "Fet, {{count}} pàgines"
+    "finishWithPages_other": "Fet, {{count}} pàgines",
+    "shootFailed": "No s’ha fet la foto. Torna-ho a provar."
   },
   "coverField": {
     "label": "Portada",

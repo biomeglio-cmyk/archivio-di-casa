@@ -362,7 +362,8 @@
     "shoot": "Odfotiť",
     "finishWithPages_one": "Hotovo, {{count}} strana",
     "finishWithPages_few": "Hotovo, {{count}} strany",
-    "finishWithPages_other": "Hotovo, {{count}} strán"
+    "finishWithPages_other": "Hotovo, {{count}} strán",
+    "shootFailed": "Fotka sa nevytvorila. Skús to znova."
   },
   "coverField": {
     "label": "Obálka",

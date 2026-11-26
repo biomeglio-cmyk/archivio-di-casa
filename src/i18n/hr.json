@@ -362,7 +362,8 @@
     "shoot": "Snimi",
     "finishWithPages_one": "Gotovo, {{count}} stranica",
     "finishWithPages_few": "Gotovo, {{count}} stranice",
-    "finishWithPages_other": "Gotovo, {{count}} stranica"
+    "finishWithPages_other": "Gotovo, {{count}} stranica",
+    "shootFailed": "Fotografija nije snimljena. Pokušaj ponovno."
   },
   "coverField": {
     "label": "Naslovnica",

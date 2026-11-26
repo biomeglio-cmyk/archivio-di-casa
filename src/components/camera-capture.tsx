@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import { Icon } from '@/components/icon';
 import { useRef, useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBottomInset } from '@/hooks/use-bottom-inset';
@@ -63,7 +63,13 @@ function CameraCaptureContent({ onDone, onCancel }: Props) {
       // quality 1 here: the crop below re-compresses once, avoiding a double JPEG loss
       const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
       setPreviewUri(await cropToGuideFrame(photo, frame, { width, height }));
+      // The preview replaces the camera: the next one is ready only when it says so
+      setReady(false);
       announce(pageNumber === 1 ? t('cameraCapture.readable') : t('cameraCapture.pageReadable', { number: pageNumber }));
+    } catch (error) {
+      // Not ready yet, app sent to the background mid-shot…: say so instead of nothing
+      console.warn(`[camera] photo not taken: ${String(error)}`);
+      Alert.alert(t('cameraCapture.shootFailed'));
     } finally {
       setBusy(false);
     }

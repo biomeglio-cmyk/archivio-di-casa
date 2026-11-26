@@ -342,7 +342,8 @@
     "framePage": "Seite {{number}} ausrichten",
     "shoot": "Foto aufnehmen",
     "finishWithPages_one": "Fertig, {{count}} Seite",
-    "finishWithPages_other": "Fertig, {{count}} Seiten"
+    "finishWithPages_other": "Fertig, {{count}} Seiten",
+    "shootFailed": "Kein Foto aufgenommen. Versuche es erneut."
   },
   "coverField": {
     "label": "Titelbild",

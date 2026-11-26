@@ -341,7 +341,8 @@
     "framePage": "Ret side {{number}} ind",
     "shoot": "Tag foto",
     "finishWithPages_one": "Færdig, {{count}} side",
-    "finishWithPages_other": "Færdig, {{count}} sider"
+    "finishWithPages_other": "Færdig, {{count}} sider",
+    "shootFailed": "Billedet blev ikke taget. Prøv igen."
   },
   "coverField": {
     "label": "Forside",

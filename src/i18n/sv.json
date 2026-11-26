@@ -341,7 +341,8 @@
     "framePage": "Rama in sida {{number}}",
     "shoot": "Ta bild",
     "finishWithPages_one": "Klar, {{count}} sida",
-    "finishWithPages_other": "Klar, {{count}} sidor"
+    "finishWithPages_other": "Klar, {{count}} sidor",
+    "shootFailed": "Bilden togs inte. Försök igen."
   },
   "coverField": {
     "label": "Omslag",

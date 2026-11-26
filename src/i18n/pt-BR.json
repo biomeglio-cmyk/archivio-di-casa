@@ -341,7 +341,8 @@
     "framePage": "Enquadre a página {{number}}",
     "shoot": "Tirar foto",
     "finishWithPages_one": "Concluir, {{count}} página",
-    "finishWithPages_other": "Concluir, {{count}} páginas"
+    "finishWithPages_other": "Concluir, {{count}} páginas",
+    "shootFailed": "A foto não foi tirada. Tente de novo."
   },
   "coverField": {
     "label": "Capa",

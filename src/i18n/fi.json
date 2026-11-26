@@ -341,7 +341,8 @@
     "framePage": "Rajaa sivu {{number}}",
     "shoot": "Ota kuva",
     "finishWithPages_one": "Valmis, {{count}} sivu",
-    "finishWithPages_other": "Valmis, {{count}} sivua"
+    "finishWithPages_other": "Valmis, {{count}} sivua",
+    "shootFailed": "Kuvaa ei otettu. Yritä uudelleen."
   },
   "coverField": {
     "label": "Kansikuva",

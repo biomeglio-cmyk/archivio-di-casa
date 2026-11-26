@@ -362,7 +362,8 @@
     "shoot": "Сделать фото",
     "finishWithPages_one": "Готово, {{count}} страница",
     "finishWithPages_few": "Готово, {{count}} страницы",
-    "finishWithPages_many": "Готово, {{count}} страниц"
+    "finishWithPages_many": "Готово, {{count}} страниц",
+    "shootFailed": "Снимок не сделан. Попробуйте ещё раз."
   },
   "coverField": {
     "label": "Обложка",

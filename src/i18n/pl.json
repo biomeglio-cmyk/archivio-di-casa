@@ -383,7 +383,8 @@
     "finishWithPages_one": "Gotowe, {{count}} strona",
     "finishWithPages_few": "Gotowe, {{count}} strony",
     "finishWithPages_many": "Gotowe, {{count}} stron",
-    "finishWithPages_other": "Gotowe, {{count}} strony"
+    "finishWithPages_other": "Gotowe, {{count}} strony",
+    "shootFailed": "Nie zrobiono zdjęcia. Spróbuj ponownie."
   },
   "coverField": {
     "label": "Okładka",

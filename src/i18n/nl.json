@@ -341,7 +341,8 @@
     "framePage": "Richt op pagina {{number}}",
     "shoot": "Maak foto",
     "finishWithPages_one": "Gereed, {{count}} pagina",
-    "finishWithPages_other": "Gereed, {{count}} pagina’s"
+    "finishWithPages_other": "Gereed, {{count}} pagina’s",
+    "shootFailed": "Geen foto gemaakt. Probeer het opnieuw."
   },
   "coverField": {
     "label": "Omslag",

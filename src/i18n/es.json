@@ -341,7 +341,8 @@
     "framePage": "Encuadra la página {{number}}",
     "shoot": "Hacer foto",
     "finishWithPages_one": "Hecho, {{count}} página",
-    "finishWithPages_other": "Hecho, {{count}} páginas"
+    "finishWithPages_other": "Hecho, {{count}} páginas",
+    "shootFailed": "No se ha hecho la foto. Vuelve a intentarlo."
   },
   "coverField": {
     "label": "Portada",

@@ -383,7 +383,8 @@
     "finishWithPages_one": "Готово, {{count}} сторінка",
     "finishWithPages_few": "Готово, {{count}} сторінки",
     "finishWithPages_many": "Готово, {{count}} сторінок",
-    "finishWithPages_other": "Готово, {{count}} сторінки"
+    "finishWithPages_other": "Готово, {{count}} сторінки",
+    "shootFailed": "Знімок не зроблено. Спробуйте ще раз."
   },
   "coverField": {
     "label": "Обкладинка",

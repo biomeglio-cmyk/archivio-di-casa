@@ -362,7 +362,8 @@
     "shoot": "Fă o poză",
     "finishWithPages_one": "Gata, {{count}} pagină",
     "finishWithPages_few": "Gata, {{count}} pagini",
-    "finishWithPages_other": "Gata, {{count}} de pagini"
+    "finishWithPages_other": "Gata, {{count}} de pagini",
+    "shootFailed": "Fotografia nu a fost făcută. Încearcă din nou."
   },
   "coverField": {
     "label": "Copertă",

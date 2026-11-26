@@ -119,6 +119,10 @@ function CardCaptureContent({ steps, onDone, onCancel }: Props) {
       const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
       setPreviewUri(await cropToGuideFrame(photo, frame, { width, height }));
       announce(previewTitle(code));
+    } catch (error) {
+      // Not ready yet, app sent to the background mid-shot…: say so instead of nothing
+      console.warn(`[camera] photo not taken: ${String(error)}`);
+      Alert.alert(t('cameraCapture.shootFailed'));
     } finally {
       setBusy(false);
     }

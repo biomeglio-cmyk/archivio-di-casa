@@ -341,7 +341,8 @@
     "framePage": "Inquadra la pagina {{number}}",
     "shoot": "Scatta",
     "finishWithPages_one": "Fine, {{count}} pagina",
-    "finishWithPages_other": "Fine, {{count}} pagine"
+    "finishWithPages_other": "Fine, {{count}} pagine",
+    "shootFailed": "Foto non scattata. Riprova."
   },
   "coverField": {
     "label": "Copertina",

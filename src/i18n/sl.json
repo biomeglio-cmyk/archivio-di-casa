@@ -383,7 +383,8 @@
     "finishWithPages_one": "Končano, {{count}} stran",
     "finishWithPages_two": "Končano, {{count}} strani",
     "finishWithPages_few": "Končano, {{count}} strani",
-    "finishWithPages_other": "Končano, {{count}} strani"
+    "finishWithPages_other": "Končano, {{count}} strani",
+    "shootFailed": "Fotografija ni bila posneta. Poskusi znova."
   },
   "coverField": {
     "label": "Naslovnica",

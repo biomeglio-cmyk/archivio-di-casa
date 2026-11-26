@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
 import * as Sharing from 'expo-sharing';
@@ -62,6 +62,8 @@ export default function ViewDocumentScreen() {
   const documentId = Number(id);
   const versionId = version ? Number(version) : null;
   const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const lightBars = Platform.OS !== 'android' || focused;
   const bottomInset = useBottomInset(); // Android: never under the navigation buttons
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
@@ -170,9 +172,11 @@ export default function ViewDocumentScreen() {
 
   return (
     <View style={styles.screen} accessibilityViewIsModal onAccessibilityEscape={() => router.back()}>
-      {/* Dark screen: light clock and battery in both themes */}
-      <StatusBar style="light" />
-      <NavigationBar style="light" />
+      {/* Dark screen: light clock and battery in both themes. On Android only while this screen
+          is in front: "Invia" opened from here covers it with a white sheet, where light system
+          icons (navigation buttons) would be invisible; the last bar component mounted wins */}
+      {lightBars && <StatusBar style="light" />}
+      {lightBars && <NavigationBar style="light" />}
       <ScrollView
         ref={scrollRef}
         style={StyleSheet.absoluteFill}

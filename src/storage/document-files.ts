@@ -32,9 +32,12 @@ export function resolveDocumentFile(relativePath: string): File {
 export async function storePendingFile(pending: PendingFile): Promise<string> {
   ensureDocumentsDirectory();
   const source = new File(pending.uri);
-  const extension = source.extension || (pending.kind === 'pdf' ? '.pdf' : '.jpg');
+  // Only a plain extension: a picked file named "Bolletta.luglio 2024" has ".luglio%202024", and a
+  // name like that made the whole backup be refused as damaged when restored
+  const picked = source.extension.toLowerCase();
+  const extension = /^\.[a-z0-9]{1,5}$/.test(picked) ? picked : pending.kind === 'pdf' ? '.pdf' : '.jpg';
   const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const fileName = `${unique}-${pending.side ?? 'file'}${extension.toLowerCase()}`;
+  const fileName = `${unique}-${pending.side ?? 'file'}${extension}`;
 
   await source.copy(new File(getDocumentsDirectory(), fileName));
   return relativePathFor(fileName);

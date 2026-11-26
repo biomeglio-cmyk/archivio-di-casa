@@ -31,7 +31,8 @@ export function isAllowedEntry(name: string): boolean {
   return (
     rest.length === 0 &&
     (BACKUP_FOLDERS as readonly string[]).includes(folder) &&
-    /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file ?? '')
+    // "%": files stored before their extension was checked (".luglio%202024"); it can't leave the folder
+    /^[A-Za-z0-9][A-Za-z0-9._%-]*$/.test(file ?? '')
   );
 }
 

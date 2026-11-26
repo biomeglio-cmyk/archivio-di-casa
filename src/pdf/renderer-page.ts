@@ -199,46 +199,16 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
     if (options.maxSide && side > options.maxSide) scale *= options.maxSide / side;
     return scale;
   }
-  // Real colour on the page: more than 0.3 % of a small copy of it clearly coloured (the grey
-  // edges of black letters are not colour)
-  function hasColour(canvas) {
-    var w = Math.min(160, canvas.width);
-    var h = Math.max(1, Math.round((canvas.height * w) / canvas.width));
-    var small = document.createElement('canvas');
-    small.width = w;
-    small.height = h;
-    var c = small.getContext('2d');
-    if (!c) return true;
-    c.drawImage(canvas, 0, 0, w, h);
-    var pixels;
-    try {
-      pixels = c.getImageData(0, 0, w, h).data;
-    } catch (error) {
-      return true;
-    }
-    var coloured = 0;
-    for (var i = 0; i < pixels.length; i += 4) {
-      var r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 48) coloured++;
-    }
-    small.width = 0;
-    small.height = 0;
-    return coloured / (w * h) > 0.003;
-  }
   function renderFailed(id, job, error) {
     log('error', ['render failed', error]);
     send({ type: 'renderError', id: id, job: job, message: reasonOf(error) });
   }
-  // width > 0: the page drawn that many pixels wide; scale > 0 instead: scale × the size of the
-  // page in points (for the reduced PDFs of the send sheet). The caps of the phone apply to both.
-  // autoGray: a page with no real colour (black text on white) is saved in shades of grey, which
-  // costs fewer bytes for the same sharpness; a page with colour keeps it.
-  window.__render = function (id, job, pageNumber, width, quality, scale, autoGray) {
+  window.__render = function (id, job, pageNumber, width, quality) {
     var doc = docs[id];
     if (!doc) return renderFailed(id, job, 'document not open');
     doc.getPage(pageNumber).then(function (page) {
       var base = page.getViewport({ scale: 1 });
-      var viewport = page.getViewport({ scale: scaleFor(base, scale > 0 ? base.width * scale : width) });
+      var viewport = page.getViewport({ scale: scaleFor(base, width) });
       var canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(viewport.width));
       canvas.height = Math.max(1, Math.round(viewport.height));
@@ -248,14 +218,6 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
       context.fillStyle = '#FFFFFF';
       context.fillRect(0, 0, canvas.width, canvas.height);
       return page.render({ canvasContext: context, canvas: canvas, viewport: viewport }).promise.then(function () {
-        var gray = autoGray ? !hasColour(canvas) : false;
-        if (gray) {
-          // Keeps the light of every pixel and drops its colour
-          context.globalCompositeOperation = 'saturation';
-          context.fillStyle = '#808080';
-          context.fillRect(0, 0, canvas.width, canvas.height);
-          context.globalCompositeOperation = 'source-over';
-        }
         var url = canvas.toDataURL('image/jpeg', quality);
         var size = { width: canvas.width, height: canvas.height };
         page.cleanup();
@@ -271,11 +233,104 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
           }
           data = '';
         }
-        send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height, points: [base.width, base.height], gray: gray });
+        send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height });
       });
     }).catch(function (error) {
       renderFailed(id, job, error);
     });
+  };
+  // One image of a PDF made lighter (the size limit of the send sheet), sent in parts
+  // like a PDF (__begin, __chunk): kind 'jpeg' = the JPEG of the image as it is in the PDF,
+  // decoded here; kind 'rgb' = its pixels, 3 bytes each, already at the output size. Drawn at
+  // outWidth × outHeight and answered as a JPEG of that quality, bound to id and job like a page.
+  function sendJpeg(id, job, canvas, quality) {
+    var url = canvas.toDataURL('image/jpeg', quality);
+    var size = { width: canvas.width, height: canvas.height };
+    canvas.width = 0;
+    canvas.height = 0;
+    if (url.indexOf('data:image/') !== 0 || url.length < 100) throw new Error('empty canvas ' + size.width + 'x' + size.height);
+    var data = url.slice(url.indexOf(',') + 1);
+    if (options.partSize) {
+      for (var start = 0; start < data.length; start += options.partSize) {
+        send({ type: 'pagePart', id: id, job: job, data: data.slice(start, start + options.partSize) });
+      }
+      data = '';
+    }
+    send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height });
+  }
+  // Large reductions in halves first: one big step loses detail on some WebViews
+  function drawScaled(source, width, height, outWidth, outHeight) {
+    var current = source;
+    var w = width;
+    var h = height;
+    while (w > outWidth * 2 && h > outHeight * 2) {
+      var half = document.createElement('canvas');
+      half.width = Math.max(outWidth, Math.round(w / 2));
+      half.height = Math.max(outHeight, Math.round(h / 2));
+      var hc = half.getContext('2d');
+      if (!hc) break;
+      hc.imageSmoothingEnabled = true;
+      hc.imageSmoothingQuality = 'high';
+      hc.drawImage(current, 0, 0, w, h, 0, 0, half.width, half.height);
+      if (current !== source) current.width = 0;
+      current = half;
+      w = half.width;
+      h = half.height;
+    }
+    var canvas = document.createElement('canvas');
+    canvas.width = outWidth;
+    canvas.height = outHeight;
+    var context = canvas.getContext('2d');
+    if (!context) throw new Error('no canvas context ' + outWidth + 'x' + outHeight);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(current, 0, 0, w, h, 0, 0, outWidth, outHeight);
+    if (current !== source) current.width = 0;
+    return canvas;
+  }
+  window.__image = function (id, job, kind, width, height, outWidth, outHeight, quality, length) {
+    var base64 = (parts[id] || []).join('');
+    delete parts[id];
+    try {
+      if (base64.length !== length) throw new Error('image received ' + base64.length + ' of ' + length);
+      if (kind === 'jpeg') {
+        var image = new Image();
+        image.onload = function () {
+          try {
+            if (image.naturalWidth !== width || image.naturalHeight !== height) {
+              throw new Error('image is ' + image.naturalWidth + 'x' + image.naturalHeight + ', not ' + width + 'x' + height);
+            }
+            sendJpeg(id, job, drawScaled(image, width, height, outWidth, outHeight), quality);
+          } catch (error) {
+            renderFailed(id, job, error);
+          }
+          image.src = '';
+        };
+        image.onerror = function () { renderFailed(id, job, 'image not decoded'); };
+        image.src = 'data:image/jpeg;base64,' + base64;
+        return;
+      }
+      var rgb = bytes(base64);
+      base64 = '';
+      if (rgb.length !== outWidth * outHeight * 3) throw new Error('pixels ' + rgb.length + ' for ' + outWidth + 'x' + outHeight);
+      var canvas = document.createElement('canvas');
+      canvas.width = outWidth;
+      canvas.height = outHeight;
+      var context = canvas.getContext('2d');
+      if (!context) throw new Error('no canvas context ' + outWidth + 'x' + outHeight);
+      var pixels = context.createImageData(outWidth, outHeight);
+      var out = pixels.data;
+      for (var i = 0, j = 0; i < rgb.length; i += 3, j += 4) {
+        out[j] = rgb[i];
+        out[j + 1] = rgb[i + 1];
+        out[j + 2] = rgb[i + 2];
+        out[j + 3] = 255;
+      }
+      context.putImageData(pixels, 0, 0);
+      sendJpeg(id, job, canvas, quality);
+    } catch (error) {
+      renderFailed(id, job, error);
+    }
   };
   window.__close = function (id) {
     var doc = docs[id];

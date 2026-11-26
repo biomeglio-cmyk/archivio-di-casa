@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "För att förbli läsbar är filen {{size}} (vald gräns: {{limit}}).",
-    "overLimit": "Filen är {{size}}, mer än den valda gränsen ({{limit}}).",
+    "tooBigText": "Med texten intakt kan filen inte komma under {{size}} (vald gräns: {{limit}}).",
     "lowPpi": "Liten text kanske inte går att läsa."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF:er",
       "singlePdf": "En enda PDF",
       "failed": "Filen kunde inte förberedas",
-      "preparing": "Förbereder …"
+      "preparing": "Förbereder …",
+      "waiting": "Väntar på ditt val"
     },
     "includeNote": "Ta med dokumentets anteckning",
     "noNote": "Det här dokumentet har ingen anteckning.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Maximal storlek",
     "pdfAsIs": "PDF:en skickas som den är.",
     "pdfReduce": {
-      "estimating": "Uppskattar storleken…",
-      "progress": "Sida {{page}} av {{pages}}…",
-      "correcting": "Andra omgången: sida {{page}} av {{pages}}…",
+      "analyzing": "Analyserar PDF:en…",
+      "minimumProgress": "Räknar ut minsta storlek: bild {{index}} av {{count}}…",
+      "imageProgress": "Bild {{index}} av {{count}}…",
       "stop": "Avbryt",
       "stopHint": "Skickar original-PDF:en",
       "underLimit": "PDF:en är redan {{size}}, under {{limit}}: originalet skickas utan att förminskas.",
       "result": "Resultat: {{size}} (originalet är {{original}}).",
-      "textAsImage": "I den förminskade versionen blir texten en bild: den går inte längre att markera eller söka i.",
-      "notReducible": "Den här PDF:en går inte att förminska (den kan vara skyddad eller skadad): originalet skickas, {{size}}."
+      "textKept": "Texten förblir densamma, bara bilderna görs lättare."
+    },
+    "limit": {
+      "minimum": "Minsta möjliga för det här dokumentet: {{size}}.",
+      "unreachableTitle": "{{limit}}: går inte att nå",
+      "reason": {
+        "text": "Det här dokumentet kan inte komma under {{size}} med texten intakt.",
+        "nothingToSave": "Den här PDF:en har inga bilder att göra lättare: den kan inte komma under {{size}}, originalets storlek.",
+        "notReducible": "Den här PDF:en går inte att göra lättare (den kan vara skyddad eller skadad): den är {{size}}.",
+        "legible": "Det här dokumentet kan inte komma under {{size}} och förbli läsbart."
+      },
+      "sendAt": "Skicka med {{size}}",
+      "cancelHint": "Tillbaka till Original"
     },
     "severalInfo": "En enda PDF: dokumenten efter varandra, med fram- och baksida av ID-handlingar och kort på samma sida.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Alla år",
     "maxPhotoSize": "Maximal bildstorlek",
     "limitInfo": "Bilderna förminskas för att hålla sig inom gränsen; importerade PDF:er lämnas som de är.",
-    "prepare": "Förbered och skicka"
+    "prepare": "Förbered och skicka",
+    "unreachable": {
+      "title": "Gränsen går inte att nå",
+      "message": "Paketet kan inte komma under {{size}} och förbli läsbart (vald gräns: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

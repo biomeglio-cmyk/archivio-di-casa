@@ -68,6 +68,14 @@ for (const [name, p] of [['light', LIGHT], ['dark', DARK], ['lightHC', LIGHT_HIG
   check(name, 'white on main gradient start', '#FFFFFF', p.gradient[0], 4.5);
   check(name, 'white on main gradient end', '#FFFFFF', p.gradient[1], 4.5);
   check(name, 'accent on lilac', p.accent, p.lilac, 4.5);
+  // Invia: amber notices and the "limit not reachable" box (send.tsx WARNING_COLORS)
+  {
+    const { onSoftTint, softTint } = require(ROOT + '/src/constants/theme.ts');
+    const amberText = onSoftTint(p, '#B35400', '#FFB089');
+    const amberBackground = softTint(p, '#FFF1E0', '#2A1E24');
+    check(name, 'amber notice text on its background', amberText, amberBackground, 4.5);
+    check(name, 'amber notice icon on its background', amberText, amberBackground, 3);
+  }
   // Category tiles (gradient + text) and tints, every palette
   for (const pal of PALETTES) {
     pal.colors.map((c, i) => colors.readableColors(p.isDark ? NIGHT_FOLDERS[i] : c)).forEach((c, i) => {

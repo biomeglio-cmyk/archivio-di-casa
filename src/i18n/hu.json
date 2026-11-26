@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Hogy olvasható maradjon, a fájl {{size}} (választott korlát: {{limit}}).",
-    "overLimit": "A fájl {{size}}, több a választott korlátnál ({{limit}}).",
+    "tooBigText": "Változatlan szöveggel a fájl nem lehet kisebb {{size}}-nál (választott korlát: {{limit}}).",
     "lowPpi": "Az apró szöveg nem biztos, hogy olvasható lesz."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF",
       "singlePdf": "Egyetlen PDF",
       "failed": "Nem sikerült előkészíteni a fájlt",
-      "preparing": "Előkészítés…"
+      "preparing": "Előkészítés…",
+      "waiting": "A választásodra vár"
     },
     "includeNote": "A dokumentum jegyzetének csatolása",
     "noNote": "Ennek a dokumentumnak nincs jegyzete.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Maximális méret",
     "pdfAsIs": "A PDF változatlanul kerül elküldésre.",
     "pdfReduce": {
-      "estimating": "Méret becslése…",
-      "progress": "{{page}}. oldal / {{pages}}…",
-      "correcting": "Második kör: {{page}}. oldal / {{pages}}…",
+      "analyzing": "A PDF elemzése…",
+      "minimumProgress": "A legkisebb méret számítása: {{index}}. kép / {{count}}…",
+      "imageProgress": "{{index}}. kép / {{count}}…",
       "stop": "Leállítás",
       "stopHint": "Az eredeti PDF-et küldi el",
       "underLimit": "A PDF már most {{size}}, kevesebb mint {{limit}}: az eredeti megy el, kicsinyítés nélkül.",
       "result": "Eredmény: {{size}} (eredeti: {{original}}).",
-      "textAsImage": "A kicsinyített változatban a szöveg képpé válik: többé nem jelölhető ki és nem kereshető.",
-      "notReducible": "Ez a PDF nem kicsinyíthető (talán védett vagy sérült): az eredeti megy el, {{size}}."
+      "textKept": "A szöveg változatlan marad, csak a képek lesznek könnyebbek."
+    },
+    "limit": {
+      "minimum": "A dokumentum legkisebb lehetséges mérete: {{size}}.",
+      "unreachableTitle": "{{limit}}: nem érhető el",
+      "reason": {
+        "text": "Ez a dokumentum változatlan szöveggel nem lehet kisebb {{size}}-nál.",
+        "nothingToSave": "Ebben a PDF-ben nincs könnyíthető kép: nem lehet kisebb {{size}}-nál, az eredeti méreténél.",
+        "notReducible": "Ez a PDF nem könnyíthető (talán védett vagy sérült): {{size}}.",
+        "legible": "Ez a dokumentum nem lehet kisebb {{size}}-nál úgy, hogy olvasható maradjon."
+      },
+      "sendAt": "Küldés {{size}} méretben",
+      "cancelHint": "Vissza: Eredeti"
     },
     "severalInfo": "Egyetlen PDF: a dokumentumok egymás után, az igazolványok és kártyák elő- és hátlapjával ugyanazon az oldalon.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Minden év",
     "maxPhotoSize": "Fotók maximális mérete",
     "limitInfo": "A fotók kicsinyítve lesznek, hogy beleférjenek a korlátba; az importált PDF-ek változatlanok maradnak.",
-    "prepare": "Előkészítés és küldés"
+    "prepare": "Előkészítés és küldés",
+    "unreachable": {
+      "title": "A korlát nem érhető el",
+      "message": "A csomag nem lehet kisebb {{size}}-nál úgy, hogy olvasható maradjon (választott korlát: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

@@ -27,20 +27,11 @@ export class PdfError extends Error {
   }
 }
 
-// width and height in pixels; points = the size of the page in PDF points (1/72 inch), rotation applied
-export type RenderedPage = {
-  base64: string;
-  width: number;
-  height: number;
-  points: { width: number; height: number };
-  gray: boolean; // saved in shades of grey (only with autoGray)
-};
+export type RenderedPage = { base64: string; width: number; height: number };
 
 export type OpenPdf = {
   pages: number;
   render: (page: number, width: number, quality?: number) => Promise<RenderedPage>;
-  // The page at `scale` pixels per PDF point (ppi / 72), for Invia; a page without colour in grey
-  renderScaled: (page: number, scale: number, quality: number) => Promise<RenderedPage>;
   close: () => void;
 };
 
@@ -89,7 +80,7 @@ type Message =
   | { type: 'opened'; id: string; pages: number }
   | { type: 'openError'; id: string; reason: 'password' | 'invalid' }
   | { type: 'pagePart'; id: string; job: number; data: string }
-  | { type: 'page'; id: string; job: number; data: string; width: number; height: number; points?: [number, number]; gray?: boolean }
+  | { type: 'page'; id: string; job: number; data: string; width: number; height: number }
   | { type: 'renderError'; id: string; job: number; message?: string }
   | { type: 'log'; level: 'error' | 'warn'; message: string };
 
@@ -287,38 +278,76 @@ export async function openPdf(uri: string): Promise<OpenPdf> {
   if (message.type !== 'opened' || message.id !== id) throw new PdfError('invalid');
 
   let closed = false;
-  // One page, bound to this document (id) and to this request (job): any other answer is refused
-  const draw = (page: number, width: number, quality: number, scale: number, autoGray = false) =>
-    inLane(async (): Promise<RenderedPage> => {
-      if (closed) throw new PdfError('unavailable');
-      const job = ++nextJob;
-      const answer = waitFor(`render:${id}:${job}`, RENDER_MS);
-      call('__render', id, job, page, width, quality, scale, autoGray ? 1 : 0);
-      const result = await answer;
-      if (result.type !== 'page') {
-        throw new PdfError('invalid', result.type === 'renderError' ? result.message : result.type);
-      }
-      if (result.id !== id || result.job !== job) throw new PdfError('invalid', 'answer of another request');
-      if (!result.data) throw new PdfError('invalid', 'empty page');
-      const [pointsWidth, pointsHeight] = result.points ?? [result.width, result.height];
-      return {
-        base64: result.data,
-        width: result.width,
-        height: result.height,
-        points: { width: pointsWidth, height: pointsHeight },
-        gray: result.gray === true,
-      };
-    });
   return {
     pages: message.pages,
-    render: (page, width, quality = 0.85) => draw(page, Math.round(width), quality, 0),
-    renderScaled: (page, scale, quality) => draw(page, 0, quality, scale, true),
+    render: (page, width, quality = 0.85) =>
+      inLane(async () => {
+        if (closed) throw new PdfError('unavailable');
+        const job = ++nextJob;
+        const answer = waitFor(`render:${id}:${job}`, RENDER_MS);
+        call('__render', id, job, page, Math.round(width), quality);
+        const result = await answer;
+        if (result.type !== 'page') {
+          throw new PdfError('invalid', result.type === 'renderError' ? result.message : result.type);
+        }
+        if (result.id !== id || result.job !== job) throw new PdfError('invalid', 'answer of another request');
+        if (!result.data) throw new PdfError('invalid', 'empty page');
+        return { base64: result.data, width: result.width, height: result.height };
+      }),
     close: () => {
       if (closed) return;
       closed = true;
       call('__close', id);
     },
   };
+}
+
+// One image of a PDF made lighter in the same WebView (Invia, "Peso massimo"): the JPEG of the
+// image as it is in the PDF ('jpeg', decoded there) or its RGB pixels at the output size ('rgb'),
+// drawn at outWidth × outHeight and returned as a JPEG (base64). One at a time in the lane; its
+// own id and job, so an answer of another request is refused.
+export type ImageToEncode = {
+  kind: 'jpeg' | 'rgb';
+  base64: string;
+  width: number; // size of what is sent
+  height: number;
+  outWidth: number;
+  outHeight: number;
+  quality: number; // 0–1
+};
+
+export async function encodeImage(input: ImageToEncode): Promise<string> {
+  await boot();
+  const id = `${RUN}-image-${++nextId}`;
+  return inLane(async () => {
+    const job = ++nextJob;
+    call('__begin', id);
+    for (let start = 0; start < input.base64.length; start += CHUNK) {
+      call('__chunk', id, input.base64.slice(start, start + CHUNK));
+    }
+    const answer = waitFor(`render:${id}:${job}`, RENDER_MS);
+    call(
+      '__image',
+      id,
+      job,
+      input.kind,
+      input.width,
+      input.height,
+      input.outWidth,
+      input.outHeight,
+      input.quality,
+      input.base64.length,
+    );
+    const result = await answer;
+    if (result.type !== 'page') {
+      throw new PdfError('invalid', result.type === 'renderError' ? result.message : result.type);
+    }
+    if (result.id !== id || result.job !== job) throw new PdfError('invalid', 'answer of another request');
+    if (!result.data || result.width !== input.outWidth || result.height !== input.outHeight) {
+      throw new PdfError('invalid', 'image not encoded');
+    }
+    return result.data;
+  });
 }
 
 // The hidden WebView, mounted once at the root of the app. Never visible, never touchable,

@@ -1220,7 +1220,7 @@
   },
   "sendCompression": {
     "tooBig": "Da ostane čitljiva, datoteka ima {{size}} (odabrano ograničenje: {{limit}}).",
-    "overLimit": "Datoteka ima {{size}}, više od odabranog ograničenja ({{limit}}).",
+    "tooBigText": "S netaknutim tekstom datoteka ne može ispod {{size}} (odabrano ograničenje: {{limit}}).",
     "lowPpi": "Sitan tekst možda neće biti čitljiv."
   },
   "sendPreferences": {
@@ -1265,7 +1265,8 @@
       "pdfs_other": "{{count}} PDF-ova",
       "singlePdf": "Jedan PDF",
       "failed": "Datoteku nije moguće pripremiti",
-      "preparing": "Priprema…"
+      "preparing": "Priprema…",
+      "waiting": "Čeka tvoj odabir"
     },
     "includeNote": "Uključi bilješku dokumenta",
     "noNote": "Ovaj dokument nema bilješku.",
@@ -1280,15 +1281,26 @@
     "maxSize": "Najveća veličina",
     "pdfAsIs": "PDF se šalje kakav jest.",
     "pdfReduce": {
-      "estimating": "Procjena veličine…",
-      "progress": "Stranica {{page}} od {{pages}}…",
-      "correcting": "Drugi prolaz: stranica {{page}} od {{pages}}…",
+      "analyzing": "Analiza PDF-a…",
+      "minimumProgress": "Izračun najmanje veličine: slika {{index}} od {{count}}…",
+      "imageProgress": "Slika {{index}} od {{count}}…",
       "stop": "Prekini",
       "stopHint": "Šalje izvorni PDF",
       "underLimit": "PDF već ima {{size}}, manje od {{limit}}: šalje se izvornik, bez smanjivanja.",
       "result": "Rezultat: {{size}} (izvornik: {{original}}).",
-      "textAsImage": "U smanjenoj verziji tekst postaje slika: više se ne može označiti ni pretraživati.",
-      "notReducible": "Ovaj PDF ne može se smanjiti (možda je zaštićen ili oštećen): šalje se izvornik, {{size}}."
+      "textKept": "Tekst ostaje isti, olakšavaju se samo slike."
+    },
+    "limit": {
+      "minimum": "Najmanja moguća veličina ovog dokumenta: {{size}}.",
+      "unreachableTitle": "{{limit}}: nedostižno",
+      "reason": {
+        "text": "Ovaj dokument ne može ispod {{size}} s netaknutim tekstom.",
+        "nothingToSave": "Ovaj PDF nema slika za olakšavanje: ne može ispod {{size}}, veličine izvornika.",
+        "notReducible": "Ovaj PDF ne može se olakšati (možda je zaštićen ili oštećen): ima {{size}}.",
+        "legible": "Ovaj dokument ne može ispod {{size}} i ostati čitljiv."
+      },
+      "sendAt": "Pošalji s {{size}}",
+      "cancelHint": "Natrag na Izvornik"
     },
     "severalInfo": "Jedan PDF: dokumenti jedan za drugim, s prednjom i stražnjom stranom iskaznica i kartica na istoj stranici.",
     "quality": {
@@ -1356,7 +1368,11 @@
     "allYears": "Sve godine",
     "maxPhotoSize": "Najveća veličina fotografija",
     "limitInfo": "Fotografije se smanjuju da ostanu unutar ograničenja; uvezeni PDF-ovi ostaju kakvi jesu.",
-    "prepare": "Pripremi i pošalji"
+    "prepare": "Pripremi i pošalji",
+    "unreachable": {
+      "title": "Ograničenje nedostižno",
+      "message": "Paket ne može ispod {{size}} i ostati čitljiv (odabrano ograničenje: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

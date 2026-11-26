@@ -70,11 +70,32 @@ export default function TaxPackageScreen() {
           ? t('taxPackage.sentApart', { count: result.sentApart.length, titles: result.sentApart.join(', ') })
           : null,
       ].filter(Boolean);
+      // Over the limit even at the legibility floor: never sent without asking
+      const over = result.years.filter((y) => y.overLimit);
+      if (over.length > 0 && limitBytes !== null && !(await confirmOverLimit(over, limitBytes))) return;
       await deliver(result.files, label, [pdfs, ...notes].join('\n\n'));
     } catch (error) {
       setProgress(null);
       Alert.alert(t('taxPackage.alerts.prepareFailed'), error instanceof Error ? error.message : String(error));
     }
+  }
+
+  // "Limite non raggiungibile": the smallest legible size of each year over the limit, then
+  // "Invia a 1,4 MB" or Annulla (VoiceOver reads the alert)
+  function confirmOverLimit(over: { year: number; bytes: number }[], limit: number): Promise<boolean> {
+    const largest = Math.max(...over.map((y) => y.bytes));
+    const lines = over.length > 1 ? over.map((y) => `${y.year}: ${formatBytes(y.bytes)}`).join('\n') + '\n\n' : '';
+    return new Promise((resolve) => {
+      Alert.alert(
+        t('taxPackage.unreachable.title'),
+        lines + t('taxPackage.unreachable.message', { size: formatBytes(largest), limit: formatBytes(limit) }),
+        [
+          { text: t('common.cancel'), style: 'cancel', onPress: () => resolve(false) },
+          { text: t('send.limit.sendAt', { size: formatBytes(largest) }), onPress: () => resolve(true) },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) },
+      );
+    });
   }
 
   // One file: the share sheet. Several (more years, or PDFs sent apart): iOS shares one file per

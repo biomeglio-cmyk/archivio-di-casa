@@ -1172,7 +1172,7 @@
   },
   "sendCompression": {
     "tooBig": "Damit sie lesbar bleibt, hat die Datei {{size}} (gewähltes Limit: {{limit}}).",
-    "overLimit": "Die Datei hat {{size}}, mehr als das gewählte Limit ({{limit}}).",
+    "tooBigText": "Mit unverändertem Text kann die Datei nicht unter {{size}} kommen (gewähltes Limit: {{limit}}).",
     "lowPpi": "Kleiner Text ist eventuell nicht lesbar."
   },
   "sendPreferences": {
@@ -1216,7 +1216,8 @@
       "pdfs_other": "{{count}} PDFs",
       "singlePdf": "Ein PDF",
       "failed": "Die Datei konnte nicht vorbereitet werden",
-      "preparing": "Wird vorbereitet …"
+      "preparing": "Wird vorbereitet …",
+      "waiting": "Wartet auf deine Wahl"
     },
     "includeNote": "Notiz des Dokuments mitsenden",
     "noNote": "Dieses Dokument hat keine Notiz.",
@@ -1231,15 +1232,26 @@
     "maxSize": "Maximale Größe",
     "pdfAsIs": "Das PDF wird unverändert gesendet.",
     "pdfReduce": {
-      "estimating": "Größe wird geschätzt …",
-      "progress": "Seite {{page}} von {{pages}} …",
-      "correcting": "Zweiter Durchgang: Seite {{page}} von {{pages}} …",
+      "analyzing": "PDF wird analysiert …",
+      "minimumProgress": "Kleinste Größe wird ermittelt: Bild {{index}} von {{count}} …",
+      "imageProgress": "Bild {{index}} von {{count}} …",
       "stop": "Abbrechen",
       "stopHint": "Sendet das Original-PDF",
       "underLimit": "Das PDF hat schon {{size}}, weniger als {{limit}}: Das Original wird unverkleinert gesendet.",
       "result": "Ergebnis: {{size}} (Original: {{original}}).",
-      "textAsImage": "In der verkleinerten Fassung wird der Text zu einem Bild: Er lässt sich nicht mehr markieren oder durchsuchen.",
-      "notReducible": "Dieses PDF lässt sich nicht verkleinern (vielleicht geschützt oder beschädigt): Das Original wird gesendet, {{size}}."
+      "textKept": "Der Text bleibt unverändert, nur die Bilder werden verkleinert."
+    },
+    "limit": {
+      "minimum": "Kleinstmöglich für dieses Dokument: {{size}}.",
+      "unreachableTitle": "{{limit}}: nicht erreichbar",
+      "reason": {
+        "text": "Dieses Dokument kann mit unverändertem Text nicht unter {{size}} kommen.",
+        "nothingToSave": "Dieses PDF hat keine Bilder zum Verkleinern: Es kann nicht unter {{size}} kommen, die Größe des Originals.",
+        "notReducible": "Dieses PDF lässt sich nicht verkleinern (vielleicht geschützt oder beschädigt): Es hat {{size}}.",
+        "legible": "Dieses Dokument kann nicht unter {{size}} kommen und lesbar bleiben."
+      },
+      "sendAt": "Mit {{size}} senden",
+      "cancelHint": "Zurück zu Original"
     },
     "severalInfo": "Ein einziges PDF: die Dokumente nacheinander, Vorder- und Rückseite von Ausweisen und Karten auf derselben Seite.",
     "quality": {
@@ -1303,7 +1315,11 @@
     "allYears": "Alle Jahre",
     "maxPhotoSize": "Maximale Fotogröße",
     "limitInfo": "Fotos werden verkleinert, um im Limit zu bleiben; importierte PDFs bleiben unverändert.",
-    "prepare": "Vorbereiten und senden"
+    "prepare": "Vorbereiten und senden",
+    "unreachable": {
+      "title": "Limit nicht erreichbar",
+      "message": "Das Paket kann nicht unter {{size}} kommen und lesbar bleiben (gewähltes Limit: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

@@ -16,8 +16,9 @@ export type LadderStep = {
 // resolution does (more sharpness for each byte), and the last step is the legibility floor:
 // 110 ppi and quality 50. Tried on a full A4 page of 10 pt text: still easy to read there (8 pt
 // is the edge), while at 90 ppi 8 pt is no longer readable. No step goes below it, for photos,
-// scans and imported PDFs alike: a document that would need less is sent at the floor, heavier
-// than the limit, and the sheet says how heavy.
+// scans and the tax package: a document that would need less is NOT sent on its own; the sheet
+// asks first ("Invia a 750 KB" / Annulla). Imported PDFs keep their text and use their own levels
+// for images (pdf/pdf-optimize.ts).
 export const LADDER: readonly LadderStep[] = [
   { maxPpi: 300, quality: 85, scale: 1.0 },
   { maxPpi: 300, quality: 72, scale: 1.0 },
@@ -124,14 +125,14 @@ export async function compressToLimit<T>(
 }
 
 export function finish<T>(output: Rendered<T>, level: number, quality: number, fits: boolean, limitBytes: number): CompressionResult<T> {
-  return { output, level, quality, fits, qualityLabel: qualityLabel(output.ppi, quality), warnings: limitWarnings(output, fits, level, limitBytes) };
+  return { output, level, quality, fits, qualityLabel: qualityLabel(output.ppi, quality), warnings: limitWarnings(output, fits, limitBytes) };
 }
 
 // The amber notices: over the limit (with the real size), and photos that were small to begin with
-export function limitWarnings(output: { bytes: number; ppi: number }, fits: boolean, level: number, limitBytes: number): string[] {
+export function limitWarnings(output: { bytes: number; ppi: number }, fits: boolean, limitBytes: number): string[] {
   const warnings: string[] = [];
   const sizes = { size: formatBytes(output.bytes), limit: formatBytes(limitBytes) };
-  if (!fits) warnings.push(level >= FLOOR_LEVEL ? t('sendCompression.tooBig', sizes) : t('sendCompression.overLimit', sizes));
+  if (!fits) warnings.push(t('sendCompression.tooBig', sizes));
   if (output.ppi < LOW_PPI) warnings.push(t('sendCompression.lowPpi'));
   return warnings;
 }

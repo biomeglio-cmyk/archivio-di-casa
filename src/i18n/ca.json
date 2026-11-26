@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Per continuar sent llegible, el fitxer pesa {{size}} (límit triat: {{limit}}).",
-    "overLimit": "El fitxer pesa {{size}}, més que el límit triat ({{limit}}).",
+    "tooBigText": "Amb el text intacte, el fitxer no pot baixar de {{size}} (límit triat: {{limit}}).",
     "lowPpi": "Potser el text petit no es llegirà bé."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF",
       "singlePdf": "Un sol PDF",
       "failed": "No s’ha pogut preparar el fitxer",
-      "preparing": "S’està preparant…"
+      "preparing": "S’està preparant…",
+      "waiting": "Esperant la teva tria"
     },
     "includeNote": "Incloure la nota del document",
     "noNote": "Aquest document no té nota.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Mida màxima",
     "pdfAsIs": "El PDF s’envia tal com és.",
     "pdfReduce": {
-      "estimating": "Calculant el pes…",
-      "progress": "Pàgina {{page}} de {{pages}}…",
-      "correcting": "Segona passada: pàgina {{page}} de {{pages}}…",
+      "analyzing": "Analitzant el PDF…",
+      "minimumProgress": "Calculant el pes mínim: imatge {{index}} de {{count}}…",
+      "imageProgress": "Imatge {{index}} de {{count}}…",
       "stop": "Atura",
       "stopHint": "Envia el PDF original",
       "underLimit": "El PDF ja pesa {{size}}, menys de {{limit}}: s’envia l’original, sense reduir-lo.",
       "result": "Resultat: {{size}} (l’original pesa {{original}}).",
-      "textAsImage": "A la versió reduïda el text es converteix en una imatge: ja no es pot seleccionar ni cercar.",
-      "notReducible": "Aquest PDF no es pot reduir (potser està protegit o malmès): s’envia l’original, {{size}}."
+      "textKept": "El text no canvia, només s’alleugereixen les imatges."
+    },
+    "limit": {
+      "minimum": "Mínim possible per a aquest document: {{size}}.",
+      "unreachableTitle": "{{limit}}: no assolible",
+      "reason": {
+        "text": "Aquest document no pot baixar de {{size}} amb el text intacte.",
+        "nothingToSave": "Aquest PDF no té imatges per alleugerir: no pot baixar de {{size}}, el pes de l’original.",
+        "notReducible": "Aquest PDF no es pot alleugerir (potser està protegit o malmès): pesa {{size}}.",
+        "legible": "Aquest document no pot baixar de {{size}} i continuar sent llegible."
+      },
+      "sendAt": "Envia amb {{size}}",
+      "cancelHint": "Torna a Original"
     },
     "severalInfo": "Un sol PDF: els documents l’un darrere l’altre, amb l’anvers i el revers dels DNI i de les targetes a la mateixa pàgina.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Tots els anys",
     "maxPhotoSize": "Mida màxima de les fotos",
     "limitInfo": "Les fotos es redueixen per no superar el límit; els PDF importats es queden tal com són.",
-    "prepare": "Preparar i enviar"
+    "prepare": "Preparar i enviar",
+    "unreachable": {
+      "title": "Límit no assolible",
+      "message": "El paquet no pot baixar de {{size}} i continuar sent llegible (límit triat: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

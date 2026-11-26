@@ -36,6 +36,8 @@ import {
   type SizeLimit,
 } from '@/send/send-preferences';
 import { useIconRow } from '@/components/icon-row';
+import { PrimaryButton } from '@/components/primary-button';
+import { SecondaryButton } from '@/components/secondary-button';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 
@@ -90,6 +92,10 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const [includeNote, setIncludeNote] = useState(false);
   // An imported PDF always starts from "Originale" (the file untouched); its choice is not remembered
   const [pdfLimit, setPdfLimit] = useState<SizeLimit>('original');
+  // Photos and scans: "Annulla" of an unreachable limit goes back to Originale for this sheet only
+  const [photoLimit, setPhotoLimit] = useState<SizeLimit | null>(null);
+  // The options for which the user chose "Invia a 750 KB" (the smallest, over the limit)
+  const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
   const [progress, setProgress] = useState<(ReduceProgress & { key: string }) | null>(null);
 
   const single = items.length === 1 ? items[0] : null;
@@ -102,7 +108,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   // What the sheet actually allows for these documents
   const format: SendFormat = multi || importedPdf ? 'pdf' : preferences.format;
   const together = multi ? true : preferences.together;
-  const limit = SIZE_LIMITS.find((l) => l.key === (importedPdf ? pdfLimit : preferences.limit)) ?? SIZE_LIMITS[1];
+  const limit = SIZE_LIMITS.find((l) => l.key === (importedPdf ? pdfLimit : (photoLimit ?? preferences.limit))) ?? SIZE_LIMITS[1];
   const needsComposer = Boolean(single && twoFaces && format === 'jpeg' && together);
 
   const title = single ? single.title : t('common.documents', { count: items.length });
@@ -125,7 +131,9 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
 
   // Re-prepare the files whenever an option changes. `busy` is derived: the shown result
   // belongs to other options until the new one arrives (no setState at the start of the effect).
-  const key = JSON.stringify({ format, together, limit: limit.key });
+  const choice = JSON.stringify({ format, together, limit: limit.key });
+  const allowOverLimit = acceptedFor === choice;
+  const key = JSON.stringify({ choice, allowOverLimit });
   const busy = result?.key !== key;
   useEffect(() => {
     if (needsComposer && !aspects) return; // the composer needs the real proportions first
@@ -138,6 +146,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
         format,
         together,
         limitBytes: limit.bytes,
+        allowOverLimit,
         signal: stop.signal,
         onProgress: (step) => active && setProgress({ ...step, key }),
       },
@@ -154,10 +163,24 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
       active = false;
       stop.abort();
     };
-  }, [key, items, format, together, limit.bytes, baseName, needsComposer, aspects]);
+  }, [key, items, format, together, limit.bytes, allowOverLimit, baseName, needsComposer, aspects]);
 
-  // "Pagina 3 di 32…" while an imported PDF is being reduced (only for the options shown)
+  // "Immagine 4 di 27…" while an imported PDF is made lighter (only for the options shown)
   const reducing = busy && importedPdf && limit.bytes !== null && progress?.key === key ? progress : null;
+
+  function chooseLimit(next: SizeLimit) {
+    if (importedPdf) setPdfLimit(next);
+    else {
+      setPhotoLimit(null);
+      update({ limit: next });
+    }
+  }
+
+  // "Annulla" of an unreachable limit: back to Originale, nothing over the limit is prepared
+  function cancelLimit() {
+    if (importedPdf) setPdfLimit('original');
+    else setPhotoLimit('original');
+  }
 
   function update(change: Partial<SendPreferences>) {
     const next = { ...preferences, ...change };
@@ -171,7 +194,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   // Runs one of the six actions on the prepared files
   async function deliver(action: DeliverAction) {
     const prepared = result?.prepared;
-    if (!prepared || busy) return;
+    if (!prepared || busy || prepared.unreachable || prepared.files.length === 0) return;
     setDelivering(true);
     try {
       if (action === 'email') {
@@ -203,7 +226,10 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
 
   const prepared = !busy ? result?.prepared : undefined;
   const error = !busy ? result?.error : undefined;
-  const meta = prepared
+  const unreachable = prepared?.unreachable ?? null;
+  const meta = unreachable
+    ? t('send.meta.waiting')
+    : prepared
     ? [
         format === 'pdf'
           ? prepared.files.length > 1
@@ -218,13 +244,20 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
     : error
       ? t('send.meta.failed')
       : t('send.meta.preparing');
-  const ready = Boolean(prepared) && !delivering;
+  // The six actions wait while the limit can't be reached and the user hasn't chosen
+  const ready = Boolean(prepared) && !unreachable && (prepared?.files.length ?? 0) > 0 && !delivering;
+  const unreachableTitle = unreachable ? t('send.limit.unreachableTitle', { limit: sizeLimitLabel(limit) }) : '';
+  const unreachableText = unreachable
+    ? t(`send.limit.reason.${unreachable.reason}`, { size: formatBytes(unreachable.minBytes) })
+    : '';
 
-  // VoiceOver: the files are ready ("PDF unico · 2 pagine · 1,2 MB"), or why they are not
+  // VoiceOver: the files are ready ("PDF unico · 2 pagine · 1,2 MB"), the limit that can't be
+  // reached with the smallest size, or why nothing is ready
   useEffect(() => {
     if (busy) return;
-    announce(prepared ? t('a11y.send.ready', { meta }) : error);
-  }, [busy, prepared, error, meta, t]);
+    if (unreachable) announce(`${unreachableTitle}. ${unreachableText}`);
+    else announce(prepared ? t('a11y.send.ready', { meta }) : error);
+  }, [busy, prepared, unreachable, unreachableTitle, unreachableText, error, meta, t]);
   const firstPhoto = single?.files.find((f) => f.kind === 'image');
   const { tint, onTint } = single ? categoryTint(single.category.colors, theme) : { tint: theme.lilac, onTint: theme.indigo };
 
@@ -325,15 +358,28 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
         accessibilityLabel={t('send.maxSize')}
         values={SIZE_LIMITS.map(sizeLimitLabel)}
         selectedIndex={SIZE_LIMITS.indexOf(limit)}
-        onChange={(index) => (importedPdf ? setPdfLimit(SIZE_LIMITS[index].key) : update({ limit: SIZE_LIMITS[index].key }))}
+        onChange={(index) => chooseLimit(SIZE_LIMITS[index].key)}
       />
-      {prepared && limit.bytes !== null && <QualityRow quality={prepared.quality} />}
-      {importedPdf && (
+      {prepared?.minBytes !== undefined && limit.bytes !== null && (
+        <Text style={styles.small}>{t('send.limit.minimum', { size: formatBytes(prepared.minBytes) })}</Text>
+      )}
+      {unreachable ? (
+        <Unreachable
+          title={unreachableTitle}
+          text={unreachableText}
+          sendLabel={t('send.limit.sendAt', { size: formatBytes(unreachable.minBytes) })}
+          onSend={() => setAcceptedFor(choice)}
+          onCancel={cancelLimit}
+        />
+      ) : (
+        prepared && limit.bytes !== null && <QualityRow quality={prepared.quality} />
+      )}
+      {importedPdf && !unreachable && (
         <ImportedPdfInfo
           prepared={prepared}
           limitLabel={sizeLimitLabel(limit)}
           reducing={reducing}
-          onStop={() => setPdfLimit('original')}
+          onStop={cancelLimit}
         />
       )}
       {multi && (
@@ -408,6 +454,35 @@ function QualityRow({ quality }: { quality: PreparedSend['quality'] }) {
   );
 }
 
+// A limit this document can't reach (with its text intact, or legible): the option is marked
+// with a sign and words, the smallest size is given, and nothing goes until the user chooses
+// "Invia a 750 KB" or "Annulla" (back to Originale)
+function Unreachable({ title, text, sendLabel, onSend, onCancel }: {
+  title: string;
+  text: string;
+  sendLabel: string;
+  onSend: () => void;
+  onCancel: () => void;
+}) {
+  const theme = useTheme();
+  const { t } = useI18n();
+  const styles = useThemedStyles(makeStyles);
+  const iconRow = useIconRow();
+  return (
+    <View style={styles.unreachable}>
+      <View style={[styles.unreachableHead, iconRow.row]} accessible accessibilityLabel={`${title}. ${text}`}>
+        <Icon name="exclamationmark.triangle.fill" tintColor={WARNING_COLORS(theme).text} size={18} />
+        <View style={[styles.flex, iconRow.texts]}>
+          <Text style={[styles.unreachableTitle, iconRow.text]}>{title}</Text>
+          <Text style={[styles.warningText, iconRow.text]}>{text}</Text>
+        </View>
+      </View>
+      <PrimaryButton label={sendLabel} onPress={onSend} />
+      <SecondaryButton label={t('common.cancel')} onPress={onCancel} accessibilityHint={t('send.limit.cancelHint')} />
+    </View>
+  );
+}
+
 // Under "Peso massimo" for an imported PDF: what will go, or the progress of the reduction with
 // Interrompi (back to the original)
 function ImportedPdfInfo({ prepared, limitLabel, reducing, onStop }: {
@@ -420,11 +495,11 @@ function ImportedPdfInfo({ prepared, limitLabel, reducing, onStop }: {
   const styles = useThemedStyles(makeStyles);
   if (reducing) {
     const text =
-      reducing.phase === 'estimate'
-        ? t('send.pdfReduce.estimating')
-        : t(reducing.phase === 'pages' ? 'send.pdfReduce.progress' : 'send.pdfReduce.correcting', {
-            page: reducing.page,
-            pages: reducing.pages,
+      reducing.phase === 'analyze'
+        ? t('send.pdfReduce.analyzing')
+        : t(reducing.phase === 'minimum' ? 'send.pdfReduce.minimumProgress' : 'send.pdfReduce.imageProgress', {
+            index: reducing.index,
+            count: reducing.count,
           });
     return (
       <View style={styles.reduceBox}>
@@ -457,7 +532,7 @@ function ImportedPdfInfo({ prepared, limitLabel, reducing, onStop }: {
         <Text style={styles.small}>
           {t('send.pdfReduce.result', { size: formatBytes(prepared.bytes), original: formatBytes(pdf.originalBytes) })}
         </Text>
-        <Text style={styles.small}>{t('send.pdfReduce.textAsImage')}</Text>
+        <Text style={styles.small}>{t('send.pdfReduce.textKept')}</Text>
       </>
     );
   }
@@ -640,6 +715,25 @@ const makeStyles = (c: Palette) =>
     lineHeight: 18,
     fontFamily: FONTS.regular,
     color: c.textSecondary,
+  },
+  unreachable: {
+    marginTop: 12,
+    padding: 14,
+    gap: 12,
+    borderRadius: 16,
+    borderCurve: 'continuous',
+    backgroundColor: WARNING_COLORS(c).background,
+  },
+  unreachableHead: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  unreachableTitle: {
+    fontSize: 15,
+    lineHeight: 20,
+    fontFamily: FONTS.semiBold,
+    color: WARNING_COLORS(c).text,
   },
   qualityRow: {
     marginTop: 10,

@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Para continuar legível, o arquivo tem {{size}} (limite escolhido: {{limit}}).",
-    "overLimit": "O arquivo tem {{size}}, mais que o limite escolhido ({{limit}}).",
+    "tooBigText": "Com o texto intacto, o arquivo não pode ficar abaixo de {{size}} (limite escolhido: {{limit}}).",
     "lowPpi": "Textos pequenos podem ficar ilegíveis."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDFs",
       "singlePdf": "PDF único",
       "failed": "Não foi possível preparar o arquivo",
-      "preparing": "Preparando…"
+      "preparing": "Preparando…",
+      "waiting": "Aguardando sua escolha"
     },
     "includeNote": "Incluir a nota do documento",
     "noNote": "Este documento não tem nota.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Tamanho máximo",
     "pdfAsIs": "O PDF é enviado como está.",
     "pdfReduce": {
-      "estimating": "Estimando o tamanho…",
-      "progress": "Página {{page}} de {{pages}}…",
-      "correcting": "Segunda passagem: página {{page}} de {{pages}}…",
+      "analyzing": "Analisando o PDF…",
+      "minimumProgress": "Calculando o tamanho mínimo: imagem {{index}} de {{count}}…",
+      "imageProgress": "Imagem {{index}} de {{count}}…",
       "stop": "Parar",
       "stopHint": "Envia o PDF original",
       "underLimit": "O PDF já tem {{size}}, menos de {{limit}}: o original é enviado, sem reduzir.",
       "result": "Resultado: {{size}} (o original tem {{original}}).",
-      "textAsImage": "Na versão reduzida o texto vira imagem: não dá mais para selecionar nem pesquisar.",
-      "notReducible": "Este PDF não pode ser reduzido (talvez esteja protegido ou danificado): o original é enviado, {{size}}."
+      "textKept": "O texto não muda, só as imagens ficam mais leves."
+    },
+    "limit": {
+      "minimum": "Mínimo possível para este documento: {{size}}.",
+      "unreachableTitle": "{{limit}}: não alcançável",
+      "reason": {
+        "text": "Este documento não pode ficar abaixo de {{size}} com o texto intacto.",
+        "nothingToSave": "Este PDF não tem imagens para deixar mais leves: não pode ficar abaixo de {{size}}, o tamanho do original.",
+        "notReducible": "Este PDF não pode ficar mais leve (talvez esteja protegido ou danificado): tem {{size}}.",
+        "legible": "Este documento não pode ficar abaixo de {{size}} e continuar legível."
+      },
+      "sendAt": "Enviar com {{size}}",
+      "cancelHint": "Voltar para Original"
     },
     "severalInfo": "Um único PDF: os documentos um após o outro, com frente e verso de documentos e cartões na mesma página.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Todos os anos",
     "maxPhotoSize": "Tamanho máximo das fotos",
     "limitInfo": "As fotos são reduzidas para ficar dentro do limite; os PDFs importados continuam como estão.",
-    "prepare": "Preparar e enviar"
+    "prepare": "Preparar e enviar",
+    "unreachable": {
+      "title": "Limite não alcançável",
+      "message": "O pacote não pode ficar abaixo de {{size}} e continuar legível (limite escolhido: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

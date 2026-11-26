@@ -1220,7 +1220,7 @@
   },
   "sendCompression": {
     "tooBig": "Aby zostal čitateľný, má súbor {{size}} (zvolený limit: {{limit}}).",
-    "overLimit": "Súbor má {{size}}, viac ako zvolený limit ({{limit}}).",
+    "tooBigText": "S nezmeneným textom nemôže súbor klesnúť pod {{size}} (zvolený limit: {{limit}}).",
     "lowPpi": "Drobný text nemusí byť čitateľný."
   },
   "sendPreferences": {
@@ -1265,7 +1265,8 @@
       "pdfs_other": "{{count}} PDF",
       "singlePdf": "Jedno PDF",
       "failed": "Súbor sa nepodarilo pripraviť",
-      "preparing": "Pripravujem…"
+      "preparing": "Pripravujem…",
+      "waiting": "Čaká na tvoju voľbu"
     },
     "includeNote": "Priložiť poznámku dokumentu",
     "noNote": "Tento dokument nemá poznámku.",
@@ -1280,15 +1281,26 @@
     "maxSize": "Maximálna veľkosť",
     "pdfAsIs": "PDF sa pošle tak, ako je.",
     "pdfReduce": {
-      "estimating": "Odhadujem veľkosť…",
-      "progress": "Strana {{page}} z {{pages}}…",
-      "correcting": "Druhý prechod: strana {{page}} z {{pages}}…",
+      "analyzing": "Analýza PDF…",
+      "minimumProgress": "Výpočet najmenšej veľkosti: obrázok {{index}} z {{count}}…",
+      "imageProgress": "Obrázok {{index}} z {{count}}…",
       "stop": "Prerušiť",
       "stopHint": "Odošle pôvodné PDF",
       "underLimit": "PDF má už {{size}}, menej ako {{limit}}: odošle sa originál bez zmenšenia.",
       "result": "Výsledok: {{size}} (originál: {{original}}).",
-      "textAsImage": "V zmenšenej verzii sa text zmení na obrázok: už ho nemožno označiť ani v ňom hľadať.",
-      "notReducible": "Toto PDF sa nedá zmenšiť (možno je chránené alebo poškodené): odošle sa originál, {{size}}."
+      "textKept": "Text zostáva bez zmeny, odľahčia sa len obrázky."
+    },
+    "limit": {
+      "minimum": "Najmenšia možná veľkosť tohto dokumentu: {{size}}.",
+      "unreachableTitle": "{{limit}}: nedosiahnuteľné",
+      "reason": {
+        "text": "Tento dokument nemôže s nezmeneným textom klesnúť pod {{size}}.",
+        "nothingToSave": "Toto PDF nemá obrázky na odľahčenie: nemôže klesnúť pod {{size}}, veľkosť originálu.",
+        "notReducible": "Toto PDF sa nedá odľahčiť (možno je chránené alebo poškodené): má {{size}}.",
+        "legible": "Tento dokument nemôže klesnúť pod {{size}} a zostať čitateľný."
+      },
+      "sendAt": "Odoslať s {{size}}",
+      "cancelHint": "Späť na Originál"
     },
     "severalInfo": "Jedno PDF: dokumenty jeden za druhým, predná a zadná strana preukazov a kariet na tej istej strane.",
     "quality": {
@@ -1356,7 +1368,11 @@
     "allYears": "Všetky roky",
     "maxPhotoSize": "Maximálna veľkosť fotiek",
     "limitInfo": "Fotky sa zmenšia, aby sa zmestili do limitu; importované PDF zostanú, ako sú.",
-    "prepare": "Pripraviť a poslať"
+    "prepare": "Pripraviť a poslať",
+    "unreachable": {
+      "title": "Limit je nedosiahnuteľný",
+      "message": "Balík nemôže klesnúť pod {{size}} a zostať čitateľný (zvolený limit: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

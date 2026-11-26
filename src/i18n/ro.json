@@ -1220,7 +1220,7 @@
   },
   "sendCompression": {
     "tooBig": "Ca să rămână lizibil, fișierul are {{size}} (limita aleasă: {{limit}}).",
-    "overLimit": "Fișierul are {{size}}, peste limita aleasă ({{limit}}).",
+    "tooBigText": "Cu textul intact, fișierul nu poate coborî sub {{size}} (limita aleasă: {{limit}}).",
     "lowPpi": "Textul mic s-ar putea să nu fie lizibil."
   },
   "sendPreferences": {
@@ -1265,7 +1265,8 @@
       "pdfs_other": "{{count}} de PDF-uri",
       "singlePdf": "Un singur PDF",
       "failed": "Fișierul nu a putut fi pregătit",
-      "preparing": "Se pregătește…"
+      "preparing": "Se pregătește…",
+      "waiting": "Se așteaptă alegerea ta"
     },
     "includeNote": "Include nota documentului",
     "noNote": "Acest document nu are notă.",
@@ -1280,15 +1281,26 @@
     "maxSize": "Dimensiune maximă",
     "pdfAsIs": "PDF-ul este trimis așa cum este.",
     "pdfReduce": {
-      "estimating": "Se estimează dimensiunea…",
-      "progress": "Pagina {{page}} din {{pages}}…",
-      "correcting": "A doua trecere: pagina {{page}} din {{pages}}…",
+      "analyzing": "Se analizează PDF-ul…",
+      "minimumProgress": "Se calculează dimensiunea minimă: imaginea {{index}} din {{count}}…",
+      "imageProgress": "Imaginea {{index}} din {{count}}…",
       "stop": "Oprește",
       "stopHint": "Trimite PDF-ul original",
       "underLimit": "PDF-ul are deja {{size}}, sub {{limit}}: se trimite originalul, fără reducere.",
       "result": "Rezultat: {{size}} (originalul are {{original}}).",
-      "textAsImage": "În versiunea redusă textul devine imagine: nu mai poate fi selectat sau căutat.",
-      "notReducible": "Acest PDF nu poate fi redus (poate e protejat sau deteriorat): se trimite originalul, {{size}}."
+      "textKept": "Textul rămâne neschimbat, doar imaginile devin mai ușoare."
+    },
+    "limit": {
+      "minimum": "Minimul posibil pentru acest document: {{size}}.",
+      "unreachableTitle": "{{limit}}: imposibil de atins",
+      "reason": {
+        "text": "Acest document nu poate coborî sub {{size}} cu textul intact.",
+        "nothingToSave": "Acest PDF nu are imagini de ușurat: nu poate coborî sub {{size}}, dimensiunea originalului.",
+        "notReducible": "Acest PDF nu poate fi ușurat (poate e protejat sau deteriorat): are {{size}}.",
+        "legible": "Acest document nu poate coborî sub {{size}} rămânând lizibil."
+      },
+      "sendAt": "Trimite la {{size}}",
+      "cancelHint": "Înapoi la Original"
     },
     "severalInfo": "Un singur PDF: documentele unul după altul, cu fața și versoul actelor și cardurilor pe aceeași pagină.",
     "quality": {
@@ -1356,7 +1368,11 @@
     "allYears": "Toți anii",
     "maxPhotoSize": "Dimensiunea maximă a pozelor",
     "limitInfo": "Pozele sunt reduse ca să rămână în limită; PDF-urile importate rămân așa cum sunt.",
-    "prepare": "Pregătește și trimite"
+    "prepare": "Pregătește și trimite",
+    "unreachable": {
+      "title": "Limită imposibil de atins",
+      "message": "Pachetul nu poate coborî sub {{size}} rămânând lizibil (limita aleasă: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Per restare leggibile il file pesa {{size}} (limite scelto: {{limit}}).",
-    "overLimit": "Il file pesa {{size}}, più del limite scelto ({{limit}}).",
+    "tooBigText": "Con il testo intatto il file non può scendere sotto {{size}} (limite scelto: {{limit}}).",
     "lowPpi": "Il testo piccolo potrebbe non essere leggibile."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF",
       "singlePdf": "PDF unico",
       "failed": "Non è stato possibile preparare il file",
-      "preparing": "Preparazione…"
+      "preparing": "Preparazione…",
+      "waiting": "In attesa della tua scelta"
     },
     "includeNote": "Includi la nota del documento",
     "noNote": "Questo documento non ha una nota.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Peso massimo",
     "pdfAsIs": "Il PDF viene inviato così com’è.",
     "pdfReduce": {
-      "estimating": "Stima del peso…",
-      "progress": "Pagina {{page}} di {{pages}}…",
-      "correcting": "Secondo passaggio: pagina {{page}} di {{pages}}…",
+      "analyzing": "Analisi del PDF…",
+      "minimumProgress": "Calcolo del peso minimo: immagine {{index}} di {{count}}…",
+      "imageProgress": "Immagine {{index}} di {{count}}…",
       "stop": "Interrompi",
       "stopHint": "Invia il PDF originale",
       "underLimit": "Il PDF pesa già {{size}}, meno di {{limit}}: viene inviato l’originale, senza ridurlo.",
       "result": "Risultato: {{size}} (l’originale pesa {{original}}).",
-      "textAsImage": "Nella versione ridotta il testo diventa un’immagine: non si può più selezionare né cercare.",
-      "notReducible": "Questo PDF non si può ridurre (forse è protetto o danneggiato): viene inviato l’originale, {{size}}."
+      "textKept": "Il testo resta invariato, vengono alleggerite solo le immagini."
+    },
+    "limit": {
+      "minimum": "Minimo possibile per questo documento: {{size}}.",
+      "unreachableTitle": "{{limit}}: non raggiungibile",
+      "reason": {
+        "text": "Questo documento non può scendere sotto {{size}} con il testo intatto.",
+        "nothingToSave": "Questo PDF non ha immagini da alleggerire: non può scendere sotto {{size}}, il peso dell’originale.",
+        "notReducible": "Questo PDF non si può alleggerire (forse è protetto o danneggiato): pesa {{size}}.",
+        "legible": "Questo documento non può scendere sotto {{size}} restando leggibile."
+      },
+      "sendAt": "Invia a {{size}}",
+      "cancelHint": "Torna a Originale"
     },
     "severalInfo": "Un unico PDF: i documenti uno dopo l’altro, fronte e retro di documenti d’identità e tessere sulla stessa pagina.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Tutti gli anni",
     "maxPhotoSize": "Peso massimo delle foto",
     "limitInfo": "Le foto vengono ridotte per stare nel limite; i PDF importati restano come sono.",
-    "prepare": "Prepara e invia"
+    "prepare": "Prepara e invia",
+    "unreachable": {
+      "title": "Limite non raggiungibile",
+      "message": "Il pacchetto non può scendere sotto {{size}} restando leggibile (limite scelto: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

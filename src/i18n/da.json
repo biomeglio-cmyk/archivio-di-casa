@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "For at forblive læselig fylder filen {{size}} (valgt grænse: {{limit}}).",
-    "overLimit": "Filen fylder {{size}}, mere end den valgte grænse ({{limit}}).",
+    "tooBigText": "Med teksten intakt kan filen ikke komme under {{size}} (valgt grænse: {{limit}}).",
     "lowPpi": "Lille tekst er måske ikke læselig."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF’er",
       "singlePdf": "Én PDF",
       "failed": "Filen kunne ikke klargøres",
-      "preparing": "Klargør …"
+      "preparing": "Klargør …",
+      "waiting": "Venter på dit valg"
     },
     "includeNote": "Medtag dokumentets note",
     "noNote": "Dette dokument har ingen note.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Maksimal størrelse",
     "pdfAsIs": "PDF’en sendes, som den er.",
     "pdfReduce": {
-      "estimating": "Anslår størrelsen…",
-      "progress": "Side {{page}} af {{pages}}…",
-      "correcting": "Anden gennemgang: side {{page}} af {{pages}}…",
+      "analyzing": "Analyserer PDF’en…",
+      "minimumProgress": "Finder den mindste størrelse: billede {{index}} af {{count}}…",
+      "imageProgress": "Billede {{index}} af {{count}}…",
       "stop": "Stop",
       "stopHint": "Sender den originale PDF",
       "underLimit": "PDF’en fylder allerede {{size}}, under {{limit}}: originalen sendes uden at blive gjort mindre.",
       "result": "Resultat: {{size}} (originalen fylder {{original}}).",
-      "textAsImage": "I den mindre udgave bliver teksten til et billede: den kan ikke længere markeres eller søges i.",
-      "notReducible": "Denne PDF kan ikke gøres mindre (den er måske beskyttet eller beskadiget): originalen sendes, {{size}}."
+      "textKept": "Teksten forbliver den samme, kun billederne gøres lettere."
+    },
+    "limit": {
+      "minimum": "Mindst mulige for dette dokument: {{size}}.",
+      "unreachableTitle": "{{limit}}: kan ikke nås",
+      "reason": {
+        "text": "Dette dokument kan ikke komme under {{size}} med teksten intakt.",
+        "nothingToSave": "Denne PDF har ingen billeder at gøre lettere: den kan ikke komme under {{size}}, originalens størrelse.",
+        "notReducible": "Denne PDF kan ikke gøres lettere (den er måske beskyttet eller beskadiget): den fylder {{size}}.",
+        "legible": "Dette dokument kan ikke komme under {{size}} og forblive læseligt."
+      },
+      "sendAt": "Send med {{size}}",
+      "cancelHint": "Tilbage til Original"
     },
     "severalInfo": "Én samlet PDF: dokumenterne efter hinanden, med for- og bagside af id- og andre kort på samme side.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Alle år",
     "maxPhotoSize": "Maksimal fotostørrelse",
     "limitInfo": "Fotos formindskes for at holde sig inden for grænsen; importerede PDF’er forbliver uændrede.",
-    "prepare": "Klargør og send"
+    "prepare": "Klargør og send",
+    "unreachable": {
+      "title": "Grænsen kan ikke nås",
+      "message": "Pakken kan ikke komme under {{size}} og forblive læselig (valgt grænse: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

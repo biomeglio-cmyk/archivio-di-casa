@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Okunabilir kalması için dosya {{size}} (seçilen sınır: {{limit}}).",
-    "overLimit": "Dosya {{size}}, seçilen sınırdan fazla ({{limit}}).",
+    "tooBigText": "Metin aynen korunursa dosya {{size}} altına inemez (seçilen sınır: {{limit}}).",
     "lowPpi": "Küçük yazılar okunamayabilir."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF",
       "singlePdf": "Tek PDF",
       "failed": "Dosya hazırlanamadı",
-      "preparing": "Hazırlanıyor…"
+      "preparing": "Hazırlanıyor…",
+      "waiting": "Seçimini bekliyor"
     },
     "includeNote": "Belgenin notunu ekle",
     "noNote": "Bu belgenin notu yok.",
@@ -1222,15 +1223,26 @@
     "maxSize": "En büyük boyut",
     "pdfAsIs": "PDF olduğu gibi gönderilir.",
     "pdfReduce": {
-      "estimating": "Boyut tahmin ediliyor…",
-      "progress": "Sayfa {{page}}/{{pages}}…",
-      "correcting": "İkinci geçiş: sayfa {{page}}/{{pages}}…",
+      "analyzing": "PDF inceleniyor…",
+      "minimumProgress": "En küçük boyut hesaplanıyor: resim {{index}}/{{count}}…",
+      "imageProgress": "Resim {{index}}/{{count}}…",
       "stop": "Durdur",
       "stopHint": "Orijinal PDF’i gönderir",
       "underLimit": "PDF zaten {{size}}, {{limit}} altında: orijinal küçültülmeden gönderilir.",
       "result": "Sonuç: {{size}} (orijinal: {{original}}).",
-      "textAsImage": "Küçültülmüş sürümde metin bir resme dönüşür: artık seçilemez ve aranamaz.",
-      "notReducible": "Bu PDF küçültülemiyor (korumalı veya bozuk olabilir): orijinal gönderilir, {{size}}."
+      "textKept": "Metin aynı kalır, yalnızca resimler hafifletilir."
+    },
+    "limit": {
+      "minimum": "Bu belge için en küçük boyut: {{size}}.",
+      "unreachableTitle": "{{limit}}: ulaşılamıyor",
+      "reason": {
+        "text": "Bu belge, metin aynen korunarak {{size}} altına inemez.",
+        "nothingToSave": "Bu PDF’te hafifletilecek resim yok: orijinalin boyutu olan {{size}} altına inemez.",
+        "notReducible": "Bu PDF hafifletilemiyor (korumalı veya bozuk olabilir): {{size}}.",
+        "legible": "Bu belge okunabilir kalarak {{size}} altına inemez."
+      },
+      "sendAt": "{{size}} ile gönder",
+      "cancelHint": "Orijinal’e dön"
     },
     "severalInfo": "Tek bir PDF: belgeler art arda, kimliklerin ve kartların ön ve arka yüzü aynı sayfada.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Tüm yıllar",
     "maxPhotoSize": "En büyük fotoğraf boyutu",
     "limitInfo": "Fotoğraflar sınır içinde kalmak için küçültülür; içe aktarılan PDF’ler olduğu gibi kalır.",
-    "prepare": "Hazırla ve gönder"
+    "prepare": "Hazırla ve gönder",
+    "unreachable": {
+      "title": "Sınıra ulaşılamıyor",
+      "message": "Paket okunabilir kalarak {{size}} altına inemez (seçilen sınır: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

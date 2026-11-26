@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Para seguir siendo legible, el archivo pesa {{size}} (límite elegido: {{limit}}).",
-    "overLimit": "El archivo pesa {{size}}, más que el límite elegido ({{limit}}).",
+    "tooBigText": "Con el texto intacto, el archivo no puede bajar de {{size}} (límite elegido: {{limit}}).",
     "lowPpi": "Puede que el texto pequeño no se lea bien."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF",
       "singlePdf": "Un solo PDF",
       "failed": "No se ha podido preparar el archivo",
-      "preparing": "Preparando…"
+      "preparing": "Preparando…",
+      "waiting": "Esperando tu elección"
     },
     "includeNote": "Incluir la nota del documento",
     "noNote": "Este documento no tiene nota.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Tamaño máximo",
     "pdfAsIs": "El PDF se envía tal cual.",
     "pdfReduce": {
-      "estimating": "Calculando el peso…",
-      "progress": "Página {{page}} de {{pages}}…",
-      "correcting": "Segunda pasada: página {{page}} de {{pages}}…",
+      "analyzing": "Analizando el PDF…",
+      "minimumProgress": "Calculando el peso mínimo: imagen {{index}} de {{count}}…",
+      "imageProgress": "Imagen {{index}} de {{count}}…",
       "stop": "Detener",
       "stopHint": "Envía el PDF original",
       "underLimit": "El PDF ya pesa {{size}}, menos de {{limit}}: se envía el original, sin reducirlo.",
       "result": "Resultado: {{size}} (el original pesa {{original}}).",
-      "textAsImage": "En la versión reducida el texto se convierte en imagen: ya no se puede seleccionar ni buscar.",
-      "notReducible": "Este PDF no se puede reducir (quizá está protegido o dañado): se envía el original, {{size}}."
+      "textKept": "El texto no cambia, solo se aligeran las imágenes."
+    },
+    "limit": {
+      "minimum": "Mínimo posible para este documento: {{size}}.",
+      "unreachableTitle": "{{limit}}: no alcanzable",
+      "reason": {
+        "text": "Este documento no puede bajar de {{size}} con el texto intacto.",
+        "nothingToSave": "Este PDF no tiene imágenes que aligerar: no puede bajar de {{size}}, el peso del original.",
+        "notReducible": "Este PDF no se puede aligerar (quizá está protegido o dañado): pesa {{size}}.",
+        "legible": "Este documento no puede bajar de {{size}} y seguir siendo legible."
+      },
+      "sendAt": "Enviar con {{size}}",
+      "cancelHint": "Volver a Original"
     },
     "severalInfo": "Un solo PDF: los documentos uno tras otro, con el anverso y el reverso de los DNI y las tarjetas en la misma página.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Todos los años",
     "maxPhotoSize": "Tamaño máximo de las fotos",
     "limitInfo": "Las fotos se reducen para no superar el límite; los PDF importados se quedan como están.",
-    "prepare": "Preparar y enviar"
+    "prepare": "Preparar y enviar",
+    "unreachable": {
+      "title": "Límite no alcanzable",
+      "message": "El paquete no puede bajar de {{size}} y seguir siendo legible (límite elegido: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

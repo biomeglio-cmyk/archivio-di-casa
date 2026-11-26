@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Jotta tiedosto pysyy luettavana, se on {{size}} (valittu raja: {{limit}}).",
-    "overLimit": "Tiedosto on {{size}}, enemmän kuin valittu raja ({{limit}}).",
+    "tooBigText": "Kun teksti säilyy ennallaan, tiedosto ei voi olla alle {{size}} (valittu raja: {{limit}}).",
     "lowPpi": "Pieni teksti ei ehkä ole luettavaa."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF:ää",
       "singlePdf": "Yksi PDF",
       "failed": "Tiedostoa ei voitu valmistella",
-      "preparing": "Valmistellaan…"
+      "preparing": "Valmistellaan…",
+      "waiting": "Odottaa valintaasi"
     },
     "includeNote": "Liitä asiakirjan muistiinpano",
     "noNote": "Tässä asiakirjassa ei ole muistiinpanoa.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Enimmäiskoko",
     "pdfAsIs": "PDF lähetetään sellaisenaan.",
     "pdfReduce": {
-      "estimating": "Arvioidaan kokoa…",
-      "progress": "Sivu {{page}}/{{pages}}…",
-      "correcting": "Toinen kierros: sivu {{page}}/{{pages}}…",
+      "analyzing": "PDF:ää analysoidaan…",
+      "minimumProgress": "Pienintä kokoa lasketaan: kuva {{index}}/{{count}}…",
+      "imageProgress": "Kuva {{index}}/{{count}}…",
       "stop": "Keskeytä",
       "stopHint": "Lähettää alkuperäisen PDF:n",
       "underLimit": "PDF on jo {{size}}, alle {{limit}}: alkuperäinen lähetetään pienentämättä.",
       "result": "Tulos: {{size}} (alkuperäinen {{original}}).",
-      "textAsImage": "Pienennetyssä versiossa teksti muuttuu kuvaksi: sitä ei voi enää valita eikä hakea.",
-      "notReducible": "Tätä PDF:ää ei voi pienentää (se voi olla suojattu tai vioittunut): alkuperäinen lähetetään, {{size}}."
+      "textKept": "Teksti pysyy samana, vain kuvia kevennetään."
+    },
+    "limit": {
+      "minimum": "Pienin mahdollinen tälle asiakirjalle: {{size}}.",
+      "unreachableTitle": "{{limit}}: ei saavutettavissa",
+      "reason": {
+        "text": "Tämä asiakirja ei voi olla alle {{size}}, kun teksti säilyy ennallaan.",
+        "nothingToSave": "Tässä PDF:ssä ei ole kevennettäviä kuvia: se ei voi olla alle {{size}}, alkuperäisen koko.",
+        "notReducible": "Tätä PDF:ää ei voi keventää (se voi olla suojattu tai vioittunut): se on {{size}}.",
+        "legible": "Tämä asiakirja ei voi olla alle {{size}} ja pysyä luettavana."
+      },
+      "sendAt": "Lähetä {{size}}",
+      "cancelHint": "Takaisin alkuperäiseen"
     },
     "severalInfo": "Yksi PDF: asiakirjat peräkkäin, henkilöpapereiden ja korttien etu- ja takapuoli samalla sivulla.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Kaikki vuodet",
     "maxPhotoSize": "Kuvien enimmäiskoko",
     "limitInfo": "Kuvia pienennetään, jotta raja ei ylity; tuodut PDF:t pysyvät ennallaan.",
-    "prepare": "Valmistele ja lähetä"
+    "prepare": "Valmistele ja lähetä",
+    "unreachable": {
+      "title": "Rajaa ei voi saavuttaa",
+      "message": "Paketti ei voi olla alle {{size}} ja pysyä luettavana (valittu raja: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

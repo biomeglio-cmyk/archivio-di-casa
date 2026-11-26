@@ -1277,7 +1277,7 @@
   },
   "sendCompression": {
     "tooBig": "Aby pozostał czytelny, plik ma {{size}} (wybrany limit: {{limit}}).",
-    "overLimit": "Plik ma {{size}}, więcej niż wybrany limit ({{limit}}).",
+    "tooBigText": "Z nienaruszonym tekstem plik nie może zejść poniżej {{size}} (wybrany limit: {{limit}}).",
     "lowPpi": "Drobny tekst może być nieczytelny."
   },
   "sendPreferences": {
@@ -1323,7 +1323,8 @@
       "pdfs_other": "{{count}} pliku PDF",
       "singlePdf": "Jeden PDF",
       "failed": "Nie udało się przygotować pliku",
-      "preparing": "Przygotowywanie…"
+      "preparing": "Przygotowywanie…",
+      "waiting": "Czeka na Twój wybór"
     },
     "includeNote": "Dołącz notatkę dokumentu",
     "noNote": "Ten dokument nie ma notatki.",
@@ -1338,15 +1339,26 @@
     "maxSize": "Maksymalny rozmiar",
     "pdfAsIs": "PDF zostanie wysłany bez zmian.",
     "pdfReduce": {
-      "estimating": "Szacowanie rozmiaru…",
-      "progress": "Strona {{page}} z {{pages}}…",
-      "correcting": "Drugie przejście: strona {{page}} z {{pages}}…",
+      "analyzing": "Analiza PDF…",
+      "minimumProgress": "Obliczanie minimalnego rozmiaru: obraz {{index}} z {{count}}…",
+      "imageProgress": "Obraz {{index}} z {{count}}…",
       "stop": "Przerwij",
       "stopHint": "Wysyła oryginalny PDF",
       "underLimit": "PDF ma już {{size}}, mniej niż {{limit}}: wysyłany jest oryginał, bez zmniejszania.",
       "result": "Wynik: {{size}} (oryginał: {{original}}).",
-      "textAsImage": "W zmniejszonej wersji tekst staje się obrazem: nie można go już zaznaczać ani wyszukiwać.",
-      "notReducible": "Tego PDF nie da się zmniejszyć (może jest chroniony lub uszkodzony): wysyłany jest oryginał, {{size}}."
+      "textKept": "Tekst pozostaje bez zmian, odchudzane są tylko obrazy."
+    },
+    "limit": {
+      "minimum": "Najmniejszy możliwy rozmiar tego dokumentu: {{size}}.",
+      "unreachableTitle": "{{limit}}: nieosiągalne",
+      "reason": {
+        "text": "Ten dokument nie może zejść poniżej {{size}} z nienaruszonym tekstem.",
+        "nothingToSave": "Ten PDF nie ma obrazów do odchudzenia: nie może zejść poniżej {{size}}, rozmiaru oryginału.",
+        "notReducible": "Tego PDF nie da się odchudzić (może jest chroniony lub uszkodzony): ma {{size}}.",
+        "legible": "Ten dokument nie może zejść poniżej {{size}} i pozostać czytelny."
+      },
+      "sendAt": "Wyślij z {{size}}",
+      "cancelHint": "Wróć do Oryginał"
     },
     "severalInfo": "Jeden PDF: dokumenty jeden po drugim, z przodem i tyłem dowodów i kart na tej samej stronie.",
     "quality": {
@@ -1418,7 +1430,11 @@
     "allYears": "Wszystkie lata",
     "maxPhotoSize": "Maksymalny rozmiar zdjęć",
     "limitInfo": "Zdjęcia są zmniejszane, aby zmieścić się w limicie; importowane pliki PDF pozostają bez zmian.",
-    "prepare": "Przygotuj i wyślij"
+    "prepare": "Przygotuj i wyślij",
+    "unreachable": {
+      "title": "Limit nieosiągalny",
+      "message": "Pakiet nie może zejść poniżej {{size}} i pozostać czytelny (wybrany limit: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

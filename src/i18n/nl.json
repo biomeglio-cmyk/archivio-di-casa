@@ -1163,7 +1163,7 @@
   },
   "sendCompression": {
     "tooBig": "Om leesbaar te blijven is het bestand {{size}} (gekozen limiet: {{limit}}).",
-    "overLimit": "Het bestand is {{size}}, meer dan de gekozen limiet ({{limit}}).",
+    "tooBigText": "Met intacte tekst kan het bestand niet onder {{size}} komen (gekozen limiet: {{limit}}).",
     "lowPpi": "Kleine tekst is misschien niet leesbaar."
   },
   "sendPreferences": {
@@ -1207,7 +1207,8 @@
       "pdfs_other": "{{count}} PDF’s",
       "singlePdf": "Eén PDF",
       "failed": "Het bestand kon niet worden voorbereid",
-      "preparing": "Voorbereiden…"
+      "preparing": "Voorbereiden…",
+      "waiting": "Wacht op je keuze"
     },
     "includeNote": "Voeg de notitie van het document toe",
     "noNote": "Dit document heeft geen notitie.",
@@ -1222,15 +1223,26 @@
     "maxSize": "Maximale grootte",
     "pdfAsIs": "De PDF wordt verstuurd zoals hij is.",
     "pdfReduce": {
-      "estimating": "Grootte schatten…",
-      "progress": "Pagina {{page}} van {{pages}}…",
-      "correcting": "Tweede ronde: pagina {{page}} van {{pages}}…",
+      "analyzing": "PDF analyseren…",
+      "minimumProgress": "Kleinste grootte berekenen: afbeelding {{index}} van {{count}}…",
+      "imageProgress": "Afbeelding {{index}} van {{count}}…",
       "stop": "Stoppen",
       "stopHint": "Verstuurt de originele PDF",
       "underLimit": "De PDF is al {{size}}, minder dan {{limit}}: het origineel wordt verstuurd, niet verkleind.",
       "result": "Resultaat: {{size}} (origineel: {{original}}).",
-      "textAsImage": "In de verkleinde versie wordt de tekst een afbeelding: je kunt hem niet meer selecteren of doorzoeken.",
-      "notReducible": "Deze PDF kan niet worden verkleind (misschien beveiligd of beschadigd): het origineel wordt verstuurd, {{size}}."
+      "textKept": "De tekst blijft hetzelfde, alleen de afbeeldingen worden lichter."
+    },
+    "limit": {
+      "minimum": "Kleinst mogelijk voor dit document: {{size}}.",
+      "unreachableTitle": "{{limit}}: niet haalbaar",
+      "reason": {
+        "text": "Dit document kan met intacte tekst niet onder {{size}} komen.",
+        "nothingToSave": "Deze PDF heeft geen afbeeldingen om lichter te maken: hij kan niet onder {{size}} komen, de grootte van het origineel.",
+        "notReducible": "Deze PDF kan niet lichter worden gemaakt (misschien beveiligd of beschadigd): hij is {{size}}.",
+        "legible": "Dit document kan niet onder {{size}} komen en leesbaar blijven."
+      },
+      "sendAt": "Versturen met {{size}}",
+      "cancelHint": "Terug naar Origineel"
     },
     "severalInfo": "Eén PDF: de documenten na elkaar, met voor- en achterkant van identiteitsbewijzen en pasjes op dezelfde pagina.",
     "quality": {
@@ -1294,7 +1306,11 @@
     "allYears": "Alle jaren",
     "maxPhotoSize": "Maximale fotogrootte",
     "limitInfo": "Foto’s worden verkleind om binnen de limiet te blijven; geïmporteerde PDF’s blijven zoals ze zijn.",
-    "prepare": "Maak klaar en stuur"
+    "prepare": "Maak klaar en stuur",
+    "unreachable": {
+      "title": "Limiet niet haalbaar",
+      "message": "Het pakket kan niet onder {{size}} komen en leesbaar blijven (gekozen limiet: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

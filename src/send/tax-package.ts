@@ -67,7 +67,12 @@ export async function taxYears(db: SQLiteDatabase, categoryId: number): Promise<
 // "Spese 730 – 2026": the title of a year's PDF and its file name (kept readable)
 export const yearTitle = (categoryName: string, year: number) => `${categoryName} – ${year}`;
 
-export type YearPackages = { files: PreparedFile[]; years: { year: number; pages: number; bytes: number }[]; sentApart: string[]; warnings: string[] };
+export type YearPackages = {
+  files: PreparedFile[];
+  years: { year: number; pages: number; bytes: number; overLimit: boolean }[];
+  sentApart: string[];
+  warnings: string[];
+};
 
 // "Tutti gli anni" (or one year): one PDF per year, each with its own index and total, then the
 // PDFs that could not be merged; all the files together for one delivery
@@ -88,7 +93,7 @@ export async function buildYearPackages(
       onProgress?.(byYear.size > 1 ? `${year}: ${text}` : text),
     );
     result.files.push(...built.files);
-    result.years.push({ year, pages: built.pages, bytes: built.bytes });
+    result.years.push({ year, pages: built.pages, bytes: built.bytes, overLimit: built.overLimit });
     result.sentApart.push(...built.sentApart);
     result.warnings.push(...built.warnings.map((w) => (byYear.size > 1 ? `${year}: ${w}` : w)));
   }
@@ -102,6 +107,8 @@ export type TaxPackage = {
   quality: QualityLabel | 'original';
   sentApart: string[]; // titles of the documents whose PDF could not be merged
   warnings: string[];
+  // Over the limit even at the legibility floor: built, but the screen asks before sending it
+  overLimit: boolean;
 };
 
 // One build, written to a file (never kept in memory between the attempts of the size ladder)
@@ -121,6 +128,7 @@ export async function buildTaxPackage(
   try {
     let built: Built & { bytes: number };
     let quality: QualityLabel | 'original' = 'original';
+    let overLimit = false;
     const warnings: string[] = [];
     let attempt = 0;
     const render = async (step: LadderStep | null) => {
@@ -136,6 +144,7 @@ export async function buildTaxPackage(
       const compressed = await compressToLimit(render, limitBytes);
       built = compressed.output;
       quality = compressed.qualityLabel;
+      overLimit = !compressed.fits;
       warnings.push(...compressed.warnings);
     }
 
@@ -161,7 +170,7 @@ export async function buildTaxPackage(
         files.push({ uri: target.uri, name, bytes: target.size ?? 0 });
       }
     }
-    return { files, pages: built.pages, bytes: built.bytes, quality, sentApart, warnings };
+    return { files, pages: built.pages, bytes: built.bytes, quality, sentApart, warnings, overLimit };
   } finally {
     if (work.exists) work.delete();
   }

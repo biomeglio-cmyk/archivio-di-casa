@@ -1277,7 +1277,7 @@
   },
   "sendCompression": {
     "tooBig": "Da ostane berljiva, ima datoteka {{size}} (izbrana omejitev: {{limit}}).",
-    "overLimit": "Datoteka ima {{size}}, več kot izbrana omejitev ({{limit}}).",
+    "tooBigText": "Z nespremenjenim besedilom datoteka ne more pod {{size}} (izbrana omejitev: {{limit}}).",
     "lowPpi": "Drobno besedilo morda ne bo berljivo."
   },
   "sendPreferences": {
@@ -1323,7 +1323,8 @@
       "pdfs_other": "{{count}} PDF-jev",
       "singlePdf": "En PDF",
       "failed": "Datoteke ni bilo mogoče pripraviti",
-      "preparing": "Pripravljam …"
+      "preparing": "Pripravljam …",
+      "waiting": "Čaka na tvojo izbiro"
     },
     "includeNote": "Vključi opombo dokumenta",
     "noNote": "Ta dokument nima opombe.",
@@ -1338,15 +1339,26 @@
     "maxSize": "Največja velikost",
     "pdfAsIs": "PDF se pošlje tak, kot je.",
     "pdfReduce": {
-      "estimating": "Ocenjujem velikost …",
-      "progress": "Stran {{page}} od {{pages}} …",
-      "correcting": "Drugi prehod: stran {{page}} od {{pages}} …",
+      "analyzing": "Analiza PDF-ja …",
+      "minimumProgress": "Izračun najmanjše velikosti: slika {{index}} od {{count}} …",
+      "imageProgress": "Slika {{index}} od {{count}} …",
       "stop": "Prekini",
       "stopHint": "Pošlje izvirni PDF",
       "underLimit": "PDF ima že {{size}}, manj kot {{limit}}: pošlje se izvirnik, brez zmanjšanja.",
       "result": "Rezultat: {{size}} (izvirnik: {{original}}).",
-      "textAsImage": "V zmanjšani različici besedilo postane slika: ni ga več mogoče označiti ali iskati.",
-      "notReducible": "Tega PDF-ja ni mogoče zmanjšati (morda je zaščiten ali poškodovan): pošlje se izvirnik, {{size}}."
+      "textKept": "Besedilo ostane enako, olajšajo se samo slike."
+    },
+    "limit": {
+      "minimum": "Najmanjša možna velikost tega dokumenta: {{size}}.",
+      "unreachableTitle": "{{limit}}: ni dosegljivo",
+      "reason": {
+        "text": "Ta dokument z nespremenjenim besedilom ne more pod {{size}}.",
+        "nothingToSave": "Ta PDF nima slik za olajšanje: ne more pod {{size}}, velikost izvirnika.",
+        "notReducible": "Tega PDF-ja ni mogoče olajšati (morda je zaščiten ali poškodovan): ima {{size}}.",
+        "legible": "Ta dokument ne more pod {{size}} in ostati berljiv."
+      },
+      "sendAt": "Pošlji z {{size}}",
+      "cancelHint": "Nazaj na Izvirnik"
     },
     "severalInfo": "En PDF: dokumenti drug za drugim, s sprednjo in hrbtno stranjo izkaznic in kartic na isti strani.",
     "quality": {
@@ -1418,7 +1430,11 @@
     "allYears": "Vsa leta",
     "maxPhotoSize": "Največja velikost fotografij",
     "limitInfo": "Fotografije se zmanjšajo, da ostanejo znotraj omejitve; uvoženi PDF-ji ostanejo taki, kot so.",
-    "prepare": "Pripravi in pošlji"
+    "prepare": "Pripravi in pošlji",
+    "unreachable": {
+      "title": "Omejitev ni dosegljiva",
+      "message": "Paket ne more pod {{size}} in ostati berljiv (izbrana omejitev: {{limit}})."
+    }
   },
   "trash": {
     "alerts": {

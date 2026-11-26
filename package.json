@@ -82,7 +82,8 @@
     "check:fit": "node ./scripts/check-text-fit.js",
     "check:contrast": "node ./scripts/check-contrast.js",
     "pdfjs:copy": "node ./scripts/copy-pdfjs.js",
-    "check:icons": "node ./scripts/check-icons.js"
+    "check:icons": "node ./scripts/check-icons.js",
+    "test:pdf": "node ./scripts/test-pdf-optimize.js"
   },
   "private": true
 }

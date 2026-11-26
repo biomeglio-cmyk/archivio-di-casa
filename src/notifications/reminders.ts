@@ -126,7 +126,16 @@ function reminderBody(doc: ReminderSource, at: Date, hidePreviews: boolean): str
 }
 
 // Rebuilds all reminders: on app start, and after every create, edit or delete. Never throws.
-export async function rescheduleReminders(db: SQLiteDatabase): Promise<void> {
+// One rebuild at a time, in order: two overlapping ones (a save, then a move to the Cestino)
+// could each cancel and then schedule from what they had read, and a reminder of a document
+// already in the Cestino came back. A call made while one runs waits for it, then runs.
+let rebuilding: Promise<void> = Promise.resolve();
+export function rescheduleReminders(db: SQLiteDatabase): Promise<void> {
+  rebuilding = rebuilding.then(() => rebuildReminders(db));
+  return rebuilding;
+}
+
+async function rebuildReminders(db: SQLiteDatabase): Promise<void> {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
     // Also at app start and after a language change, so the channel name follows the language

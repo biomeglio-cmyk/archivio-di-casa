@@ -1502,7 +1502,8 @@
       "restoreFailed": "Wiederherstellen fehlgeschlagen",
       "restoreFailedMessage": "In der App hat sich nichts geändert.\n\n{{reason}}",
       "restored": "Backup wiederhergestellt",
-      "restoredMessage": "Deine Dokumente sind wieder da."
+      "restoredMessage": "Deine Dokumente sind wieder da.",
+      "notSaved": "Das Backup wurde nicht auf dem Telefon gespeichert. Das vorherige ist noch da."
     }
   },
   "backupLayout": {

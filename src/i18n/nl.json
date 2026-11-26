@@ -1489,7 +1489,8 @@
       "restoreFailed": "Terugzetten mislukt",
       "restoreFailedMessage": "Er is niets veranderd in de app.\n\n{{reason}}",
       "restored": "Reservekopie teruggezet",
-      "restoredMessage": "Je documenten zijn terug."
+      "restoredMessage": "Je documenten zijn terug.",
+      "notSaved": "De back-up is niet op de telefoon opgeslagen. De vorige is er nog."
     }
   },
   "backupLayout": {

@@ -1623,7 +1623,8 @@
       "restoreFailed": "Nie udało się przywrócić",
       "restoreFailedMessage": "Nic w aplikacji się nie zmieniło.\n\n{{reason}}",
       "restored": "Przywrócono kopię zapasową",
-      "restoredMessage": "Twoje dokumenty wróciły."
+      "restoredMessage": "Twoje dokumenty wróciły.",
+      "notSaved": "Kopia zapasowa nie została zapisana w telefonie. Poprzednia nadal tam jest."
     }
   },
   "backupLayout": {

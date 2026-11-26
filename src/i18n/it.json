@@ -1489,7 +1489,8 @@
       "restoreFailed": "Ripristino non riuscito",
       "restoreFailedMessage": "Il contenuto attuale è rimasto com'era.\n\n{{reason}}",
       "restored": "Backup ripristinato",
-      "restoredMessage": "I tuoi documenti sono tornati."
+      "restoredMessage": "I tuoi documenti sono tornati.",
+      "notSaved": "Il backup non è stato salvato sul telefono. Quello precedente è ancora lì."
     }
   },
   "backupLayout": {

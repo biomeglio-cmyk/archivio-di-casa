@@ -1556,7 +1556,8 @@
       "restoreFailed": "Vraćanje nije uspjelo",
       "restoreFailedMessage": "Ništa se u aplikaciji nije promijenilo.\n\n{{reason}}",
       "restored": "Sigurnosna kopija vraćena",
-      "restoredMessage": "Tvoji su dokumenti vraćeni."
+      "restoredMessage": "Tvoji su dokumenti vraćeni.",
+      "notSaved": "Sigurnosna kopija nije spremljena na telefon. Prethodna je još tamo."
     }
   },
   "backupLayout": {

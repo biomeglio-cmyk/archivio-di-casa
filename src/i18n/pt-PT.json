@@ -1489,7 +1489,8 @@
       "restoreFailed": "O restauro falhou",
       "restoreFailedMessage": "Nada mudou na app.\n\n{{reason}}",
       "restored": "Cópia restaurada",
-      "restoredMessage": "Os teus documentos estão de volta."
+      "restoredMessage": "Os teus documentos estão de volta.",
+      "notSaved": "A cópia não foi guardada no telemóvel. A anterior ainda lá está."
     }
   },
   "backupLayout": {

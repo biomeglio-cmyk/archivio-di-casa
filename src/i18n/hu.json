@@ -1489,7 +1489,8 @@
       "restoreFailed": "A visszaállítás nem sikerült",
       "restoreFailedMessage": "Az appban semmi sem változott.\n\n{{reason}}",
       "restored": "Mentés visszaállítva",
-      "restoredMessage": "A dokumentumaid visszakerültek."
+      "restoredMessage": "A dokumentumaid visszakerültek.",
+      "notSaved": "A biztonsági mentés nem lett elmentve a telefonra. Az előző még megvan."
     }
   },
   "backupLayout": {

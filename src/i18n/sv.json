@@ -1489,7 +1489,8 @@
       "restoreFailed": "Återställningen misslyckades",
       "restoreFailedMessage": "Inget i appen har ändrats.\n\n{{reason}}",
       "restored": "Säkerhetskopian återställd",
-      "restoredMessage": "Dina dokument är tillbaka."
+      "restoredMessage": "Dina dokument är tillbaka.",
+      "notSaved": "Säkerhetskopian sparades inte på telefonen. Den förra finns kvar."
     }
   },
   "backupLayout": {

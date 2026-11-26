@@ -1489,7 +1489,8 @@
       "restoreFailed": "Geri yükleme başarısız oldu",
       "restoreFailedMessage": "Uygulamada hiçbir şey değişmedi.\n\n{{reason}}",
       "restored": "Yedek geri yüklendi",
-      "restoredMessage": "Belgelerin geri geldi."
+      "restoredMessage": "Belgelerin geri geldi.",
+      "notSaved": "Yedek telefona kaydedilmedi. Önceki yedek hâlâ orada."
     }
   },
   "backupLayout": {

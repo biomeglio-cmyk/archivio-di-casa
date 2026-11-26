@@ -1556,7 +1556,8 @@
       "restoreFailed": "Restaurarea nu a reușit",
       "restoreFailedMessage": "Nu s-a schimbat nimic în aplicație.\n\n{{reason}}",
       "restored": "Backup restaurat",
-      "restoredMessage": "Documentele tale au revenit."
+      "restoredMessage": "Documentele tale au revenit.",
+      "notSaved": "Copia de siguranță nu a fost salvată pe telefon. Cea anterioară e încă acolo."
     }
   },
   "backupLayout": {

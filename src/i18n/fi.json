@@ -1489,7 +1489,8 @@
       "restoreFailed": "Palautus epäonnistui",
       "restoreFailedMessage": "Apissa ei muuttunut mitään.\n\n{{reason}}",
       "restored": "Varmuuskopio palautettu",
-      "restoredMessage": "Asiakirjasi ovat palanneet."
+      "restoredMessage": "Asiakirjasi ovat palanneet.",
+      "notSaved": "Varmuuskopiota ei tallennettu puhelimeen. Edellinen on yhä tallella."
     }
   },
   "backupLayout": {

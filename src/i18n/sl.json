@@ -1623,7 +1623,8 @@
       "restoreFailed": "Obnovitev ni uspela",
       "restoreFailedMessage": "V aplikaciji se ni nič spremenilo.\n\n{{reason}}",
       "restored": "Varnostna kopija obnovljena",
-      "restoredMessage": "Tvoji dokumenti so spet tu."
+      "restoredMessage": "Tvoji dokumenti so spet tu.",
+      "notSaved": "Varnostna kopija ni bila shranjena v telefon. Prejšnja je še vedno tam."
     }
   },
   "backupLayout": {

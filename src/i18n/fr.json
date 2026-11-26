@@ -1489,7 +1489,8 @@
       "restoreFailed": "Échec de la restauration",
       "restoreFailedMessage": "Rien n’a changé dans l’app.\n\n{{reason}}",
       "restored": "Sauvegarde restaurée",
-      "restoredMessage": "Tes documents sont de retour."
+      "restoredMessage": "Tes documents sont de retour.",
+      "notSaved": "La sauvegarde n’a pas été enregistrée sur le téléphone. La précédente est toujours là."
     }
   },
   "backupLayout": {

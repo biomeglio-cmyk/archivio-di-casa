@@ -1489,7 +1489,8 @@
       "restoreFailed": "Restore failed",
       "restoreFailedMessage": "Nothing in the app has changed.\n\n{{reason}}",
       "restored": "Backup restored",
-      "restoredMessage": "Your documents are back."
+      "restoredMessage": "Your documents are back.",
+      "notSaved": "The backup was not saved on the phone. The previous one is still there."
     }
   },
   "backupLayout": {

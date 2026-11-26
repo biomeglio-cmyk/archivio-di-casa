@@ -1489,7 +1489,8 @@
       "restoreFailed": "No s’ha pogut restaurar",
       "restoreFailedMessage": "No ha canviat res a l’app.\n\n{{reason}}",
       "restored": "Còpia restaurada",
-      "restoredMessage": "Els teus documents han tornat."
+      "restoredMessage": "Els teus documents han tornat.",
+      "notSaved": "La còpia no s’ha desat al telèfon. L’anterior encara hi és."
     }
   },
   "backupLayout": {

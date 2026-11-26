@@ -1489,7 +1489,8 @@
       "restoreFailed": "Gendannelse mislykkedes",
       "restoreFailedMessage": "Intet i appen er ændret.\n\n{{reason}}",
       "restored": "Sikkerhedskopi gendannet",
-      "restoredMessage": "Dine dokumenter er tilbage."
+      "restoredMessage": "Dine dokumenter er tilbage.",
+      "notSaved": "Sikkerhedskopien blev ikke gemt på telefonen. Den forrige er der stadig."
     }
   },
   "backupLayout": {

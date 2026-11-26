@@ -1489,7 +1489,8 @@
       "restoreFailed": "No se ha podido restaurar",
       "restoreFailedMessage": "No ha cambiado nada en la app.\n\n{{reason}}",
       "restored": "Copia restaurada",
-      "restoredMessage": "Tus documentos han vuelto."
+      "restoredMessage": "Tus documentos han vuelto.",
+      "notSaved": "La copia no se ha guardado en el teléfono. La anterior sigue ahí."
     }
   },
   "backupLayout": {

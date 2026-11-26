@@ -1556,7 +1556,8 @@
       "restoreFailed": "Obnovenie sa nepodarilo",
       "restoreFailedMessage": "V aplikácii sa nič nezmenilo.\n\n{{reason}}",
       "restored": "Záloha obnovená",
-      "restoredMessage": "Tvoje dokumenty sú späť."
+      "restoredMessage": "Tvoje dokumenty sú späť.",
+      "notSaved": "Záloha sa do telefónu neuložila. Predchádzajúca tam stále je."
     }
   },
   "backupLayout": {

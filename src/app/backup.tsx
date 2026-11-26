@@ -171,18 +171,27 @@ export default function BackupScreen() {
           : progress(t('backup.creating'), p.total > 0 ? p.done / p.total : null),
       );
       const now = new Date();
-      // Kept on the phone in Sottomano › Backup: the new one replaces the previous
+      // Kept on the phone in Sottomano › Backup: the new one replaces the previous, which is
+      // deleted only once the new one is in place (move() is asynchronous: awaited, and checked)
       const folder = new Directory(Paths.document, BACKUP_FOLDER);
-      if (folder.exists) folder.delete();
-      folder.create({ intermediates: true });
+      if (!folder.exists) folder.create({ intermediates: true, idempotent: true });
       const target = new File(folder, `${backupName(now)}.sottomano`);
-      file.move(target);
+      if (target.exists) target.delete();
+      const expected = file.size;
+      await file.move(target);
+      const placed = new File(target.uri);
+      if (!placed.exists || !placed.size || (expected && placed.size !== expected)) {
+        throw new Error(t('backup.alerts.notSaved'));
+      }
+      for (const entry of folder.list()) {
+        if (entry instanceof File && entry.name.endsWith('.sottomano') && entry.uri !== placed.uri) entry.delete();
+      }
       const count = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM documents WHERE deleted_at IS NULL');
       const kept: SavedBackup = {
         uri: target.uri,
         name: backupName(now),
         documents: count?.n ?? 0,
-        bytes: target.size ?? 0,
+        bytes: placed.size ?? 0,
         createdAt: now.toISOString(),
       };
       setSavedBackup(kept);

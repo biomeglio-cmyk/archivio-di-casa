@@ -15,7 +15,8 @@ import { useI18n } from '@/i18n';
 
 // Modal "Pagine", from "Aggiungi pagine" in the document detail: the same pages editor as
 // "Nuovo documento" (Scansiona, Dalle foto, ✕, ‹ ›), with no limit on the number of pages.
-// The new pages go at the end; nothing is saved until "Salva".
+// Nothing opens by itself: the user taps "+ Aggiungi pagina". The new pages go at the end;
+// nothing is saved until "Salva".
 export default function DocumentPagesScreen() {
   const { t } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -57,7 +58,7 @@ function PagesContent({ document, savedFiles }: { document: DocumentDetail; save
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <FilesEditor files={files} category={document.category} onChange={setFiles} autoAdd />
+        <FilesEditor files={files} category={document.category} onChange={setFiles} />
         <AndroidBottomInset />
       </ScrollView>
 

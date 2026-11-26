@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { ToastSlot } from '@/components/toast';
 import { Icon } from '@/components/icon';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { announce, modalAnimation, useReduceMotion } from '@/a11y/accessibility';
 
@@ -78,13 +78,12 @@ type Props = {
   files: EditableFile[];
   category: Pick<Category, 'builtinKey'> | undefined; // "Fronte/Retro" only for IDs and cards
   onChange: (files: EditableFile[]) => void;
-  autoAdd?: boolean; // "Aggiungi pagine": the Scansiona / Dalle foto choice opens by itself, once
 };
 
 // Pages of a document in "Nuovo documento" and "Modifica": thumbnails in order, each with ✕ to
 // remove it and arrows to move it, then ALWAYS the big "+ Aggiungi pagina" (scanner or photos).
 // A document with an imported PDF shows the PDF instead.
-export function FilesEditor({ files, category, onChange, autoAdd = false }: Props) {
+export function FilesEditor({ files, category, onChange }: Props) {
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
   const [camera, setCamera] = useState(false); // app camera, when the scanner isn't available
@@ -137,14 +136,6 @@ export function FilesEditor({ files, category, onChange, autoAdd = false }: Prop
       if (picked) append(picked);
     }
   }
-
-  // Opened from "Aggiungi pagine": ask right away, after the modal finished sliding up
-  const addOnOpen = useEffectEvent(() => addPages());
-  useEffect(() => {
-    if (!autoAdd) return;
-    const timer = setTimeout(() => addOnOpen(), 500);
-    return () => clearTimeout(timer);
-  }, [autoAdd]);
 
   // "Riscansiona tutto": a new scan replaces ALL the pages (saved ones are deleted only on save)
   async function rescan() {

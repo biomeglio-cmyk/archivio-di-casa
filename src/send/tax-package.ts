@@ -12,7 +12,8 @@ import { A4_MM, MM_PER_INCH, printFormatFor, printedSizeMm } from '@/send/physic
 import type { PreparedFile } from '@/send/prepare';
 import { reducePdf, ReduceCancelled, type PdfQuality, type ReduceProgress, type ReduceResult } from '@/send/reduce-pdf';
 import { resolveDocumentFile } from '@/storage/document-files';
-import { formatDate, toISODate } from '@/utils/dates';
+import { intlLocale } from '@/i18n/format';
+import { formatDate, parseISODate, toISODate } from '@/utils/dates';
 import { formatEuro } from '@/utils/money';
 
 // "Prepara per il commercialista" (Spese 730): ONE PDF with an index page (title, date, person,
@@ -330,7 +331,7 @@ function drawIndex(
     const status = document.paymentStatus === 'paid' ? ` · ${paidText}` : document.paymentStatus === 'due' ? ` · ${dueText}` : '';
     const name = `${document.title}${document.docType ? ` (${document.docType})` : ''}${status}`;
     page.drawText(fit(name, font, 10, columns.date - columns.title - 8), { x: columns.title, y, size: 10, font, color: black });
-    page.drawText(formatDate(item.date), { x: columns.date, y, size: 10, font, color: black });
+    page.drawText(indexDate(item.date), { x: columns.date, y, size: 10, font, color: black });
     if (document.amountCents !== null) {
       const amount = safe(formatEuro(document.amountCents));
       page.drawText(amount, { x: columns.amount - font.widthOfTextAtSize(amount, 10), y, size: 10, font, color: black });
@@ -348,6 +349,14 @@ function drawIndex(
   });
   // The content page numbers were computed with this many index pages
   if (pageIndex + 1 !== indexPages) throw new Error(t('taxPackageBuilder.invalidIndex'));
+}
+
+// The date of a row: as in the app; when the standard font can't write its month name (Cyrillic,
+// Greek, "paź", "Şub"…: pdf-lib would stop the whole package with an error) in digits, 14.10.2025
+function indexDate(iso: string): string {
+  const text = formatDate(iso);
+  if (safe(text) === text) return text;
+  return safe(parseISODate(iso).toLocaleDateString(intlLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' }));
 }
 
 // Characters the standard PDF fonts can write (WinAnsi); anything else becomes "?"

@@ -301,8 +301,14 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
     var h = height;
     while (w > outWidth * 2 && h > outHeight * 2) {
       var half = document.createElement('canvas');
-      half.width = Math.max(outWidth, Math.round(w / 2));
-      half.height = Math.max(outHeight, Math.round(h / 2));
+      var hw = Math.max(outWidth, Math.round(w / 2));
+      var hh = Math.max(outHeight, Math.round(h / 2));
+      // Never a canvas over the limits of the phone (Android): smaller, not blank
+      var fit = 1;
+      if (options.maxPixels && hw * hh > options.maxPixels) fit = Math.sqrt(options.maxPixels / (hw * hh));
+      if (options.maxSide && Math.max(hw, hh) * fit > options.maxSide) fit = options.maxSide / Math.max(hw, hh);
+      half.width = Math.max(outWidth, Math.floor(hw * fit));
+      half.height = Math.max(outHeight, Math.floor(hh * fit));
       var hc = half.getContext('2d');
       if (!hc) break;
       hc.imageSmoothingEnabled = true;
@@ -329,6 +335,11 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
     delete parts[id];
     try {
       if (base64.length !== length) throw new Error('image received ' + base64.length + ' of ' + length);
+      // A canvas over the limits of the phone stays blank without an error (Android): refused, the
+      // app tries again at half the size
+      if ((options.maxPixels && outWidth * outHeight > options.maxPixels) || (options.maxSide && Math.max(outWidth, outHeight) > options.maxSide)) {
+        throw new Error('image too large for this phone: ' + outWidth + 'x' + outHeight);
+      }
       if (kind === 'jpeg') {
         var image = new Image();
         image.onload = function () {

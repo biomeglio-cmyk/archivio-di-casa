@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useIsFocused } from 'expo-router';
 import { ToastSlot } from '@/components/toast';
 import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
@@ -18,14 +18,31 @@ import { registerDialogPresenter, type DialogRequest } from '@/utils/action-shee
 export function DialogHost({ active = true, fallback = false }: { active?: boolean; fallback?: boolean }) {
   const [request, setRequest] = useState<DialogRequest | null>(null);
   const [visible, setVisible] = useState(false);
+  // Every request gets a fresh dialog (key): the text field starts from ITS value, not from what
+  // was typed in an earlier one
+  const [serial, setSerial] = useState(0);
+  // The request on screen: answered null when another one replaces it or when this host goes
+  // away (its screen closed), so no caller waits forever. Answers are kept once (once()).
+  const pending = useRef<DialogRequest | null>(null);
 
   useEffect(() => {
     if (!active) return;
     return registerDialogPresenter((next) => {
+      pending.current?.resolve(null);
+      pending.current = next;
       setRequest(next);
+      setSerial((n) => n + 1);
       setVisible(true);
     }, fallback);
   }, [active, fallback]);
+
+  useEffect(
+    () => () => {
+      pending.current?.resolve(null);
+      pending.current = null;
+    },
+    [],
+  );
 
   if (!request) return null;
 
@@ -53,7 +70,7 @@ export function DialogHost({ active = true, fallback = false }: { active?: boole
 
   return (
     <PromptDialog
-      key={request.title}
+      key={serial}
       visible={visible}
       title={request.title}
       message={request.extra.message}

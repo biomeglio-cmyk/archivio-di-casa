@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Per restare leggibile il file pesa {{size}} (limite scelto: {{limit}}).",
     "tooBigText": "Con il testo intatto il file non può scendere sotto {{size}} (limite scelto: {{limit}}).",
-    "lowPpi": "Il testo piccolo potrebbe non essere leggibile."
+    "lowPpi": "Il testo piccolo potrebbe non essere leggibile.",
+    "scanPpi": "Alcune pagine sono solo immagine (probabilmente scansioni) e ora sono a circa {{ppi}} ppi: controlla che il testo piccolo sia ancora leggibile."
   },
   "sendPreferences": {
     "original": "Originale"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Questo documento non può scendere sotto {{size}} con il testo intatto.",
         "nothingToSave": "Questo PDF non ha immagini da alleggerire: non può scendere sotto {{size}}, il peso dell’originale.",
-        "notReducible": "Questo PDF non si può alleggerire (forse è protetto o danneggiato): pesa {{size}}.",
+        "notReducible": "Questo PDF non si può ridurre in modo sicuro (forse è protetto o danneggiato): resta l’originale, {{size}}.",
         "legible": "Questo documento non può scendere sotto {{size}} restando leggibile."
       },
       "sendAt": "Invia a {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Un unico PDF: i documenti uno dopo l’altro, fronte e retro di documenti d’identità e tessere sulla stessa pagina.",
     "quality": {
+      "high": "Qualità alta",
       "good": "Qualità buona",
       "medium": "Qualità media",
       "low": "Qualità bassa",
+      "reduced": "Qualità ridotta: controlla che si legga bene",
       "original": "Qualità originale"
     },
     "skipped_one": "{{count}} documento senza foto non è incluso (i PDF importati non si possono ancora unire).",

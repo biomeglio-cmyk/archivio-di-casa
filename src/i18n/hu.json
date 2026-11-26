@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Hogy olvasható maradjon, a fájl {{size}} (választott korlát: {{limit}}).",
     "tooBigText": "Változatlan szöveggel a fájl nem lehet kisebb {{size}}-nál (választott korlát: {{limit}}).",
-    "lowPpi": "Az apró szöveg nem biztos, hogy olvasható lesz."
+    "lowPpi": "Az apró szöveg nem biztos, hogy olvasható lesz.",
+    "scanPpi": "Néhány oldal csak kép (valószínűleg szkennelés), és most nagyjából {{ppi}} ppi: ellenőrizd, hogy az apró szöveg olvasható-e még."
   },
   "sendPreferences": {
     "original": "Eredeti"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Ez a dokumentum változatlan szöveggel nem lehet kisebb {{size}}-nál.",
         "nothingToSave": "Ebben a PDF-ben nincs könnyíthető kép: nem lehet kisebb {{size}}-nál, az eredeti méreténél.",
-        "notReducible": "Ez a PDF nem könnyíthető (talán védett vagy sérült): {{size}}.",
+        "notReducible": "Ez a PDF nem kicsinyíthető biztonságosan (talán védett vagy sérült): az eredeti marad, {{size}}.",
         "legible": "Ez a dokumentum nem lehet kisebb {{size}}-nál úgy, hogy olvasható maradjon."
       },
       "sendAt": "Küldés {{size}} méretben",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Egyetlen PDF: a dokumentumok egymás után, az igazolványok és kártyák elő- és hátlapjával ugyanazon az oldalon.",
     "quality": {
+      "high": "Magas minőség",
       "good": "Jó minőség",
       "medium": "Közepes minőség",
       "low": "Alacsony minőség",
+      "reduced": "Csökkentett minőség: ellenőrizd, hogy olvasható-e",
       "original": "Eredeti minőség"
     },
     "skipped_one": "{{count}} fotó nélküli dokumentum nincs benne (az importált PDF-ek még nem egyesíthetők).",

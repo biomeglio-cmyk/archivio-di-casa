@@ -69,6 +69,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "sharp": "^0.35.5",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -83,7 +84,8 @@
     "check:contrast": "node ./scripts/check-contrast.js",
     "pdfjs:copy": "node ./scripts/copy-pdfjs.js",
     "check:icons": "node ./scripts/check-icons.js",
-    "test:pdf": "node ./scripts/test-pdf-optimize.js"
+    "test:pdf": "node ./scripts/test-pdf-optimize.js",
+    "test:won": "node ./scripts/pdf-reference.js"
   },
   "private": true
 }

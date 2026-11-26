@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Para seguir siendo legible, el archivo pesa {{size}} (límite elegido: {{limit}}).",
     "tooBigText": "Con el texto intacto, el archivo no puede bajar de {{size}} (límite elegido: {{limit}}).",
-    "lowPpi": "Puede que el texto pequeño no se lea bien."
+    "lowPpi": "Puede que el texto pequeño no se lea bien.",
+    "scanPpi": "Algunas páginas son solo imagen (probablemente escaneos) y ahora están a unos {{ppi}} ppi: comprueba que el texto pequeño siga siendo legible."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Este documento no puede bajar de {{size}} con el texto intacto.",
         "nothingToSave": "Este PDF no tiene imágenes que aligerar: no puede bajar de {{size}}, el peso del original.",
-        "notReducible": "Este PDF no se puede aligerar (quizá está protegido o dañado): pesa {{size}}.",
+        "notReducible": "Este PDF no se puede reducir de forma segura (quizá está protegido o dañado): se queda el original, {{size}}.",
         "legible": "Este documento no puede bajar de {{size}} y seguir siendo legible."
       },
       "sendAt": "Enviar con {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Un solo PDF: los documentos uno tras otro, con el anverso y el reverso de los DNI y las tarjetas en la misma página.",
     "quality": {
+      "high": "Calidad alta",
       "good": "Calidad buena",
       "medium": "Calidad media",
       "low": "Calidad baja",
+      "reduced": "Calidad reducida: comprueba que se lea bien",
       "original": "Calidad original"
     },
     "skipped_one": "{{count}} documento sin fotos no se incluye (los PDF importados aún no se pueden unir).",

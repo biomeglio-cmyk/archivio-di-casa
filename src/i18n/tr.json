@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Okunabilir kalması için dosya {{size}} (seçilen sınır: {{limit}}).",
     "tooBigText": "Metin aynen korunursa dosya {{size}} altına inemez (seçilen sınır: {{limit}}).",
-    "lowPpi": "Küçük yazılar okunamayabilir."
+    "lowPpi": "Küçük yazılar okunamayabilir.",
+    "scanPpi": "Bazı sayfalar yalnızca resim (büyük olasılıkla tarama) ve artık yaklaşık {{ppi}} ppi: küçük yazıların hâlâ okunabildiğini kontrol et."
   },
   "sendPreferences": {
     "original": "Orijinal"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Bu belge, metin aynen korunarak {{size}} altına inemez.",
         "nothingToSave": "Bu PDF’te hafifletilecek resim yok: orijinalin boyutu olan {{size}} altına inemez.",
-        "notReducible": "Bu PDF hafifletilemiyor (korumalı veya bozuk olabilir): {{size}}.",
+        "notReducible": "Bu PDF güvenli şekilde küçültülemiyor (korumalı veya bozuk olabilir): orijinal kalır, {{size}}.",
         "legible": "Bu belge okunabilir kalarak {{size}} altına inemez."
       },
       "sendAt": "{{size}} ile gönder",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Tek bir PDF: belgeler art arda, kimliklerin ve kartların ön ve arka yüzü aynı sayfada.",
     "quality": {
+      "high": "Yüksek kalite",
       "good": "İyi kalite",
       "medium": "Orta kalite",
       "low": "Düşük kalite",
+      "reduced": "Düşürülmüş kalite: okunabildiğini kontrol et",
       "original": "Orijinal kalite"
     },
     "skipped_one": "Fotoğrafı olmayan {{count}} belge dahil edilmedi (içe aktarılan PDF’ler henüz birleştirilemiyor).",

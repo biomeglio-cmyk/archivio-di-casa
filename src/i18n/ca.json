@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Per continuar sent llegible, el fitxer pesa {{size}} (límit triat: {{limit}}).",
     "tooBigText": "Amb el text intacte, el fitxer no pot baixar de {{size}} (límit triat: {{limit}}).",
-    "lowPpi": "Potser el text petit no es llegirà bé."
+    "lowPpi": "Potser el text petit no es llegirà bé.",
+    "scanPpi": "Algunes pàgines són només imatge (probablement escanejos) i ara són a uns {{ppi}} ppi: comprova que el text petit encara es llegeixi."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Aquest document no pot baixar de {{size}} amb el text intacte.",
         "nothingToSave": "Aquest PDF no té imatges per alleugerir: no pot baixar de {{size}}, el pes de l’original.",
-        "notReducible": "Aquest PDF no es pot alleugerir (potser està protegit o malmès): pesa {{size}}.",
+        "notReducible": "Aquest PDF no es pot reduir de manera segura (potser està protegit o malmès): es queda l’original, {{size}}.",
         "legible": "Aquest document no pot baixar de {{size}} i continuar sent llegible."
       },
       "sendAt": "Envia amb {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Un sol PDF: els documents l’un darrere l’altre, amb l’anvers i el revers dels DNI i de les targetes a la mateixa pàgina.",
     "quality": {
+      "high": "Qualitat alta",
       "good": "Qualitat bona",
       "medium": "Qualitat mitjana",
       "low": "Qualitat baixa",
+      "reduced": "Qualitat reduïda: comprova que es llegeixi bé",
       "original": "Qualitat original"
     },
     "skipped_one": "{{count}} document sense fotos no s’inclou (encara no es poden unir els PDF importats).",

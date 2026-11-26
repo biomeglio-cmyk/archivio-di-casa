@@ -1221,7 +1221,8 @@
   "sendCompression": {
     "tooBig": "Aby zůstal čitelný, má soubor {{size}} (zvolený limit: {{limit}}).",
     "tooBigText": "S nezměněným textem nemůže soubor klesnout pod {{size}} (zvolený limit: {{limit}}).",
-    "lowPpi": "Drobný text nemusí být čitelný."
+    "lowPpi": "Drobný text nemusí být čitelný.",
+    "scanPpi": "Některé strany jsou jen obrázky (asi skeny) a mají teď asi {{ppi}} ppi: zkontroluj, že je drobný text stále čitelný."
   },
   "sendPreferences": {
     "original": "Originál"
@@ -1296,7 +1297,7 @@
       "reason": {
         "text": "Tento dokument nemůže s nezměněným textem klesnout pod {{size}}.",
         "nothingToSave": "Toto PDF nemá obrázky k odlehčení: nemůže klesnout pod {{size}}, velikost originálu.",
-        "notReducible": "Toto PDF nelze odlehčit (možná je chráněné nebo poškozené): má {{size}}.",
+        "notReducible": "Toto PDF nelze bezpečně zmenšit (možná je chráněné nebo poškozené): zůstává originál, {{size}}.",
         "legible": "Tento dokument nemůže klesnout pod {{size}} a zůstat čitelný."
       },
       "sendAt": "Odeslat s {{size}}",
@@ -1304,9 +1305,11 @@
     },
     "severalInfo": "Jedno PDF: dokumenty jeden za druhým, přední a zadní strana průkazů a karet na stejné stránce.",
     "quality": {
+      "high": "Vysoká kvalita",
       "good": "Dobrá kvalita",
       "medium": "Střední kvalita",
       "low": "Nízká kvalita",
+      "reduced": "Snížená kvalita: zkontroluj, že je čitelná",
       "original": "Původní kvalita"
     },
     "skipped_one": "{{count}} dokument bez fotek není zahrnut (importovaná PDF zatím nelze spojit).",

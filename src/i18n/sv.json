@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "För att förbli läsbar är filen {{size}} (vald gräns: {{limit}}).",
     "tooBigText": "Med texten intakt kan filen inte komma under {{size}} (vald gräns: {{limit}}).",
-    "lowPpi": "Liten text kanske inte går att läsa."
+    "lowPpi": "Liten text kanske inte går att läsa.",
+    "scanPpi": "Vissa sidor är bara bilder (troligen skanningar) och har nu ungefär {{ppi}} ppi: kontrollera att liten text fortfarande går att läsa."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Det här dokumentet kan inte komma under {{size}} med texten intakt.",
         "nothingToSave": "Den här PDF:en har inga bilder att göra lättare: den kan inte komma under {{size}}, originalets storlek.",
-        "notReducible": "Den här PDF:en går inte att göra lättare (den kan vara skyddad eller skadad): den är {{size}}.",
+        "notReducible": "Den här PDF:en kan inte förminskas säkert (den kan vara skyddad eller skadad): originalet behålls, {{size}}.",
         "legible": "Det här dokumentet kan inte komma under {{size}} och förbli läsbart."
       },
       "sendAt": "Skicka med {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "En enda PDF: dokumenten efter varandra, med fram- och baksida av ID-handlingar och kort på samma sida.",
     "quality": {
+      "high": "Hög kvalitet",
       "good": "Bra kvalitet",
       "medium": "Medelkvalitet",
       "low": "Låg kvalitet",
+      "reduced": "Sänkt kvalitet: kontrollera att det går att läsa",
       "original": "Originalkvalitet"
     },
     "skipped_one": "{{count}} dokument utan bilder tas inte med (importerade PDF:er kan inte sammanfogas än).",

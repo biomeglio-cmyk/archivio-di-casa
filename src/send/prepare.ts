@@ -6,7 +6,7 @@ import { t } from '@/i18n';
 import { resolveDocumentFile } from '@/storage/document-files';
 import { compressToLimit, limitWarnings, type LadderStep, type QualityLabel, type Rendered } from '@/send/compression';
 import { formatBytes } from '@/send/bytes';
-import { reduceImportedPdf, ReduceCancelled, removeReduced, type ReduceProgress } from '@/send/imported-pdf';
+import { reduceImportedPdf, ReduceCancelled, removeReduced, type PdfQuality, type ReduceProgress } from '@/send/imported-pdf';
 import { imageSize, renderImage } from '@/send/images';
 import { buildPdf, type PdfFace, type PdfPage } from '@/send/pdf';
 import { effectivePpi, printFormatFor, printedSizeMm, type PrintFormat } from '@/send/physical-size';
@@ -48,7 +48,7 @@ export type PreparedSend = {
   files: PreparedFile[];
   pages: number | null; // PDF pages (null for JPEG or an imported PDF we don't open)
   bytes: number; // total, of the files that will actually be sent
-  quality: QualityLabel | 'original';
+  quality: QualityLabel | PdfQuality; // photos: buona / media / bassa; imported PDFs: alta / buona / ridotta
   warnings: string[];
   pdf?: { outcome: PdfOutcome; originalBytes: number };
   minBytes?: number; // the smallest this document can get (imported PDFs, with a limit)
@@ -291,14 +291,21 @@ async function prepareImportedPdf(file: DocumentFile, options: SendOptions, base
     });
   } catch (error) {
     if (error instanceof ReduceCancelled) throw error;
-    // Protected, damaged, or a lighter copy that didn't open again: only the original exists
+    // Protected or damaged: only the original exists
     console.warn(`[send] imported PDF not made lighter: ${String(error)}`);
+    result = { kind: 'unsafe' as const };
+  }
+  // Could not be reduced safely (or a result didn't open again with its pages): the original
+  if (result.kind === 'unsafe') {
     if (!options.allowOverLimit) return unreachable(originalBytes, 'notReducible');
     return original('original', { minBytes: originalBytes, warnings: overLimit(originalBytes) });
   }
 
   if (result.kind === 'unreachable') return unreachable(result.minBytes, result.nothingToSave ? 'nothingToSave' : 'text');
-  const warnings = result.fits ? [] : overLimit(result.bytes);
+  const warnings = [
+    ...(result.fits ? [] : overLimit(result.bytes)),
+    ...(result.scanPpi !== null ? [t('sendCompression.scanPpi', { ppi: Math.round(result.scanPpi) })] : []),
+  ];
   if (result.uri === null) return original('original', { minBytes: result.minBytes, warnings });
   const output = await toOutput(result.uri, name);
   removeReduced(result.uri);

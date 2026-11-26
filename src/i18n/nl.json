@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Om leesbaar te blijven is het bestand {{size}} (gekozen limiet: {{limit}}).",
     "tooBigText": "Met intacte tekst kan het bestand niet onder {{size}} komen (gekozen limiet: {{limit}}).",
-    "lowPpi": "Kleine tekst is misschien niet leesbaar."
+    "lowPpi": "Kleine tekst is misschien niet leesbaar.",
+    "scanPpi": "Sommige pagina’s zijn alleen afbeelding (waarschijnlijk scans) en zijn nu ongeveer {{ppi}} ppi: controleer of kleine tekst nog leesbaar is."
   },
   "sendPreferences": {
     "original": "Origineel"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Dit document kan met intacte tekst niet onder {{size}} komen.",
         "nothingToSave": "Deze PDF heeft geen afbeeldingen om lichter te maken: hij kan niet onder {{size}} komen, de grootte van het origineel.",
-        "notReducible": "Deze PDF kan niet lichter worden gemaakt (misschien beveiligd of beschadigd): hij is {{size}}.",
+        "notReducible": "Deze PDF kan niet veilig worden verkleind (misschien beveiligd of beschadigd): het origineel blijft, {{size}}.",
         "legible": "Dit document kan niet onder {{size}} komen en leesbaar blijven."
       },
       "sendAt": "Versturen met {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Eén PDF: de documenten na elkaar, met voor- en achterkant van identiteitsbewijzen en pasjes op dezelfde pagina.",
     "quality": {
+      "high": "Hoge kwaliteit",
       "good": "Goede kwaliteit",
       "medium": "Gemiddelde kwaliteit",
       "low": "Lage kwaliteit",
+      "reduced": "Lagere kwaliteit: controleer of alles leesbaar blijft",
       "original": "Originele kwaliteit"
     },
     "skipped_one": "{{count}} document zonder foto’s is niet meegenomen (geïmporteerde PDF’s kunnen nog niet worden samengevoegd).",

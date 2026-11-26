@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "For at forblive læselig fylder filen {{size}} (valgt grænse: {{limit}}).",
     "tooBigText": "Med teksten intakt kan filen ikke komme under {{size}} (valgt grænse: {{limit}}).",
-    "lowPpi": "Lille tekst er måske ikke læselig."
+    "lowPpi": "Lille tekst er måske ikke læselig.",
+    "scanPpi": "Nogle sider er kun billeder (sandsynligvis scanninger) og er nu på ca. {{ppi}} ppi: tjek at lille tekst stadig kan læses."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Dette dokument kan ikke komme under {{size}} med teksten intakt.",
         "nothingToSave": "Denne PDF har ingen billeder at gøre lettere: den kan ikke komme under {{size}}, originalens størrelse.",
-        "notReducible": "Denne PDF kan ikke gøres lettere (den er måske beskyttet eller beskadiget): den fylder {{size}}.",
+        "notReducible": "Denne PDF kan ikke gøres mindre på sikker vis (den er måske beskyttet eller beskadiget): originalen bevares, {{size}}.",
         "legible": "Dette dokument kan ikke komme under {{size}} og forblive læseligt."
       },
       "sendAt": "Send med {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Én samlet PDF: dokumenterne efter hinanden, med for- og bagside af id- og andre kort på samme side.",
     "quality": {
+      "high": "Høj kvalitet",
       "good": "God kvalitet",
       "medium": "Middel kvalitet",
       "low": "Lav kvalitet",
+      "reduced": "Reduceret kvalitet: tjek at det stadig kan læses",
       "original": "Original kvalitet"
     },
     "skipped_one": "{{count}} dokument uden fotos er ikke med (importerede PDF’er kan endnu ikke samles).",

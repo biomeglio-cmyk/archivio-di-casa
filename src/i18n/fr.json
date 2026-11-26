@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Pour rester lisible, le fichier fait {{size}} (limite choisie : {{limit}}).",
     "tooBigText": "Avec le texte intact, le fichier ne peut pas descendre sous {{size}} (limite choisie : {{limit}}).",
-    "lowPpi": "Les petits caractères risquent d’être illisibles."
+    "lowPpi": "Les petits caractères risquent d’être illisibles.",
+    "scanPpi": "Certaines pages ne sont que des images (probablement des scans) et sont maintenant à environ {{ppi}} ppi : vérifiez que les petits textes restent lisibles."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Ce document ne peut pas descendre sous {{size}} avec le texte intact.",
         "nothingToSave": "Ce PDF n’a pas d’images à alléger : il ne peut pas descendre sous {{size}}, le poids de l’original.",
-        "notReducible": "Ce PDF ne peut pas être allégé (il est peut-être protégé ou endommagé) : il fait {{size}}.",
+        "notReducible": "Ce PDF ne peut pas être réduit sans risque (il est peut-être protégé ou endommagé) : l’original reste, {{size}}.",
         "legible": "Ce document ne peut pas descendre sous {{size}} en restant lisible."
       },
       "sendAt": "Envoyer à {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Un seul PDF : les documents à la suite, avec le recto et le verso des pièces d’identité et des cartes sur la même page.",
     "quality": {
+      "high": "Haute qualité",
       "good": "Bonne qualité",
       "medium": "Qualité moyenne",
       "low": "Basse qualité",
+      "reduced": "Qualité réduite : vérifiez que tout reste lisible",
       "original": "Qualité d’origine"
     },
     "skipped_one": "{{count}} document sans photos n’est pas inclus (les PDF importés ne peuvent pas encore être fusionnés).",

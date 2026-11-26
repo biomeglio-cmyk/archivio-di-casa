@@ -1278,7 +1278,8 @@
   "sendCompression": {
     "tooBig": "Aby pozostał czytelny, plik ma {{size}} (wybrany limit: {{limit}}).",
     "tooBigText": "Z nienaruszonym tekstem plik nie może zejść poniżej {{size}} (wybrany limit: {{limit}}).",
-    "lowPpi": "Drobny tekst może być nieczytelny."
+    "lowPpi": "Drobny tekst może być nieczytelny.",
+    "scanPpi": "Niektóre strony to tylko obrazy (prawdopodobnie skany) i mają teraz około {{ppi}} ppi: sprawdź, czy mały tekst jest nadal czytelny."
   },
   "sendPreferences": {
     "original": "Oryginał"
@@ -1354,7 +1355,7 @@
       "reason": {
         "text": "Ten dokument nie może zejść poniżej {{size}} z nienaruszonym tekstem.",
         "nothingToSave": "Ten PDF nie ma obrazów do odchudzenia: nie może zejść poniżej {{size}}, rozmiaru oryginału.",
-        "notReducible": "Tego PDF nie da się odchudzić (może jest chroniony lub uszkodzony): ma {{size}}.",
+        "notReducible": "Tego PDF nie da się bezpiecznie zmniejszyć (może jest chroniony lub uszkodzony): zostaje oryginał, {{size}}.",
         "legible": "Ten dokument nie może zejść poniżej {{size}} i pozostać czytelny."
       },
       "sendAt": "Wyślij z {{size}}",
@@ -1362,9 +1363,11 @@
     },
     "severalInfo": "Jeden PDF: dokumenty jeden po drugim, z przodem i tyłem dowodów i kart na tej samej stronie.",
     "quality": {
+      "high": "Wysoka jakość",
       "good": "Dobra jakość",
       "medium": "Średnia jakość",
       "low": "Niska jakość",
+      "reduced": "Obniżona jakość: sprawdź, czy da się przeczytać",
       "original": "Oryginalna jakość"
     },
     "skipped_one": "{{count}} dokument bez zdjęć nie został dołączony (importowanych plików PDF nie można jeszcze łączyć).",

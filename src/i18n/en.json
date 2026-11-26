@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "To stay readable the file is {{size}} (chosen limit: {{limit}}).",
     "tooBigText": "With its text intact the file can’t go below {{size}} (chosen limit: {{limit}}).",
-    "lowPpi": "Small text may not be readable."
+    "lowPpi": "Small text may not be readable.",
+    "scanPpi": "Some pages are images only (probably scans) and are now at about {{ppi}} ppi: check that small text is still readable."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "This document can’t go below {{size}} with its text intact.",
         "nothingToSave": "This PDF has no images to make lighter: it can’t go below {{size}}, the size of the original.",
-        "notReducible": "This PDF can’t be made lighter (it may be protected or damaged): it is {{size}}.",
+        "notReducible": "This PDF can’t be reduced safely (it may be protected or damaged): the original stays, {{size}}.",
         "legible": "This document can’t go below {{size}} and stay readable."
       },
       "sendAt": "Send at {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "A single PDF: the documents one after another, with the front and back of IDs and cards on the same page.",
     "quality": {
+      "high": "High quality",
       "good": "Good quality",
       "medium": "Medium quality",
       "low": "Low quality",
+      "reduced": "Reduced quality: check that it is still readable",
       "original": "Original quality"
     },
     "skipped_one": "{{count}} document without photos isn’t included (imported PDFs can’t be merged yet).",

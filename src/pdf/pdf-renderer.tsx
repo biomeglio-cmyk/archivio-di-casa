@@ -304,8 +304,9 @@ export async function openPdf(uri: string): Promise<OpenPdf> {
 
 // One image of a PDF made lighter in the same WebView (Invia, "Peso massimo"): the JPEG of the
 // image as it is in the PDF ('jpeg', decoded there) or its RGB pixels at the output size ('rgb'),
-// drawn at outWidth × outHeight and returned as a JPEG (base64). One at a time in the lane; its
-// own id and job, so an answer of another request is refused.
+// drawn at outWidth × outHeight and returned (base64) as a JPEG, or as grey pixels for a soft
+// mask (mode). One at a time in the lane; its own id and job, so an answer of another request
+// is refused.
 export type ImageToEncode = {
   kind: 'jpeg' | 'rgb';
   base64: string;
@@ -314,6 +315,7 @@ export type ImageToEncode = {
   outWidth: number;
   outHeight: number;
   quality: number; // 0–1
+  mode: 'jpeg' | 'grayjpeg' | 'mask'; // a JPEG, a JPEG without colour, raw grey pixels (soft masks)
 };
 
 export async function encodeImage(input: ImageToEncode): Promise<string> {
@@ -337,6 +339,7 @@ export async function encodeImage(input: ImageToEncode): Promise<string> {
       input.outHeight,
       input.quality,
       input.base64.length,
+      input.mode,
     );
     const result = await answer;
     if (result.type !== 'page') {

@@ -1221,7 +1221,8 @@
   "sendCompression": {
     "tooBig": "Da ostane čitljiva, datoteka ima {{size}} (odabrano ograničenje: {{limit}}).",
     "tooBigText": "S netaknutim tekstom datoteka ne može ispod {{size}} (odabrano ograničenje: {{limit}}).",
-    "lowPpi": "Sitan tekst možda neće biti čitljiv."
+    "lowPpi": "Sitan tekst možda neće biti čitljiv.",
+    "scanPpi": "Neke stranice su samo slike (vjerojatno skenovi) i sada imaju oko {{ppi}} ppi: provjeri je li sitni tekst još čitljiv."
   },
   "sendPreferences": {
     "original": "Izvornik"
@@ -1296,7 +1297,7 @@
       "reason": {
         "text": "Ovaj dokument ne može ispod {{size}} s netaknutim tekstom.",
         "nothingToSave": "Ovaj PDF nema slika za olakšavanje: ne može ispod {{size}}, veličine izvornika.",
-        "notReducible": "Ovaj PDF ne može se olakšati (možda je zaštićen ili oštećen): ima {{size}}.",
+        "notReducible": "Ovaj PDF ne može se sigurno smanjiti (možda je zaštićen ili oštećen): ostaje izvornik, {{size}}.",
         "legible": "Ovaj dokument ne može ispod {{size}} i ostati čitljiv."
       },
       "sendAt": "Pošalji s {{size}}",
@@ -1304,9 +1305,11 @@
     },
     "severalInfo": "Jedan PDF: dokumenti jedan za drugim, s prednjom i stražnjom stranom iskaznica i kartica na istoj stranici.",
     "quality": {
+      "high": "Visoka kvaliteta",
       "good": "Dobra kvaliteta",
       "medium": "Srednja kvaliteta",
       "low": "Niska kvaliteta",
+      "reduced": "Smanjena kvaliteta: provjeri je li čitljivo",
       "original": "Izvorna kvaliteta"
     },
     "skipped_one": "{{count}} dokument bez fotografija nije uključen (uvezeni PDF-ovi još se ne mogu spajati).",

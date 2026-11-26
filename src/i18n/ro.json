@@ -1221,7 +1221,8 @@
   "sendCompression": {
     "tooBig": "Ca să rămână lizibil, fișierul are {{size}} (limita aleasă: {{limit}}).",
     "tooBigText": "Cu textul intact, fișierul nu poate coborî sub {{size}} (limita aleasă: {{limit}}).",
-    "lowPpi": "Textul mic s-ar putea să nu fie lizibil."
+    "lowPpi": "Textul mic s-ar putea să nu fie lizibil.",
+    "scanPpi": "Unele pagini sunt doar imagini (probabil scanări) și acum au aproximativ {{ppi}} ppi: verifică dacă textul mic se mai citește."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1296,7 +1297,7 @@
       "reason": {
         "text": "Acest document nu poate coborî sub {{size}} cu textul intact.",
         "nothingToSave": "Acest PDF nu are imagini de ușurat: nu poate coborî sub {{size}}, dimensiunea originalului.",
-        "notReducible": "Acest PDF nu poate fi ușurat (poate e protejat sau deteriorat): are {{size}}.",
+        "notReducible": "Acest PDF nu poate fi redus în siguranță (poate e protejat sau deteriorat): rămâne originalul, {{size}}.",
         "legible": "Acest document nu poate coborî sub {{size}} rămânând lizibil."
       },
       "sendAt": "Trimite la {{size}}",
@@ -1304,9 +1305,11 @@
     },
     "severalInfo": "Un singur PDF: documentele unul după altul, cu fața și versoul actelor și cardurilor pe aceeași pagină.",
     "quality": {
+      "high": "Calitate înaltă",
       "good": "Calitate bună",
       "medium": "Calitate medie",
       "low": "Calitate scăzută",
+      "reduced": "Calitate redusă: verifică dacă se citește bine",
       "original": "Calitate originală"
     },
     "skipped_one": "{{count}} document fără poze nu este inclus (PDF-urile importate nu pot fi încă unite).",

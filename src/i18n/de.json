@@ -1173,7 +1173,8 @@
   "sendCompression": {
     "tooBig": "Damit sie lesbar bleibt, hat die Datei {{size}} (gewähltes Limit: {{limit}}).",
     "tooBigText": "Mit unverändertem Text kann die Datei nicht unter {{size}} kommen (gewähltes Limit: {{limit}}).",
-    "lowPpi": "Kleiner Text ist eventuell nicht lesbar."
+    "lowPpi": "Kleiner Text ist eventuell nicht lesbar.",
+    "scanPpi": "Einige Seiten sind nur Bilder (wahrscheinlich Scans) und haben jetzt etwa {{ppi}} ppi: Prüfe, ob kleiner Text noch lesbar ist."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1247,7 +1248,7 @@
       "reason": {
         "text": "Dieses Dokument kann mit unverändertem Text nicht unter {{size}} kommen.",
         "nothingToSave": "Dieses PDF hat keine Bilder zum Verkleinern: Es kann nicht unter {{size}} kommen, die Größe des Originals.",
-        "notReducible": "Dieses PDF lässt sich nicht verkleinern (vielleicht geschützt oder beschädigt): Es hat {{size}}.",
+        "notReducible": "Dieses PDF lässt sich nicht sicher verkleinern (vielleicht geschützt oder beschädigt): Das Original bleibt, {{size}}.",
         "legible": "Dieses Dokument kann nicht unter {{size}} kommen und lesbar bleiben."
       },
       "sendAt": "Mit {{size}} senden",
@@ -1255,9 +1256,11 @@
     },
     "severalInfo": "Ein einziges PDF: die Dokumente nacheinander, Vorder- und Rückseite von Ausweisen und Karten auf derselben Seite.",
     "quality": {
+      "high": "Hohe Qualität",
       "good": "Gute Qualität",
       "medium": "Mittlere Qualität",
       "low": "Niedrige Qualität",
+      "reduced": "Reduzierte Qualität: Prüfe, ob alles lesbar bleibt",
       "original": "Originalqualität"
     },
     "skipped_one": "{{count}} Dokument ohne Fotos ist nicht enthalten (importierte PDFs können noch nicht zusammengeführt werden).",

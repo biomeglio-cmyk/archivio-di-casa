@@ -435,9 +435,11 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
 // colour alone)
 const QUALITY_SYMBOL: Record<PreparedSend['quality'], SFSymbol> = {
   original: 'checkmark.seal',
+  high: 'checkmark.seal',
   good: 'checkmark.circle',
   medium: 'circle.lefthalf.filled',
   low: 'exclamationmark.triangle',
+  reduced: 'exclamationmark.triangle',
 };
 
 function QualityRow({ quality }: { quality: PreparedSend['quality'] }) {

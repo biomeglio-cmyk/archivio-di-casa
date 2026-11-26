@@ -12,198 +12,73 @@ import {
   type PDFObject,
 } from 'pdf-lib';
 
-// A lighter copy of a PDF where the TEXT STAYS EXACTLY THE SAME: only the images inside it are
-// made smaller (fewer pixels, JPEG quality). Pages are never redrawn. Fonts, content streams
-// (text and vector drawings), links, form fields, page boxes and rotation are copied byte for byte.
+// "Peso massimo" of an imported PDF: a port of the PDFLeggero engine (engine.py), on pdf-lib.
+// The TEXT STAYS EXACTLY THE SAME: pages are never redrawn; content streams, fonts, vector
+// drawings, links, forms, page boxes and rotation are copied byte for byte. Only the images
+// inside the PDF are made smaller.
 //
-// What is made lighter, each object once (also when it is shared by many pages or sits inside a
-// Form XObject): images in JPEG (DCTDecode) or Flate 8-bit RGB / grey / ICC (3 or 1 colours) /
-// Indexed. Everything else is left as it is: CMYK, JBIG2, CCITT, JPEG 2000, 1-bit masks, images
-// with a Decode array or a colour-key mask, the soft masks (SMask) themselves (they may keep their
-// own size: the PDF maps both on the same square), other colour spaces. Correctness over savings.
+//  1. Lossless pass: identical streams kept once (dedupe_streams), unreachable objects dropped,
+//     page thumbnails and the XMP (not for PDF/A) removed, object streams on save.
+//  2. Analysis: every page content (and every Form XObject it draws, with its CTM) is read to know
+//     where each image is drawn: its effective ppi on the page, the pages it is on, how much of a
+//     page it covers, and the pages with text (for the scan warning).
+//  3. The 16-step LADDER (max ppi, JPEG quality, extra relative scale), binary search for the
+//     gentlest step that fits; then grayscale as the last resort; then the leftover room spent on
+//     JPEG quality at the chosen geometry.
+//  4. MIN_IMAGE_BYTES (tiny images stay), the soft mask resized with its image, CMYK to RGB, and a
+//     re-encoded image that is not smaller is never kept.
+// Not ported (vector_opt.py): rounding path coordinates and factoring repeated blocks into Form
+// XObjects rewrite the content streams (the text must stay byte-identical), merging TrueType
+// subsets needs fontTools; recompressing Flate streams would change their bytes too.
 //
-// Pure pdf-lib: the pixels are decoded and encoded by `encode` (the hidden WebView in the app, a
-// stand-in in the tests). Nothing is written here.
+// Pure pdf-lib: pixels are decoded and encoded by `encode` (the hidden WebView in the app, sharp
+// in the node test). Nothing is written here.
+
+// Gentle -> aggressive. [max effective ppi, JPEG quality, extra relative scale]: as in engine.py
+export const LADDER: readonly (readonly [number, number, number])[] = [
+  [300, 85, 1.0], [220, 80, 1.0], [180, 75, 1.0], [150, 72, 1.0],
+  [150, 62, 1.0], [130, 60, 1.0], [110, 58, 1.0], [100, 55, 1.0],
+  [100, 52, 0.9], [90, 50, 0.85], [80, 50, 0.8], [72, 48, 0.75],
+  [60, 45, 0.7], [50, 40, 0.6], [40, 35, 0.5], [32, 30, 0.4],
+];
+export const READABLE_SCAN_PPI = 100; // below this, small text in scanned pages may blur
+export const MIN_IMAGE_BYTES = 2048; // leave tiny images (icons) alone
+export const GOOD_LEVEL = 7; // up to (100 ppi, q55, no extra shrink): still looks good
+const MAX_PPI = Math.max(...LADDER.map(([ppi]) => ppi)); // highest ppi any ladder step keeps
+const MAX_PIXELS = 40_000_000; // larger images are left as they are (memory)
+const LAST = LADDER.length - 1;
 
 export type EncodeInput = {
-  kind: 'jpeg' | 'rgb'; // the JPEG of the image as it is, or RGB pixels already at the output size
-  data: Uint8Array;
-  width: number;
-  height: number;
+  // The image as it is in the PDF (a JPEG, decoded by the encoder) or its RGB pixels (3 bytes
+  // each) already at the output size
+  source: { kind: 'jpeg' | 'rgb'; data: Uint8Array; width: number; height: number };
   outWidth: number;
   outHeight: number;
-  quality: number; // 0–1
+  quality: number; // JPEG quality, 0–1
+  gray: boolean; // drop the colour
+  output: 'jpeg' | 'gray'; // a JPEG, or raw 8-bit grey pixels (soft masks)
 };
-export type Encode = (input: EncodeInput) => Promise<Uint8Array>; // JPEG bytes
+export type Encode = (input: EncodeInput) => Promise<Uint8Array>;
 
-export type ImageLevel = { dpi: number; quality: number };
-
-// From the gentlest; the last one is the legibility floor of images: about 100 dpi at the size
-// they are placed on the page, JPEG quality 0.45
-export const IMAGE_LEVELS: readonly ImageLevel[] = [
-  { dpi: 220, quality: 0.8 },
-  { dpi: 180, quality: 0.72 },
-  { dpi: 150, quality: 0.65 },
-  { dpi: 130, quality: 0.55 },
-  { dpi: 100, quality: 0.45 },
-];
-export const IMAGE_FLOOR = IMAGE_LEVELS.length - 1;
-
-const MIN_IMAGE_BYTES = 12_000; // smaller images are not worth it
-const MAX_PIXELS = 40_000_000; // larger ones are left as they are (memory)
-const MAX_RGB_PIXELS = 8_000_000; // pixels sent to the WebView at most
-const POINTS_PER_INCH = 72;
-
-type ColourSpace = { components: 1 | 3; output: PDFObject; indexed?: { base: 1 | 3; hival: number; lookup: Uint8Array } };
-
-export type Candidate = {
+export type ImageInfo = {
   ref: PDFRef;
-  original: PDFRawStream;
-  kind: 'jpeg' | 'flate';
+  stream: PDFRawStream;
   width: number;
   height: number;
-  bits: number;
-  colour: ColourSpace;
-  predictor: { columns: number; colors: number; bits: number } | null; // PNG predictor of a Flate image
-  placed: { width: number; height: number }; // largest size it is drawn at, in points
+  rawBytes: number;
+  maxDisplayPt: number; // largest displayed side, in points (the side matching the long side)
+  pageCoverage: number; // max fraction of a page it covers
+  pages: Set<number>;
 };
 
-export type Analysis = {
-  doc: PDFDocument;
-  pages: number;
-  candidates: Candidate[];
-};
-
-export type Built = {
-  bytes: Uint8Array;
-  changed: number; // images made lighter
-  lowestDpi: number; // lowest dpi of a changed image at its placed size (Infinity if none)
-  quality: number; // JPEG quality of the level (0–1)
-};
-
-// ---------------------------------------------------------------------------------------------
-// Opening
-
-export async function analyzePdf(bytes: Uint8Array): Promise<Analysis> {
-  // Throws on an encrypted PDF (ignoreEncryption: false): it goes as it is
-  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
-  const context = doc.context;
-  const pages = doc.getPageCount();
-
-  stripExtras(doc);
-  dropUnused(doc);
-
-  const placed = placements(doc);
-  const fallback = largestPage(doc);
-
-  // Soft masks and stencil masks of other images: never changed
-  const masks = new Set<string>();
-  for (const [, object] of context.enumerateIndirectObjects()) {
-    if (!(object instanceof PDFStream) || !isImage(object.dict)) continue;
-    for (const key of ['SMask', 'Mask']) {
-      const value = object.dict.get(PDFName.of(key));
-      if (value instanceof PDFRef) masks.add(value.tag);
-    }
-  }
-
-  const candidates: Candidate[] = [];
-  for (const [ref, object] of context.enumerateIndirectObjects()) {
-    if (!(object instanceof PDFRawStream) || !isImage(object.dict) || masks.has(ref.tag)) continue;
-    const candidate = candidateOf(doc, ref, object, placed.get(ref.tag) ?? fallback);
-    if (candidate) candidates.push(candidate);
-  }
-  return { doc, pages, candidates };
-}
-
-function isImage(dict: PDFDict): boolean {
-  return dict.lookup(PDFName.of('Subtype')) === PDFName.of('Image');
-}
-
-// Page thumbnails and the XMP of the document (not for PDF/A, whose rules need it) are dropped
-function stripExtras(doc: PDFDocument): void {
-  const catalog = doc.catalog;
-  if (!catalog.has(PDFName.of('OutputIntents'))) catalog.delete(PDFName.of('Metadata'));
-  forEachPage(doc, (page) => page.delete(PDFName.of('Thumb')));
-}
-
-// Objects no longer reachable from the trailer (old revisions, object streams…) are not saved
-function dropUnused(doc: PDFDocument): void {
-  const context = doc.context;
-  const reached = new Set<string>();
-  const visit = (object: PDFObject | undefined, depth: number) => {
-    if (!object || depth > 500) return;
-    if (object instanceof PDFRef) {
-      if (reached.has(object.tag)) return;
-      reached.add(object.tag);
-      visit(context.lookup(object), depth + 1);
-    } else if (object instanceof PDFDict) {
-      for (const [, value] of object.entries()) visit(value, depth + 1);
-    } else if (object instanceof PDFArray) {
-      for (let i = 0; i < object.size(); i++) visit(object.get(i), depth + 1);
-    } else if (object instanceof PDFStream) {
-      visit(object.dict, depth + 1);
-    }
-  };
-  const trailer = context.trailerInfo;
-  for (const root of [trailer.Root, trailer.Info, trailer.Encrypt, trailer.ID]) visit(root as PDFObject | undefined, 0);
-  for (const [ref] of context.enumerateIndirectObjects()) {
-    if (!reached.has(ref.tag)) context.delete(ref);
-  }
-}
-
-function forEachPage(doc: PDFDocument, visit: (page: PDFDict, inherited: { resources?: PDFDict; mediaBox?: PDFArray }) => void) {
-  const seen = new Set<PDFDict>();
-  const walk = (node: PDFDict, inherited: { resources?: PDFDict; mediaBox?: PDFArray }, depth: number) => {
-    if (seen.has(node) || depth > 64) return;
-    seen.add(node);
-    const here = {
-      resources: node.lookupMaybe(PDFName.of('Resources'), PDFDict) ?? inherited.resources,
-      mediaBox: node.lookupMaybe(PDFName.of('MediaBox'), PDFArray) ?? inherited.mediaBox,
-    };
-    const kids = node.lookupMaybe(PDFName.of('Kids'), PDFArray);
-    if (kids) {
-      for (let i = 0; i < kids.size(); i++) {
-        const kid = kids.lookup(i);
-        if (kid instanceof PDFDict) walk(kid, here, depth + 1);
-      }
-    } else {
-      visit(node, here);
-    }
-  };
-  const root = doc.catalog.lookupMaybe(PDFName.of('Pages'), PDFDict);
-  if (root) walk(root, {}, 0);
-}
-
-function largestPage(doc: PDFDocument): { width: number; height: number } {
-  let width = 612;
-  let height = 792;
-  let area = 0;
-  forEachPage(doc, (_, { mediaBox }) => {
-    if (!mediaBox || mediaBox.size() < 4) return;
-    const box = [0, 1, 2, 3].map((i) => numberAt(mediaBox, i));
-    const w = Math.abs(box[2] - box[0]);
-    const h = Math.abs(box[3] - box[1]);
-    if (w * h > area) {
-      area = w * h;
-      width = w;
-      height = h;
-    }
-  });
-  return { width, height };
-}
-
-function numberAt(array: PDFArray, index: number): number {
-  const value = array.lookup(index);
-  return value instanceof PDFNumber ? value.asNumber() : 0;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Where images are drawn: the content of every page (and of the Form XObjects it uses) is read
-// for its cm, q, Q and Do operators only, to know the largest size each image is placed at
+// Effective ppi of an image on the page (Infinity if it is never drawn)
+export const ppiOf = (info: ImageInfo) =>
+  info.maxDisplayPt <= 0 ? Infinity : Math.max(info.width, info.height) / (info.maxDisplayPt / 72);
 
 type Matrix = [number, number, number, number, number, number];
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
+// m @ n, as pikepdf's Matrix (row vectors): the new matrix applied before the current one
 function multiply(m: Matrix, n: Matrix): Matrix {
   return [
     m[0] * n[0] + m[1] * n[2],
@@ -215,68 +90,9 @@ function multiply(m: Matrix, n: Matrix): Matrix {
   ];
 }
 
-function placements(doc: PDFDocument): Map<string, { width: number; height: number }> {
-  const context = doc.context;
-  const sizes = new Map<string, { width: number; height: number }>();
-  let budget = 20_000; // Form XObjects drawn, at most (a PDF built to loop can't hang the app)
-
-  const run = (content: Uint8Array, resources: PDFDict | undefined, start: Matrix, depth: number) => {
-    const xobjects = resources?.lookupMaybe(PDFName.of('XObject'), PDFDict);
-    let ctm = start;
-    const stack: Matrix[] = [];
-    scanOperators(content, (operator, operands) => {
-      if (operator === 'q') stack.push(ctm);
-      else if (operator === 'Q') ctm = stack.pop() ?? ctm;
-      else if (operator === 'cm' && operands.length >= 6) {
-        const m = operands.slice(-6).map(Number) as Matrix;
-        if (m.every(Number.isFinite)) ctm = multiply(m, ctm);
-      } else if (operator === 'Do' && xobjects) {
-        const name = operands[operands.length - 1];
-        if (typeof name !== 'string' || !name.startsWith('/')) return;
-        const ref = xobjects.get(PDFName.of(name.slice(1)));
-        const object = ref instanceof PDFRef ? context.lookup(ref) : undefined;
-        if (!(ref instanceof PDFRef) || !(object instanceof PDFStream)) return;
-        const subtype = object.dict.lookup(PDFName.of('Subtype'));
-        if (subtype === PDFName.of('Image')) {
-          const width = Math.hypot(ctm[0], ctm[1]);
-          const height = Math.hypot(ctm[2], ctm[3]);
-          const known = sizes.get(ref.tag);
-          sizes.set(ref.tag, { width: Math.max(width, known?.width ?? 0), height: Math.max(height, known?.height ?? 0) });
-        } else if (subtype === PDFName.of('Form') && depth < 12 && budget-- > 0 && object instanceof PDFRawStream) {
-          const matrix = object.dict.lookupMaybe(PDFName.of('Matrix'), PDFArray);
-          const m: Matrix = matrix && matrix.size() === 6 ? ([0, 1, 2, 3, 4, 5].map((i) => numberAt(matrix, i)) as Matrix) : IDENTITY;
-          const own = object.dict.lookupMaybe(PDFName.of('Resources'), PDFDict) ?? resources;
-          const decoded = decodeSafely(object);
-          if (decoded) run(decoded, own, multiply(m, ctm), depth + 1);
-        }
-      }
-    });
-  };
-
-  forEachPage(doc, (page, { resources }) => {
-    const contents = page.lookup(PDFName.of('Contents'));
-    const streams: PDFRawStream[] = [];
-    if (contents instanceof PDFRawStream) streams.push(contents);
-    else if (contents instanceof PDFArray) {
-      for (let i = 0; i < contents.size(); i++) {
-        const item = contents.lookup(i);
-        if (item instanceof PDFRawStream) streams.push(item);
-      }
-    }
-    // The streams of a page are one content, split anywhere: read together
-    const parts = streams.map(decodeSafely).filter((part): part is Uint8Array => part !== null);
-    const total = parts.reduce((sum, part) => sum + part.length + 1, 0);
-    const joined = new Uint8Array(total);
-    let offset = 0;
-    for (const part of parts) {
-      joined.set(part, offset);
-      offset += part.length;
-      joined[offset++] = 0x0a;
-    }
-    run(joined, resources, IDENTITY, 0);
-  });
-  return sizes;
-}
+const name = (value: string) => PDFName.of(value);
+const numberOf = (value: PDFObject | undefined) => (value instanceof PDFNumber ? value.asNumber() : 0);
+const isImage = (dict: PDFDict) => dict.lookup(name('Subtype')) === name('Image');
 
 function decodeSafely(stream: PDFRawStream): Uint8Array | null {
   try {
@@ -285,6 +101,354 @@ function decodeSafely(stream: PDFRawStream): Uint8Array | null {
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Pages
+
+type PageInfo = { node: PDFDict; resources?: PDFDict; area: number };
+
+function pagesOf(doc: PDFDocument): PageInfo[] {
+  const out: PageInfo[] = [];
+  const seen = new Set<PDFDict>();
+  const walk = (node: PDFDict, resources: PDFDict | undefined, mediaBox: PDFArray | undefined, depth: number) => {
+    if (seen.has(node) || depth > 64) return;
+    seen.add(node);
+    const ownResources = node.lookupMaybe(name('Resources'), PDFDict) ?? resources;
+    const ownBox = node.lookupMaybe(name('MediaBox'), PDFArray) ?? mediaBox;
+    const kids = node.lookupMaybe(name('Kids'), PDFArray);
+    if (kids) {
+      for (let i = 0; i < kids.size(); i++) {
+        const kid = kids.lookup(i);
+        if (kid instanceof PDFDict) walk(kid, ownResources, ownBox, depth + 1);
+      }
+      return;
+    }
+    let area = 0;
+    if (ownBox && ownBox.size() >= 4) {
+      const box = [0, 1, 2, 3].map((i) => numberOf(ownBox.lookup(i)));
+      area = Math.abs(box[2] - box[0]) * Math.abs(box[3] - box[1]);
+    }
+    out.push({ node, resources: ownResources, area });
+  };
+  const root = doc.catalog.lookupMaybe(name('Pages'), PDFDict);
+  if (root) walk(root, undefined, undefined, 0);
+  return out;
+}
+
+function pageContent(page: PDFDict): Uint8Array {
+  const contents = page.lookup(name('Contents'));
+  const streams: PDFRawStream[] = [];
+  if (contents instanceof PDFRawStream) streams.push(contents);
+  else if (contents instanceof PDFArray) {
+    for (let i = 0; i < contents.size(); i++) {
+      const item = contents.lookup(i);
+      if (item instanceof PDFRawStream) streams.push(item);
+    }
+  }
+  // The streams of a page are one content, split anywhere: read together
+  const parts = streams.map(decodeSafely).filter((part): part is Uint8Array => part !== null);
+  const joined = new Uint8Array(parts.reduce((sum, part) => sum + part.length + 1, 0));
+  let offset = 0;
+  for (const part of parts) {
+    joined.set(part, offset);
+    offset += part.length;
+    joined[offset++] = 0x0a;
+  }
+  return joined;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lossless pass
+
+// Identical streams (same dictionary without Length, same data) point at a single copy
+export function dedupeStreams(doc: PDFDocument): number {
+  const context = doc.context;
+  const canon = new Map<string, { ref: PDFRef; stream: PDFRawStream }[]>();
+  const remap = new Map<string, PDFRef>();
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream)) continue;
+    const entries = object.dict
+      .entries()
+      .filter(([key]) => key !== name('Length'))
+      .map(([key, value]) => `${key.toString()} ${value.toString()}`)
+      .sort()
+      .join('|');
+    const key = `${entries}#${object.contents.length}#${hashBytes(object.contents)}`;
+    const same = canon.get(key) ?? [];
+    const match = same.find((candidate) => equalBytes(candidate.stream.contents, object.contents));
+    if (match) remap.set(ref.tag, match.ref);
+    else {
+      same.push({ ref, stream: object });
+      canon.set(key, same);
+    }
+  }
+  if (remap.size === 0) return 0;
+  const fix = (container: PDFDict | PDFArray) => {
+    if (container instanceof PDFDict) {
+      for (const [key, value] of container.entries()) {
+        if (value instanceof PDFRef) {
+          const target = remap.get(value.tag);
+          if (target) container.set(key, target);
+        } else if (value instanceof PDFDict || value instanceof PDFArray) fix(value);
+      }
+    } else {
+      for (let i = 0; i < container.size(); i++) {
+        const value = container.get(i);
+        if (value instanceof PDFRef) {
+          const target = remap.get(value.tag);
+          if (target) container.set(i, target);
+        } else if (value instanceof PDFDict || value instanceof PDFArray) fix(value);
+      }
+    }
+  };
+  for (const [, object] of context.enumerateIndirectObjects()) {
+    if (object instanceof PDFDict || object instanceof PDFArray) fix(object);
+    else if (object instanceof PDFStream) fix(object.dict);
+  }
+  const trailer = context.trailerInfo;
+  for (const key of ['Root', 'Info'] as const) {
+    const value = trailer[key];
+    if (value instanceof PDFRef && remap.has(value.tag)) trailer[key] = remap.get(value.tag);
+  }
+  return remap.size;
+}
+
+function hashBytes(data: Uint8Array): number {
+  // FNV-1a on up to 64 KB spread over the data: a cheap key, equality is checked byte by byte
+  let hash = 0x811c9dc5;
+  const step = Math.max(1, Math.floor(data.length / 65536));
+  for (let i = 0; i < data.length; i += step) {
+    hash ^= data[i];
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+// Objects no longer reachable from the trailer (old revisions, duplicates…) are not saved
+function dropUnused(doc: PDFDocument): void {
+  const context = doc.context;
+  const reached = new Set<string>();
+  const stack: PDFObject[] = [];
+  const trailer = context.trailerInfo;
+  for (const root of [trailer.Root, trailer.Info, trailer.Encrypt, trailer.ID]) if (root) stack.push(root as PDFObject);
+  while (stack.length > 0) {
+    const object = stack.pop()!;
+    if (object instanceof PDFRef) {
+      if (reached.has(object.tag)) continue;
+      reached.add(object.tag);
+      const target = context.lookup(object);
+      if (target) stack.push(target);
+    } else if (object instanceof PDFDict) {
+      for (const [, value] of object.entries()) stack.push(value);
+    } else if (object instanceof PDFArray) {
+      for (let i = 0; i < object.size(); i++) stack.push(object.get(i));
+    } else if (object instanceof PDFStream) {
+      stack.push(object.dict);
+    }
+  }
+  for (const [ref] of context.enumerateIndirectObjects()) {
+    if (!reached.has(ref.tag)) context.delete(ref);
+  }
+}
+
+// Page thumbnails and the XMP of the document (not for PDF/A, whose rules need it)
+function stripExtras(doc: PDFDocument): void {
+  if (!doc.catalog.has(name('OutputIntents'))) doc.catalog.delete(name('Metadata'));
+  for (const page of pagesOf(doc)) page.node.delete(name('Thumb'));
+}
+
+const save = (doc: PDFDocument) => doc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
+
+export async function lossless(source: Uint8Array): Promise<Uint8Array> {
+  // Throws on an encrypted PDF (ignoreEncryption: false): it goes as it is
+  const doc = await PDFDocument.load(source, { updateMetadata: false });
+  stripExtras(doc);
+  dedupeStreams(doc);
+  dropUnused(doc);
+  return save(doc);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Analysis
+
+export type Analysis = { doc: PDFDocument; pages: number; infos: ImageInfo[]; textPages: Set<number> };
+
+export async function analyse(bytes: Uint8Array): Promise<Analysis> {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const context = doc.context;
+  const found = new Map<string, ImageInfo>();
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream) || !isImage(object.dict)) continue;
+    if (object.dict.lookup(name('ImageMask')) === PDFBool.True) continue;
+    found.set(ref.tag, {
+      ref,
+      stream: object,
+      width: numberOf(object.dict.lookup(name('Width'))),
+      height: numberOf(object.dict.lookup(name('Height'))),
+      rawBytes: object.contents.length,
+      maxDisplayPt: 0,
+      pageCoverage: 0,
+      pages: new Set(),
+    });
+  }
+
+  const textPages = new Set<number>();
+  let budget = 20_000; // Form XObjects drawn, at most (a PDF built to loop can't hang the app)
+  const walk = (content: Uint8Array, resources: PDFDict | undefined, ctm: Matrix, pageNo: number, pageArea: number, depth: number) => {
+    if (depth > 8 || !resources) return;
+    const xobjects = resources.lookupMaybe(name('XObject'), PDFDict);
+    const stack: Matrix[] = [];
+    let m = ctm;
+    scanOperators(content, (operator, operands) => {
+      if (operator === 'Tj' || operator === 'TJ' || operator === "'" || operator === '"') textPages.add(pageNo);
+      else if (operator === 'q') stack.push(m);
+      else if (operator === 'Q') m = stack.pop() ?? ctm;
+      else if (operator === 'cm' && operands.length >= 6) {
+        const n = operands.slice(-6).map(Number) as Matrix;
+        if (n.every(Number.isFinite)) m = multiply(n, m);
+      } else if (operator === 'Do' && xobjects) {
+        const xname = operands[operands.length - 1];
+        if (typeof xname !== 'string' || !xname.startsWith('/')) return;
+        const value = xobjects.get(name(xname.slice(1)));
+        const ref = value instanceof PDFRef ? value : undefined;
+        const object = ref ? context.lookup(ref) : value;
+        if (!(object instanceof PDFStream)) return;
+        const subtype = object.dict.lookup(name('Subtype'));
+        if (subtype === name('Image')) {
+          const info = ref ? found.get(ref.tag) : undefined;
+          if (!info) return;
+          // displayed size of the unit square under m
+          const w = Math.hypot(m[0], m[1]);
+          const h = Math.hypot(m[2], m[3]);
+          info.pages.add(pageNo);
+          info.maxDisplayPt = Math.max(info.maxDisplayPt, info.width >= info.height ? w : h);
+          if (pageArea > 0) info.pageCoverage = Math.max(info.pageCoverage, Math.min(1, (w * h) / pageArea));
+        } else if (subtype === name('Form') && object instanceof PDFRawStream && budget-- > 0) {
+          const matrix = object.dict.lookupMaybe(name('Matrix'), PDFArray);
+          const fm: Matrix =
+            matrix && matrix.size() === 6 ? ([0, 1, 2, 3, 4, 5].map((i) => numberOf(matrix.lookup(i))) as Matrix) : IDENTITY;
+          const decoded = decodeSafely(object);
+          if (decoded) {
+            walk(decoded, object.dict.lookupMaybe(name('Resources'), PDFDict) ?? resources, multiply(fm, m), pageNo, pageArea, depth + 1);
+          }
+        }
+      }
+    });
+  };
+  const pages = pagesOf(doc);
+  pages.forEach((page, index) => walk(pageContent(page.node), page.resources, IDENTITY, index + 1, page.area, 0));
+  return { doc, pages: pages.length, infos: [...found.values()], textPages };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Decoding (what engine.py's _load_pil accepts: 8 bits, no Decode array, RGB / grey / CMYK, or
+// ICCBased with 1, 3 or 4 colours; JPEG decoded by the encoder, Flate here)
+
+type Colours = 1 | 3 | 4;
+
+function coloursOf(doc: PDFDocument, value: PDFObject | undefined): Colours | null {
+  const resolved = value instanceof PDFRef ? doc.context.lookup(value) : value;
+  if (resolved === name('DeviceRGB')) return 3;
+  if (resolved === name('DeviceGray')) return 1;
+  if (resolved === name('DeviceCMYK')) return 4;
+  if (resolved instanceof PDFArray && resolved.size() >= 2 && resolved.lookup(0) === name('ICCBased')) {
+    const profile = resolved.lookup(1);
+    const n = profile instanceof PDFStream ? numberOf(profile.dict.lookup(name('N'))) || 3 : 0;
+    return n === 1 || n === 3 || n === 4 ? n : null;
+  }
+  return null;
+}
+
+type Decodable = { kind: 'jpeg' | 'flate'; colours: Colours; predictor: boolean };
+
+function decodable(doc: PDFDocument, stream: PDFRawStream): Decodable | null {
+  const dict = stream.dict;
+  if ((numberOf(dict.lookup(name('BitsPerComponent'))) || 8) !== 8) return null;
+  if (dict.has(name('Decode'))) return null;
+  if (dict.lookup(name('Mask')) instanceof PDFArray) return null; // colour key: lossy JPEG would break it
+  const colours = coloursOf(doc, dict.lookup(name('ColorSpace')));
+  if (!colours) return null;
+  let filter = dict.lookup(name('Filter'));
+  if (filter instanceof PDFArray) filter = filter.size() === 1 ? filter.lookup(0) : undefined;
+  let parms = dict.lookup(name('DecodeParms'));
+  if (parms instanceof PDFArray) parms = parms.size() === 1 ? parms.lookup(0) : undefined;
+  if (filter === name('DCTDecode')) return { kind: 'jpeg', colours, predictor: false };
+  if (filter === name('FlateDecode')) {
+    let predictor = false;
+    if (parms instanceof PDFDict) {
+      const value = numberOf(parms.lookup(name('Predictor'))) || 1;
+      if (value >= 10) {
+        const columns = numberOf(parms.lookup(name('Columns'))) || 1;
+        const pcolours = numberOf(parms.lookup(name('Colors'))) || 1;
+        if (columns !== numberOf(dict.lookup(name('Width'))) || pcolours !== colours) return null;
+        predictor = true;
+      } else if (value !== 1) return null; // TIFF predictor
+    }
+    return { kind: 'flate', colours, predictor };
+  }
+  return null;
+}
+
+// RGB pixels of a Flate image (grey and CMYK converted), scaled to the output size (average of
+// each block); grey ones as 1 byte per pixel when `grey` (soft masks)
+export function flatePixels(stream: PDFRawStream, width: number, height: number, colours: Colours, predictor: boolean, outWidth: number, outHeight: number, grey = false): Uint8Array {
+  const raw = decodePDFRawStream(stream).decode();
+  const rowBytes = width * colours;
+  const data = predictor ? unpredict(raw, rowBytes, colours, height) : raw;
+  if (data.length < rowBytes * height) throw new Error('image data too short');
+  const channels = grey ? 1 : 3;
+  const out = new Uint8Array(outWidth * outHeight * channels);
+  const sums = new Float64Array(outWidth * channels);
+  const counts = new Float64Array(outWidth);
+  const pixel = [0, 0, 0];
+  let y = 0;
+  for (let oy = 0; oy < outHeight; oy++) {
+    const yEnd = Math.max(y + 1, Math.round(((oy + 1) * height) / outHeight));
+    sums.fill(0);
+    counts.fill(0);
+    for (; y < yEnd && y < height; y++) {
+      const start = y * rowBytes;
+      for (let x = 0; x < width; x++) {
+        const at = start + x * colours;
+        if (colours === 3) {
+          pixel[0] = data[at];
+          pixel[1] = data[at + 1];
+          pixel[2] = data[at + 2];
+        } else if (colours === 1) {
+          pixel[0] = pixel[1] = pixel[2] = data[at];
+        } else {
+          // CMYK to RGB (no colour profile in the app: the plain conversion)
+          const k = 255 - data[at + 3];
+          pixel[0] = ((255 - data[at]) * k) / 255;
+          pixel[1] = ((255 - data[at + 1]) * k) / 255;
+          pixel[2] = ((255 - data[at + 2]) * k) / 255;
+        }
+        const ox = Math.min(outWidth - 1, Math.floor((x * outWidth) / width));
+        if (grey) sums[ox] += colours === 1 ? pixel[0] : 0.299 * pixel[0] + 0.587 * pixel[1] + 0.114 * pixel[2];
+        else {
+          sums[ox * 3] += pixel[0];
+          sums[ox * 3 + 1] += pixel[1];
+          sums[ox * 3 + 2] += pixel[2];
+        }
+        counts[ox]++;
+      }
+    }
+    for (let ox = 0; ox < outWidth; ox++) {
+      const count = counts[ox] || 1;
+      for (let c = 0; c < channels; c++) out[(oy * outWidth + ox) * channels + c] = Math.round(sums[ox * channels + c] / count);
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Content streams
 
 const WHITE = new Set([0x00, 0x09, 0x0a, 0x0c, 0x0d, 0x20]);
 const DELIMITER = new Set([0x28, 0x29, 0x3c, 0x3e, 0x5b, 0x5d, 0x7b, 0x7d, 0x2f, 0x25]);
@@ -379,244 +543,6 @@ function findSequence(data: Uint8Array, from: number, sequence: number[]): numbe
   return -1;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Which images can be made lighter
-
-function candidateOf(
-  doc: PDFDocument,
-  ref: PDFRef,
-  stream: PDFRawStream,
-  placed: { width: number; height: number },
-): Candidate | null {
-  const dict = stream.dict;
-  const get = (key: string) => dict.lookup(PDFName.of(key));
-  if (get('ImageMask') === PDFBool.True) return null;
-  if (dict.has(PDFName.of('Decode'))) return null;
-  if (get('Mask') instanceof PDFArray) return null; // colour key: a lossy JPEG would break it
-  if (dict.has(PDFName.of('SMaskInData'))) return null;
-  if (stream.contents.length < MIN_IMAGE_BYTES) return null;
-
-  let filter = get('Filter');
-  if (filter instanceof PDFArray) filter = filter.size() === 1 ? filter.lookup(0) : undefined;
-  const kind = filter === PDFName.of('DCTDecode') ? 'jpeg' : filter === PDFName.of('FlateDecode') ? 'flate' : null;
-  if (!kind) return null;
-
-  const width = numberOf(get('Width'));
-  const height = numberOf(get('Height'));
-  const bits = numberOf(get('BitsPerComponent'));
-  if (!width || !height || width * height > MAX_PIXELS) return null;
-
-  const colour = colourSpaceOf(doc, get('ColorSpace'), kind === 'flate');
-  if (!colour) return null;
-
-  let predictor: Candidate['predictor'] = null;
-  let parms = get('DecodeParms');
-  if (parms instanceof PDFArray) parms = parms.size() === 1 ? parms.lookup(0) : undefined;
-  if (parms instanceof PDFDict) {
-    if (kind === 'jpeg') return null; // ColorTransform and the like: not ours to guess
-    const value = numberOf(parms.lookup(PDFName.of('Predictor'))) || 1;
-    if (value >= 10) {
-      const colors = numberOf(parms.lookup(PDFName.of('Colors'))) || 1;
-      const pbits = numberOf(parms.lookup(PDFName.of('BitsPerComponent'))) || 8;
-      const columns = numberOf(parms.lookup(PDFName.of('Columns'))) || 1;
-      if (columns !== width || pbits !== bits || colors !== (colour.indexed ? 1 : colour.components)) return null;
-      predictor = { columns, colors, bits: pbits };
-    } else if (value !== 1) {
-      return null; // TIFF predictor
-    }
-  }
-
-  if (kind === 'jpeg' && bits !== 8) return null;
-  if (kind === 'flate' && (colour.indexed ? ![1, 2, 4, 8].includes(bits) : bits !== 8)) return null;
-
-  return { ref, original: stream, kind, width, height, bits, colour, predictor, placed };
-}
-
-function numberOf(value: PDFObject | undefined): number {
-  return value instanceof PDFNumber ? value.asNumber() : 0;
-}
-
-// RGB, grey and ICC with 3 or 1 colours, and Indexed on one of them; null for anything else
-function colourSpaceOf(doc: PDFDocument, value: PDFObject | undefined, allowIndexed: boolean): ColourSpace | null {
-  const context = doc.context;
-  const resolved = value instanceof PDFRef ? context.lookup(value) : value;
-  const rgb = PDFName.of('DeviceRGB');
-  if (resolved === rgb) return { components: 3, output: rgb };
-  if (resolved === PDFName.of('DeviceGray')) return { components: 1, output: rgb };
-  if (!(resolved instanceof PDFArray) || resolved.size() < 2) return null;
-  const family = resolved.lookup(0);
-  if (family === PDFName.of('ICCBased')) {
-    const profile = resolved.lookup(1);
-    if (!(profile instanceof PDFStream)) return null;
-    const components = numberOf(profile.dict.lookup(PDFName.of('N')));
-    // RGB profile kept with the image (the values don't change); a grey one becomes RGB
-    if (components === 3) return { components: 3, output: value ?? resolved };
-    if (components === 1) return { components: 1, output: rgb };
-    return null;
-  }
-  if (family === PDFName.of('Indexed') && allowIndexed && resolved.size() === 4) {
-    const base = colourSpaceOf(doc, resolved.get(1), false);
-    if (!base || base.indexed) return null;
-    const hival = numberOf(resolved.lookup(2));
-    const table = resolved.lookup(3);
-    let lookup: Uint8Array | null = null;
-    if (table instanceof PDFRawStream) lookup = decodeSafely(table);
-    else if (table && 'asBytes' in table && typeof (table as { asBytes: unknown }).asBytes === 'function') {
-      lookup = (table as unknown as { asBytes: () => Uint8Array }).asBytes();
-    }
-    if (!lookup || lookup.length < (hival + 1) * base.components) return null;
-    return { components: 3, output: base.output, indexed: { base: base.components, hival, lookup } };
-  }
-  return null;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Building a lighter copy at one level
-
-// Output size of an image at a level: never more pixels than it has, never under the level's dpi
-// at the largest size it is drawn
-export function targetSize(candidate: Candidate, level: ImageLevel): { width: number; height: number; dpi: number } {
-  const inchesWide = candidate.placed.width / POINTS_PER_INCH;
-  const inchesHigh = candidate.placed.height / POINTS_PER_INCH;
-  const need = Math.max(
-    inchesWide > 0 ? (inchesWide * level.dpi) / candidate.width : 0,
-    inchesHigh > 0 ? (inchesHigh * level.dpi) / candidate.height : 0,
-  );
-  let scale = Math.min(1, need || 1);
-  if (scale > 0.95) scale = 1;
-  if (candidate.kind === 'flate') scale = Math.min(scale, Math.sqrt(MAX_RGB_PIXELS / (candidate.width * candidate.height)));
-  const width = Math.max(1, Math.round(candidate.width * scale));
-  const height = Math.max(1, Math.round(candidate.height * scale));
-  const dpi = inchesWide > 0 ? width / inchesWide : Infinity;
-  return { width, height, dpi };
-}
-
-export async function buildAtLevel(
-  analysis: Analysis,
-  levelIndex: number,
-  encode: Encode,
-  options: { onImage?: (index: number, count: number) => void; check?: () => void } = {},
-): Promise<Built> {
-  const { doc, candidates } = analysis;
-  const level = IMAGE_LEVELS[levelIndex];
-  let changed = 0;
-  let lowestDpi = Infinity;
-  try {
-    for (const [index, candidate] of candidates.entries()) {
-      options.check?.();
-      options.onImage?.(index + 1, candidates.length);
-      const size = targetSize(candidate, level);
-      let jpeg: Uint8Array;
-      try {
-        jpeg = await encode(
-          candidate.kind === 'jpeg'
-            ? { kind: 'jpeg', data: candidate.original.contents, width: candidate.width, height: candidate.height, outWidth: size.width, outHeight: size.height, quality: level.quality }
-            : { kind: 'rgb', data: rgbPixels(candidate, size.width, size.height), width: size.width, height: size.height, outWidth: size.width, outHeight: size.height, quality: level.quality },
-        );
-      } catch (error) {
-        if (isCancel(error)) throw error;
-        continue; // this image stays as it is
-      }
-      // Only when it is really lighter
-      if (jpeg.length >= candidate.original.contents.length * 0.9) continue;
-      doc.context.assign(candidate.ref, replacement(doc, candidate, jpeg, size));
-      changed++;
-      lowestDpi = Math.min(lowestDpi, size.dpi);
-    }
-    options.check?.();
-    const bytes = await doc.save({ useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false });
-    return { bytes, changed, lowestDpi, quality: level.quality };
-  } finally {
-    // The next level starts again from the original images
-    for (const candidate of candidates) doc.context.assign(candidate.ref, candidate.original);
-  }
-}
-
-function isCancel(error: unknown): boolean {
-  return error instanceof Error && error.name === 'ReduceCancelled';
-}
-
-function replacement(doc: PDFDocument, candidate: Candidate, jpeg: Uint8Array, size: { width: number; height: number }): PDFRawStream {
-  const dict = candidate.original.dict.clone(doc.context);
-  for (const key of ['Filter', 'DecodeParms', 'Length', 'Metadata', 'Alternates']) dict.delete(PDFName.of(key));
-  dict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
-  dict.set(PDFName.of('Width'), PDFNumber.of(size.width));
-  dict.set(PDFName.of('Height'), PDFNumber.of(size.height));
-  dict.set(PDFName.of('BitsPerComponent'), PDFNumber.of(8));
-  dict.set(PDFName.of('ColorSpace'), candidate.colour.output);
-  return PDFRawStream.of(dict, jpeg);
-}
-
-// ---------------------------------------------------------------------------------------------
-// Pixels of a Flate image: decoded, PNG predictor undone, palette expanded, scaled down to the
-// output size (average of each block), as RGB
-
-export function rgbPixels(candidate: Candidate, outWidth: number, outHeight: number): Uint8Array {
-  const raw = decodePDFRawStream(candidate.original).decode();
-  const { width, height, bits, colour } = candidate;
-  const samples = colour.indexed ? 1 : colour.components;
-  const rowBytes = Math.ceil((width * samples * bits) / 8);
-  const data = candidate.predictor ? unpredict(raw, rowBytes, Math.max(1, Math.ceil((samples * bits) / 8)), height) : raw;
-  if (data.length < rowBytes * height) throw new Error('image data too short');
-
-  // One row of the source as RGB
-  const row = new Uint8Array(width * 3);
-  const readRow = (y: number) => {
-    const start = y * rowBytes;
-    if (colour.indexed) {
-      const { base, hival, lookup } = colour.indexed;
-      for (let x = 0; x < width; x++) {
-        let index: number;
-        if (bits === 8) index = data[start + x];
-        else {
-          const bit = x * bits;
-          index = (data[start + (bit >> 3)] >> (8 - bits - (bit & 7))) & ((1 << bits) - 1);
-        }
-        index = Math.min(index, hival);
-        if (base === 3) {
-          row[x * 3] = lookup[index * 3];
-          row[x * 3 + 1] = lookup[index * 3 + 1];
-          row[x * 3 + 2] = lookup[index * 3 + 2];
-        } else {
-          row[x * 3] = row[x * 3 + 1] = row[x * 3 + 2] = lookup[index];
-        }
-      }
-    } else if (samples === 3) {
-      row.set(data.subarray(start, start + width * 3));
-    } else {
-      for (let x = 0; x < width; x++) row[x * 3] = row[x * 3 + 1] = row[x * 3 + 2] = data[start + x];
-    }
-  };
-
-  const out = new Uint8Array(outWidth * outHeight * 3);
-  const sums = new Float64Array(outWidth * 3);
-  const counts = new Float64Array(outWidth);
-  let y = 0;
-  for (let oy = 0; oy < outHeight; oy++) {
-    const yEnd = Math.max(y + 1, Math.round(((oy + 1) * height) / outHeight));
-    sums.fill(0);
-    counts.fill(0);
-    for (; y < yEnd && y < height; y++) {
-      readRow(y);
-      for (let x = 0; x < width; x++) {
-        const ox = Math.min(outWidth - 1, Math.floor((x * outWidth) / width));
-        sums[ox * 3] += row[x * 3];
-        sums[ox * 3 + 1] += row[x * 3 + 1];
-        sums[ox * 3 + 2] += row[x * 3 + 2];
-        counts[ox]++;
-      }
-    }
-    for (let ox = 0; ox < outWidth; ox++) {
-      const count = counts[ox] || 1;
-      const at = (oy * outWidth + ox) * 3;
-      out[at] = Math.round(sums[ox * 3] / count);
-      out[at + 1] = Math.round(sums[ox * 3 + 1] / count);
-      out[at + 2] = Math.round(sums[ox * 3 + 2] / count);
-    }
-  }
-  return out;
-}
-
 // PNG predictors (10–15): each row starts with its filter type
 function unpredict(data: Uint8Array, rowBytes: number, pixelBytes: number, height: number): Uint8Array {
   const out = new Uint8Array(rowBytes * height);
@@ -660,6 +586,164 @@ function unpredict(data: Uint8Array, rowBytes: number, pixelBytes: number, heigh
   return out;
 }
 
+// Number of colour components of a JPEG (from its SOF marker), 0 if not found
+export function jpegComponents(data: Uint8Array): number {
+  let i = 2;
+  while (i + 9 < data.length) {
+    if (data[i] !== 0xff) {
+      i++;
+      continue;
+    }
+    const marker = data[i + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) return data[i + 9];
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      i += 2;
+      continue;
+    }
+    i += 2 + ((data[i + 2] << 8) | data[i + 3]);
+  }
+  return 0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// One candidate at one step (engine.py build)
+
+export type Step = { ppi: number; quality: number; rel: number; gray: boolean };
+
+type Eligible = { info: ImageInfo; how: Decodable };
+
+export function eligibleImages(analysis: Analysis): Eligible[] {
+  const out: Eligible[] = [];
+  for (const info of analysis.infos) {
+    if (info.rawBytes < MIN_IMAGE_BYTES || info.pages.size === 0) continue;
+    if (!info.width || !info.height || info.width * info.height > MAX_PIXELS) continue;
+    const how = decodable(analysis.doc, info.stream);
+    if (how) out.push({ info, how });
+  }
+  return out;
+}
+
+// Output size of an image at a step: first capped at MAX_PPI (the engine's cached copy), then the
+// step's ppi, then its relative scale (never under 64 px on the long side)
+export function outputSize(info: ImageInfo, step: Pick<Step, 'ppi' | 'rel'>): { width: number; height: number } {
+  const ppi = ppiOf(info);
+  let width = info.width;
+  let height = info.height;
+  if (Number.isFinite(ppi) && ppi > MAX_PPI) {
+    const s = MAX_PPI / ppi;
+    width = Math.max(1, Math.round(info.width * s));
+    height = Math.max(1, Math.round(info.height * s));
+  }
+  const current = Number.isFinite(ppi) ? (ppi * width) / info.width : Infinity;
+  let scale = 1;
+  if (Number.isFinite(current) && current > step.ppi) scale = step.ppi / current;
+  if (step.rel < 1 && Math.max(width, height) * scale * step.rel >= 64) scale *= step.rel;
+  if (scale < 1) {
+    width = Math.max(1, Math.round(width * scale));
+    height = Math.max(1, Math.round(height * scale));
+  }
+  return { width, height };
+}
+
+export async function build(
+  analysis: Analysis,
+  images: Eligible[],
+  step: Step,
+  encode: Encode,
+  options: { onImage?: (index: number, count: number) => void; check?: () => void } = {},
+): Promise<Uint8Array> {
+  const { doc } = analysis;
+  const context = doc.context;
+  const touched = new Map<string, { ref: PDFRef; original: PDFObject }>();
+  const assign = (ref: PDFRef, object: PDFRawStream) => {
+    if (!touched.has(ref.tag)) touched.set(ref.tag, { ref, original: context.lookup(ref)! });
+    context.assign(ref, object);
+  };
+  try {
+    for (const [index, { info, how }] of images.entries()) {
+      options.check?.();
+      options.onImage?.(index + 1, images.length);
+      const out = outputSize(info, step);
+      const stream = info.stream;
+      let jpeg: Uint8Array;
+      try {
+        jpeg = await encode({
+          source:
+            how.kind === 'jpeg'
+              ? { kind: 'jpeg', data: stream.contents, width: info.width, height: info.height }
+              : { kind: 'rgb', data: flatePixels(stream, info.width, info.height, how.colours, how.predictor, out.width, out.height), width: out.width, height: out.height },
+          outWidth: out.width,
+          outHeight: out.height,
+          quality: step.quality / 100,
+          gray: step.gray,
+          output: 'jpeg',
+        });
+      } catch (error) {
+        if (error instanceof Error && error.name === 'ReduceCancelled') throw error;
+        continue; // this image stays as it is
+      }
+      const components = jpegComponents(jpeg);
+      // Never a re-encoded image that is not smaller
+      if (jpeg.length >= info.rawBytes || (components !== 1 && components !== 3)) continue;
+
+      // The soft mask follows the new size (or the image stays as it is)
+      const resized = out.width !== info.width || out.height !== info.height;
+      const maskRef = stream.dict.get(name('SMask'));
+      if (resized && maskRef instanceof PDFRef) {
+        const mask = await resizedMask(analysis, maskRef, out.width, out.height, encode);
+        if (mask === false) continue;
+        if (mask) assign(maskRef, mask);
+      }
+
+      const dict = stream.dict.clone(context);
+      for (const key of ['Filter', 'DecodeParms', 'Decode', 'Length']) dict.delete(name(key));
+      dict.set(name('Filter'), name('DCTDecode'));
+      dict.set(name('Width'), PDFNumber.of(out.width));
+      dict.set(name('Height'), PDFNumber.of(out.height));
+      dict.set(name('ColorSpace'), name(components === 1 ? 'DeviceGray' : 'DeviceRGB'));
+      dict.set(name('BitsPerComponent'), PDFNumber.of(8));
+      assign(info.ref, PDFRawStream.of(dict, jpeg));
+    }
+    options.check?.();
+    return await save(doc);
+  } finally {
+    // The next step starts again from the images as they were
+    for (const { ref, original } of touched.values()) context.assign(ref, original as PDFRawStream);
+  }
+}
+
+// The soft mask at the new size, as Flate grey (engine.py _resize_smask); null = already that
+// size, false = it can't be resized (the image then stays as it is)
+async function resizedMask(analysis: Analysis, ref: PDFRef, width: number, height: number, encode: Encode): Promise<PDFRawStream | null | false> {
+  const context = analysis.doc.context;
+  const mask = context.lookup(ref);
+  if (!(mask instanceof PDFRawStream)) return false;
+  const maskWidth = numberOf(mask.dict.lookup(name('Width')));
+  const maskHeight = numberOf(mask.dict.lookup(name('Height')));
+  if (maskWidth === width && maskHeight === height) return null;
+  const how = decodable(analysis.doc, mask);
+  if (!how || how.colours !== 1 || !maskWidth || !maskHeight) return false;
+  let grey: Uint8Array;
+  try {
+    grey =
+      how.kind === 'flate'
+        ? flatePixels(mask, maskWidth, maskHeight, 1, how.predictor, width, height, true)
+        : await encode({ source: { kind: 'jpeg', data: mask.contents, width: maskWidth, height: maskHeight }, outWidth: width, outHeight: height, quality: 1, gray: true, output: 'gray' });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'ReduceCancelled') throw error;
+    return false;
+  }
+  if (grey.length !== width * height) return false;
+  const fresh = context.flateStream(grey);
+  for (const [key, value] of mask.dict.entries()) {
+    if (['Filter', 'DecodeParms', 'Decode', 'Length', 'Width', 'Height'].includes(key.asString().slice(1))) continue;
+    fresh.dict.set(key, value);
+  }
+  fresh.dict.set(name('Width'), PDFNumber.of(width));
+  fresh.dict.set(name('Height'), PDFNumber.of(height));
+  return fresh;
+}
+
 // The output must open and have the same pages
 export async function validate(bytes: Uint8Array, pages: number): Promise<boolean> {
   try {
@@ -670,102 +754,160 @@ export async function validate(bytes: Uint8Array, pages: number): Promise<boolea
   }
 }
 
-export function qualityOf(built: Built): { dpi: number; quality: number } | null {
-  return built.changed > 0 ? { dpi: built.lowestDpi, quality: built.quality } : null;
-}
-
 // ---------------------------------------------------------------------------------------------
-// To a limit
+// To a limit (engine.py compress_to_limit), with the minimum computed first
 
-// The smallest version of a file: its images at the floor (bytes), or the original (null)
-export type Smallest = { bytes: Uint8Array | null; size: number; nothingToSave: boolean; reached: Reached | null };
-export type Reached = { dpi: number; quality: number }; // lowest dpi of a changed image, JPEG quality 0–1
+// What is known of one file, kept between limits: the lossless version, the sizes of the steps
+// already built, the smallest version
+export type Memo = {
+  base?: Uint8Array; // the lossless version, or the original if that is not smaller
+  pages?: number;
+  sizes: Map<string, number>;
+  smallest?: { bytes: Uint8Array; size: number; level: number; gray: boolean } | null; // null: nothing to reduce
+};
+
+export const newMemo = (): Memo => ({ sizes: new Map() });
 
 export type OptimizeResult =
-  // bytes null = the original as it is
-  | { kind: 'file'; bytes: Uint8Array | null; size: number; fits: boolean; minBytes: number; reached: Reached | null }
+  // bytes null = the original as it is; level -1 = only the lossless pass; level ≥ 16 = grayscale
+  | { kind: 'file'; bytes: Uint8Array | null; size: number; fits: boolean; minBytes: number; level: number; scanPpi: number | null }
   // Over the limit even at the smallest: nothing is made, the user decides
-  | { kind: 'unreachable'; minBytes: number; nothingToSave: boolean };
+  | { kind: 'unreachable'; minBytes: number; nothingToSave: boolean }
+  // A result did not open again with the same pages: the original stays
+  | { kind: 'unsafe' };
 
 export type OptimizeOptions = {
   allowOverLimit: boolean; // the user chose "Invia a…": the smallest goes even over the limit
-  smallest?: Smallest | null; // known from an earlier limit for the same file
+  allowGray?: boolean; // grayscale as the last resort (default true)
+  memo?: Memo;
   check?: () => void; // throws to stop
   onProgress?: (phase: 'minimum' | 'fit', index: number, count: number) => void;
 };
 
-// 1. the smallest (every image at the floor, or the original if that is smaller); 2. over the
-// limit: unreachable (or the smallest, if allowed); 3. the gentlest level that fits, at most
-// ceil(log2(levels)) more builds. Every build must open again with the same pages, and nothing is
-// ever larger than the original.
-export async function optimizeToLimit(
-  source: Uint8Array,
-  limitBytes: number,
-  encode: Encode,
-  options: OptimizeOptions,
-): Promise<{ result: OptimizeResult; smallest: Smallest }> {
-  const analysis = await analyzePdf(source); // throws on encrypted or damaged PDFs
-  options.check?.();
+export async function optimizeToLimit(source: Uint8Array, limitBytes: number, encode: Encode, options: OptimizeOptions): Promise<OptimizeResult> {
+  const memo = options.memo ?? newMemo();
+  const allowGray = options.allowGray ?? true;
+  const check = () => options.check?.();
 
-  const build = async (level: number, phase: 'minimum' | 'fit'): Promise<Built | null> => {
-    const built = await buildAtLevel(analysis, level, encode, {
-      check: options.check,
-      onImage: (index, count) => options.onProgress?.(phase, index, count),
-    });
-    options.check?.();
-    return (await validate(built.bytes, analysis.pages)) ? built : null;
+  // 1. Lossless pass
+  if (!memo.base) {
+    const pass = await lossless(source);
+    memo.base = pass.length < source.length ? pass : source;
+    memo.pages = (await PDFDocument.load(source, { updateMetadata: false })).getPageCount();
+  }
+  check();
+  const base = memo.base;
+  const pages = memo.pages!;
+  const baseIsOriginal = base === source;
+  if (base.length <= limitBytes) {
+    if (!baseIsOriginal && !(await validate(base, pages))) return { kind: 'unsafe' };
+    return { kind: 'file', bytes: baseIsOriginal ? null : base, size: base.length, fits: true, minBytes: base.length, level: -1, scanPpi: null };
+  }
+
+  // 2. The images, from the lossless version
+  const analysis = await analyse(base);
+  const images = eligibleImages(analysis);
+  check();
+  const asIs = () => ({ bytes: baseIsOriginal ? null : base, size: base.length });
+  if (images.length === 0) {
+    if (!options.allowOverLimit) return { kind: 'unreachable', minBytes: base.length, nothingToSave: true };
+    return { kind: 'file', ...asIs(), fits: false, minBytes: base.length, level: -1, scanPpi: null };
+  }
+
+  const built = new Map<string, Uint8Array>(); // this call only
+  const keyOf = (level: number, gray: boolean, quality?: number) => `${level}${gray ? 'g' : ''}${quality ? `q${quality}` : ''}`;
+  const stepOf = (level: number, gray: boolean, quality?: number): Step => {
+    const [ppi, q, rel] = LADDER[level];
+    return { ppi, quality: quality ?? q, rel, gray };
   };
+  const make = async (level: number, gray: boolean, phase: 'minimum' | 'fit', quality?: number) => {
+    const key = keyOf(level, gray, quality);
+    let bytes = built.get(key);
+    if (!bytes) {
+      bytes = await build(analysis, images, stepOf(level, gray, quality), encode, {
+        check,
+        onImage: (index, count) => options.onProgress?.(phase, index, count),
+      });
+      built.set(key, bytes);
+      memo.sizes.set(key, bytes.length);
+    }
+    return bytes;
+  };
+  const sizeAt = async (level: number, gray: boolean) => memo.sizes.get(keyOf(level, gray)) ?? (await make(level, gray, 'fit')).length;
 
-  let smallest = options.smallest ?? null;
-  if (!smallest) {
-    const floor = analysis.candidates.length > 0 ? await build(IMAGE_FLOOR, 'minimum') : null;
-    smallest =
-      floor && floor.bytes.length < source.length
-        ? { bytes: floor.bytes, size: floor.bytes.length, nothingToSave: floor.changed === 0, reached: qualityOf(floor) }
-        : { bytes: null, size: source.length, nothingToSave: true, reached: null };
+  // 3. The smallest: the last step (in grey when allowed), or the lossless version if smaller
+  if (memo.smallest === undefined) {
+    const bytes = await make(LAST, allowGray, 'minimum');
+    memo.smallest = (await validate(bytes, pages)) ? { bytes, size: bytes.length, level: LAST, gray: allowGray } : null;
+    if (!memo.smallest) return { kind: 'unsafe' };
+  }
+  const smallest = memo.smallest;
+  if (!smallest) return { kind: 'unsafe' };
+  const minBytes = Math.min(smallest.size, base.length);
+  if (minBytes > limitBytes) {
+    if (!options.allowOverLimit) return { kind: 'unreachable', minBytes, nothingToSave: false };
+    if (base.length <= smallest.size) return { kind: 'file', ...asIs(), fits: false, minBytes, level: -1, scanPpi: null };
+    return { kind: 'file', bytes: smallest.bytes, size: smallest.size, fits: false, minBytes, level: smallest.level + (smallest.gray ? LADDER.length : 0), scanPpi: scanPpi(analysis, smallest.level) };
   }
 
-  if (smallest.size > limitBytes) {
-    const result: OptimizeResult = options.allowOverLimit
-      ? { kind: 'file', bytes: smallest.bytes, size: smallest.size, fits: false, minBytes: smallest.size, reached: smallest.reached }
-      : { kind: 'unreachable', minBytes: smallest.size, nothingToSave: smallest.nothingToSave };
-    return { result, smallest };
+  // 4. Binary search for the gentlest step that fits, in colour, then in grey
+  const search = async (gray: boolean) => {
+    let lo = 0;
+    let hi = LAST;
+    let best: number | null = null;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if ((await sizeAt(mid, gray)) <= limitBytes) {
+        best = mid;
+        hi = mid - 1;
+      } else lo = mid + 1;
+    }
+    return best;
+  };
+  let gray = false;
+  let best = await search(false);
+  if (best === null && allowGray) {
+    best = await search(true);
+    gray = best !== null;
+  }
+  if (best === null) {
+    // Can't happen (the smallest fits), but never send over the limit on our own
+    return { kind: 'unreachable', minBytes, nothingToSave: false };
   }
 
-  // The floor fits: a gentler level, if one fits too
-  const best = await searchLevel(
-    async (level) => (await build(level, 'fit')) ?? { bytes: new Uint8Array(limitBytes + 1), changed: 0, lowestDpi: Infinity, quality: 1 },
-    limitBytes,
-    0,
-    IMAGE_FLOOR - 1,
-  );
-  const chosen =
-    best && best.built.bytes.length <= limitBytes && best.built.bytes.length < source.length
-      ? { bytes: best.built.bytes, size: best.built.bytes.length, reached: qualityOf(best.built) }
-      : { bytes: smallest.bytes, size: smallest.size, reached: smallest.reached };
-  return { result: { kind: 'file', ...chosen, fits: true, minBytes: smallest.size }, smallest };
-}
-
-// The gentlest level whose size fits, searching between `from` and `to` (sizes shrink as the
-// level grows)
-export async function searchLevel(
-  build: (level: number) => Promise<Built>,
-  limitBytes: number,
-  from: number,
-  to: number,
-): Promise<{ level: number; built: Built } | null> {
-  let low = from;
-  let high = to;
-  let best: { level: number; built: Built } | null = null;
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
-    const built = await build(mid);
-    if (built.bytes.length <= limitBytes) {
-      best = { level: mid, built };
-      high = mid - 1;
-    } else {
-      low = mid + 1;
+  // 5. Leftover room spent on JPEG quality at the chosen geometry
+  let chosen = built.get(keyOf(best, gray)) ?? (await make(best, gray, 'fit'));
+  const [, q] = LADDER[best];
+  if (chosen.length < limitBytes * 0.97) {
+    for (let q2 = Math.min(q + 20, 90); q2 > q; q2 -= 4) {
+      const candidate = await make(best, gray, 'fit', q2);
+      if (candidate.length <= limitBytes) {
+        chosen = candidate;
+        break;
+      }
     }
   }
-  return best;
+  if (chosen.length >= source.length) return { kind: 'file', bytes: null, size: source.length, fits: source.length <= limitBytes, minBytes, level: -1, scanPpi: null };
+  if (!(await validate(chosen, pages))) return { kind: 'unsafe' };
+  return { kind: 'file', bytes: chosen, size: chosen.length, fits: true, minBytes, level: best + (gray ? LADDER.length : 0), scanPpi: scanPpi(analysis, best) };
+}
+
+// Legibility: an image filling most of a page with no real text on it is a scan; its ppi after
+// this step (null when there are no such pages)
+function scanPpi(analysis: Analysis, level: number): number | null {
+  const [p, , r] = LADDER[level];
+  const scans = analysis.infos.filter(
+    (info) => info.pageCoverage > 0.6 && info.pages.size > 0 && ![...info.pages].some((page) => analysis.textPages.has(page)),
+  );
+  if (scans.length === 0) return null;
+  return Math.min(...scans.map((info) => Math.min(ppiOf(info), p) * r));
+}
+
+// Engine quality: -1 identical (only lossless), ≤ 4 high, ≤ GOOD_LEVEL good, then reduced (and grey)
+export function qualityOfLevel(level: number): 'original' | 'high' | 'good' | 'reduced' {
+  if (level < 0) return 'original';
+  if (level >= LADDER.length) return 'reduced';
+  if (level <= 4) return 'high';
+  if (level <= GOOD_LEVEL) return 'good';
+  return 'reduced';
 }

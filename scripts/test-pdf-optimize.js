@@ -2,29 +2,25 @@
 /* global __dirname */
 /*
  * Test of the PDF size reduction that keeps the text intact (npm run test:pdf): src/pdf/pdf-optimize.ts
- * on PDFs generated here with pdf-lib. The JPEG encoder of the app (the hidden WebView) is replaced by
- * a stand-in that returns bytes of a realistic size (pixels × quality); everything else is the real code.
+ * (the port of PDFLeggero's engine.py) on PDFs generated here with pdf-lib and real JPEGs made with
+ * sharp; the encoder is the sharp stand-in of the app's WebView canvas (scripts/pdf-reference.js).
  *
- *  1. text only: nothing to make lighter → unreachable below its size, the original when allowed
- *  2. text + large JPEG images: under the limit when it can be, never over the original; text content
+ *  1. text only: nothing to make lighter → not reachable below its size, the original when allowed
+ *  2. text + large JPEG images: under the limit when it can be, never over the original; content
  *     streams and fonts byte for byte the same, same pages, boxes and rotation
- *  3. one image shared by many pages, drawn through a Form XObject: made lighter once, at the size it
- *     is drawn (not the page size)
- *  4. a Flate image with a PNG predictor and a soft mask: pixels decoded exactly, mask untouched
- *  5. filters and colours not handled (JBIG2, CMYK JPEG): left as they are
+ *  3. one image shared by many pages, drawn through a Form XObject: reduced once, at its drawn ppi
+ *  4. a Flate image with a PNG predictor and a soft mask: pixels decoded exactly, mask resized with it
+ *  5. CMYK JPEG converted to RGB; JBIG2, Decode arrays and tiny images left as they are
+ *  6. an image-only page at low ppi: the scan warning
+ *  7. an encrypted PDF is refused
+ * Then, if ./riferimento/won.pdf is there, the acceptance on it (scripts/pdf-reference.js).
  */
-const path = require('path'), fs = require('fs'), Module = require('module'), zlib = require('zlib'), assert = require('assert');
+const path = require('path'), fs = require('fs'), zlib = require('zlib'), assert = require('assert');
+const { encode } = require('./pdf-reference.js'); // also installs the TypeScript loader
 const ROOT = path.join(__dirname, '..');
-const ts = require(ROOT + '/node_modules/typescript');
-const origResolve = Module._resolveFilename;
-Module._resolveFilename = function (req, parent, ...rest) {
-  if (req.startsWith('@/')) { const base = path.join(ROOT, 'src', req.slice(2)); for (const ext of ['.ts', '.tsx']) if (fs.existsSync(base + ext)) return base + ext; }
-  return origResolve.call(this, req, parent, ...rest);
-};
-require.extensions['.ts'] = (m, f) => m._compile(ts.transpileModule(fs.readFileSync(f, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, f);
-
+const sharp = require('sharp');
 const {
-  PDFDocument, StandardFonts, PDFName, PDFRawStream, PDFStream, PDFDict, PDFArray, degrees,
+  PDFDocument, StandardFonts, PDFName, PDFRawStream, PDFStream, degrees,
   pushGraphicsState, popGraphicsState, concatTransformationMatrix, drawObject,
 } = require('pdf-lib');
 const optimize = require(ROOT + '/src/pdf/pdf-optimize.ts');
@@ -36,6 +32,19 @@ function noise(length) {
   const out = new Uint8Array(length);
   for (let i = 0; i < length; i++) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; out[i] = seed >> 16; }
   return out;
+}
+
+// A real photo-like JPEG (noise over a gradient: heavy, like a scan)
+async function photo(width, height, { cmyk = false, quality = 92 } = {}) {
+  const pixels = Buffer.alloc(width * height * 3);
+  const grain = noise(width * height);
+  for (let i = 0; i < width * height; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    pixels[i * 3] = (x * 255) / width; pixels[i * 3 + 1] = (y * 255) / height; pixels[i * 3 + 2] = grain[i];
+  }
+  let image = sharp(pixels, { raw: { width, height, channels: 3 } });
+  if (cmyk) image = image.toColourspace('cmyk');
+  return new Uint8Array(await image.jpeg({ quality }).toBuffer());
 }
 
 function addImage(doc, { filter, width, height, bytes, colorSpace = 'DeviceRGB', bits = 8, extra = {} }) {
@@ -54,18 +63,10 @@ async function textPage(doc, font, label, size = [595, 842]) {
   return page;
 }
 
-// The stand-in encoder: a JPEG-looking result of a realistic size; counts its calls
-function fakeEncoder() {
+// Counts the calls of the real encoder
+function counted() {
   const calls = [];
-  const encode = async (input) => {
-    calls.push(input);
-    if (input.kind === 'rgb') assert.strictEqual(input.data.length, input.outWidth * input.outHeight * 3, 'rgb pixels at the output size');
-    const size = Math.round(input.outWidth * input.outHeight * (0.02 + input.quality * 0.3)) + 600;
-    const out = noise(size);
-    out[0] = 0xff; out[1] = 0xd8;
-    return out;
-  };
-  return { encode, calls };
+  return { calls, encode: async (input) => { calls.push(input); return encode(input); } };
 }
 
 // Every stream that is not an image: same raw bytes in the output (content streams, fonts, forms…)
@@ -83,7 +84,6 @@ async function assertTextIntact(originalBytes, outputBytes) {
     assert.deepStrictEqual(Buffer.from(other.contents), Buffer.from(object.contents), `stream ${ref} byte-identical`);
     compared++;
   }
-  // Same pages, boxes and rotation
   assert.strictEqual(after.getPageCount(), before.getPageCount(), 'page count');
   before.getPages().forEach((page, i) => {
     const other = after.getPage(i);
@@ -93,10 +93,12 @@ async function assertTextIntact(originalBytes, outputBytes) {
   return compared;
 }
 
+const run = (source, limit, encoder, extra = {}) => optimize.optimizeToLimit(source, limit, encoder, { allowOverLimit: false, ...extra });
+
 const results = [];
-async function test(name, run) {
+async function test(name, body) {
   try {
-    await run();
+    await body();
     results.push(`✓ ${name}`);
   } catch (error) {
     results.push(`✗ ${name}\n    ${error.stack.split('\n').slice(0, 3).join('\n    ')}`);
@@ -110,16 +112,15 @@ async function test(name, run) {
     const font = await doc.embedFont(StandardFonts.Helvetica);
     for (let i = 0; i < 3; i++) await textPage(doc, font, `Pagina ${i + 1}`);
     const original = await doc.save();
-    const { encode, calls } = fakeEncoder();
-    const analysis = await optimize.analyzePdf(original);
-    assert.strictEqual(analysis.candidates.length, 0);
-    const blocked = await optimize.optimizeToLimit(original, 1000, encode, { allowOverLimit: false });
-    assert.strictEqual(blocked.result.kind, 'unreachable');
-    assert.strictEqual(blocked.result.nothingToSave, true);
-    assert.strictEqual(blocked.result.minBytes, original.length);
-    const allowed = await optimize.optimizeToLimit(original, 1000, encode, { allowOverLimit: true, smallest: blocked.smallest });
-    assert.strictEqual(allowed.result.kind, 'file');
-    assert.strictEqual(allowed.result.bytes, null, 'the original goes');
+    const { encode: enc, calls } = counted();
+    const memo = optimize.newMemo();
+    const blocked = await run(original, 1000, enc, { memo });
+    assert.strictEqual(blocked.kind, 'unreachable');
+    assert.strictEqual(blocked.nothingToSave, true);
+    assert.ok(blocked.minBytes <= original.length);
+    const allowed = await run(original, 1000, enc, { memo, allowOverLimit: true });
+    assert.strictEqual(allowed.kind, 'file');
+    assert.ok(allowed.size <= original.length);
     assert.strictEqual(calls.length, 0);
   });
 
@@ -127,44 +128,37 @@ async function test(name, run) {
     const doc = await PDFDocument.create();
     const font = await doc.embedFont(StandardFonts.Helvetica);
     for (let i = 0; i < 4; i++) {
+      const jpeg = await photo(1600, 2200); // a different photo on each page (equal ones are kept once)
       const page = await textPage(doc, font, `Fattura ${i + 1}`, i === 1 ? [842, 595] : [595, 842]);
       if (i === 2) page.setRotation(degrees(90));
-      const image = addImage(doc, { filter: 'DCTDecode', width: 2400, height: 3300, bytes: noise(900_000) });
-      place(page, 'Im0', image, 40, 40, 300, 412); // 300 × 412 points: 2400 px are 576 dpi there
+      const image = addImage(doc, { filter: 'DCTDecode', width: 1600, height: 2200, bytes: jpeg });
+      place(page, 'Im0', image, 40, 40, 300, 412); // 2200 px on 412 points: 384 ppi
     }
     const original = await doc.save();
-    const { encode } = fakeEncoder();
+    const memo = optimize.newMemo();
+    const limit = Math.round(original.length / 3);
+    const fit = await run(original, limit, encode, { memo });
+    assert.strictEqual(fit.kind, 'file');
+    assert.ok(fit.fits && fit.size <= limit, `fits: ${fit.size} <= ${limit}`);
+    assert.ok(fit.size < original.length);
+    assert.ok(fit.level >= 0 && fit.level < optimize.LADDER.length, `a colour level: ${fit.level}`);
+    assert.ok((await assertTextIntact(original, fit.bytes)) >= 4, 'content streams compared');
 
-    const fit = await optimize.optimizeToLimit(original, 1_000_000, encode, { allowOverLimit: false });
-    assert.strictEqual(fit.result.kind, 'file');
-    assert.ok(fit.result.fits && fit.result.size <= 1_000_000, `fits: ${fit.result.size}`);
-    assert.ok(fit.result.size < original.length);
-    const compared = await assertTextIntact(original, fit.result.bytes);
-    assert.ok(compared >= 4, 'content streams compared');
-    // The gentlest level that fits, not the floor
-    assert.ok(fit.result.reached.quality > optimize.IMAGE_LEVELS[optimize.IMAGE_FLOOR].quality, 'better than the floor');
-
-    // A limit under the smallest: nothing made, the minimum said
-    const blocked = await optimize.optimizeToLimit(original, 50_000, encode, { allowOverLimit: false, smallest: fit.smallest });
-    assert.strictEqual(blocked.result.kind, 'unreachable');
-    assert.ok(blocked.result.minBytes > 50_000 && blocked.result.minBytes < original.length);
-    // "Invia a …": exactly that smallest file
-    const allowed = await optimize.optimizeToLimit(original, 50_000, encode, { allowOverLimit: true, smallest: fit.smallest });
-    assert.strictEqual(allowed.result.size, blocked.result.minBytes);
-    assert.ok(allowed.result.size <= original.length);
-    await assertTextIntact(original, allowed.result.bytes);
-    // The floor: at least 100 dpi where the image is drawn (300 points = 4.17 inches)
-    const floorDpi = allowed.result.reached.dpi;
-    assert.ok(floorDpi >= 99 && floorDpi <= 110, `floor dpi ${floorDpi}`);
+    const blocked = await run(original, 5_000, encode, { memo });
+    assert.strictEqual(blocked.kind, 'unreachable');
+    assert.ok(blocked.minBytes > 5_000 && blocked.minBytes < original.length);
+    const allowed = await run(original, 5_000, encode, { memo, allowOverLimit: true });
+    assert.strictEqual(allowed.size, blocked.minBytes, '"Invia a…" sends exactly the minimum');
+    assert.ok(allowed.level >= optimize.LADDER.length, 'the minimum is the last step in grey');
+    await assertTextIntact(original, allowed.bytes);
   });
 
-  await test('shared image inside a Form XObject: once, at the size it is drawn', async () => {
+  await test('shared image inside a Form XObject: once, at the ppi it is drawn', async () => {
     const doc = await PDFDocument.create();
     const font = await doc.embedFont(StandardFonts.Helvetica);
-    const logo = addImage(doc, { filter: 'DCTDecode', width: 1500, height: 1500, bytes: noise(300_000) });
-    const formContent = Buffer.from('q 72 0 0 72 0 0 cm /Logo Do Q');
+    const logo = addImage(doc, { filter: 'DCTDecode', width: 900, height: 900, bytes: await photo(900, 900) });
     const form = doc.context.register(
-      PDFRawStream.of(doc.context.obj({ Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 72, 72], Resources: { XObject: { Logo: logo } } }), formContent),
+      PDFRawStream.of(doc.context.obj({ Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 72, 72], Resources: { XObject: { Logo: logo } } }), Buffer.from('q 72 0 0 72 0 0 cm /Logo Do Q')),
     );
     for (let i = 0; i < 10; i++) {
       const page = await textPage(doc, font, `Pagina ${i + 1}`);
@@ -172,23 +166,26 @@ async function test(name, run) {
       page.pushOperators(pushGraphicsState(), concatTransformationMatrix(1, 0, 0, 1, 450, 740), drawObject('Fm0'), popGraphicsState());
     }
     const original = await doc.save();
-    const analysis = await optimize.analyzePdf(original);
-    assert.strictEqual(analysis.candidates.length, 1, 'one image object');
-    const [logoCandidate] = analysis.candidates;
-    assert.ok(Math.abs(logoCandidate.placed.width - 72) < 0.01, `placed at 1 inch, not the page: ${logoCandidate.placed.width}`);
-    const { encode, calls } = fakeEncoder();
-    const built = await optimize.buildAtLevel(analysis, optimize.IMAGE_FLOOR, encode);
+    const analysis = await optimize.analyse(original);
+    const images = optimize.eligibleImages(analysis);
+    assert.strictEqual(images.length, 1, 'one image object');
+    assert.strictEqual(images[0].info.pages.size, 10, 'on 10 pages');
+    assert.ok(Math.abs(optimize.ppiOf(images[0].info) - 900) < 0.5, `900 px on 1 inch: ${optimize.ppiOf(images[0].info)}`);
+    const { encode: enc, calls } = counted();
+    const [p, q, r] = optimize.LADDER[7];
+    const built = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, enc);
     assert.strictEqual(calls.length, 1, 'encoded once for 10 pages');
-    assert.strictEqual(calls[0].outWidth, 100, '100 dpi on 1 inch');
-    await assertTextIntact(original, built.bytes);
+    assert.strictEqual(calls[0].outWidth, 100, '100 ppi on 1 inch');
+    await assertTextIntact(original, built);
   });
 
-  await test('Flate image with PNG predictor and soft mask: exact pixels, mask untouched', async () => {
+  await test('Flate image with PNG predictor and soft mask: exact pixels, mask resized with it', async () => {
     const width = 400, height = 300;
     const pixels = new Uint8Array(width * height * 3);
+    const grain = noise(width * height);
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 3;
-      pixels[i] = x & 255; pixels[i + 1] = y & 255; pixels[i + 2] = (x * y) & 255;
+      pixels[i] = x & 255; pixels[i + 1] = y & 255; pixels[i + 2] = grain[y * width + x];
     }
     // PNG filters: a different type on each row (None, Sub, Up, Average, Paeth)
     const rowBytes = width * 3;
@@ -215,62 +212,87 @@ async function test(name, run) {
     const doc = await PDFDocument.create();
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const page = await textPage(doc, font, 'Con trasparenza');
-    const maskBytes = zlib.deflateSync(Buffer.from(noise(width * height)));
-    const mask = addImage(doc, { filter: 'FlateDecode', width, height, bytes: maskBytes, colorSpace: 'DeviceGray' });
+    const mask = addImage(doc, { filter: 'FlateDecode', width, height, bytes: zlib.deflateSync(Buffer.from(noise(width * height))), colorSpace: 'DeviceGray' });
     const image = addImage(doc, {
       filter: 'FlateDecode', width, height, bytes: zlib.deflateSync(filtered),
       extra: { SMask: mask, DecodeParms: { Predictor: 15, Colors: 3, BitsPerComponent: 8, Columns: width } },
     });
-    place(page, 'Im0', image, 40, 40, 400, 300);
+    place(page, 'Im0', image, 40, 40, 200, 150); // 400 px on 200 points: 144 ppi
     const original = await doc.save();
-    const analysis = await optimize.analyzePdf(original);
-    assert.strictEqual(analysis.candidates.length, 1, 'the image, not its mask');
-    const decoded = optimize.rgbPixels(analysis.candidates[0], width, height);
+    const analysis = await optimize.analyse(original);
+    const images = optimize.eligibleImages(analysis);
+    assert.strictEqual(images.length, 1, 'the image (its mask is never drawn by itself)');
+    const decoded = optimize.flatePixels(images[0].info.stream, width, height, 3, true, width, height);
     assert.deepStrictEqual(Buffer.from(decoded), Buffer.from(pixels), 'predictor undone exactly');
 
-    const { encode } = fakeEncoder();
-    const built = await optimize.buildAtLevel(analysis, optimize.IMAGE_FLOOR, encode);
-    const after = await PDFDocument.load(built.bytes);
+    const [p, q, r] = optimize.LADDER[9]; // 90 ppi, then 85 %
+    const built = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, encode);
+    const after = await PDFDocument.load(built);
     const outImage = after.context.lookup(image);
     assert.strictEqual(outImage.dict.lookup(PDFName.of('Filter')), PDFName.of('DCTDecode'));
-    assert.ok(outImage.dict.get(PDFName.of('SMask')) !== undefined, 'still has its mask');
     assert.ok(!outImage.dict.has(PDFName.of('DecodeParms')));
-    const outMask = after.context.lookup(mask);
-    assert.deepStrictEqual(Buffer.from(outMask.contents), Buffer.from(maskBytes), 'mask byte-identical');
-    await assertTextIntact(original, built.bytes);
+    const outMask = after.context.lookup(outImage.dict.get(PDFName.of('SMask')));
+    assert.strictEqual(outMask.dict.lookup(PDFName.of('Width')).asNumber(), outImage.dict.lookup(PDFName.of('Width')).asNumber(), 'mask as wide as the image');
+    assert.strictEqual(outMask.dict.lookup(PDFName.of('Height')).asNumber(), outImage.dict.lookup(PDFName.of('Height')).asNumber());
+    assert.ok(outImage.dict.lookup(PDFName.of('Width')).asNumber() < width, 'resized');
+    await assertTextIntact(original, built);
   });
 
-  await test('filters and colours not handled: left as they are', async () => {
+  await test('CMYK JPEG to RGB; JBIG2, Decode arrays and tiny images left as they are', async () => {
     const doc = await PDFDocument.create();
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const page = await textPage(doc, font, 'Strani');
+    const cmyk = addImage(doc, { filter: 'DCTDecode', width: 1200, height: 1200, bytes: await photo(1200, 1200, { cmyk: true }), colorSpace: 'DeviceCMYK' });
     const jbig2 = addImage(doc, { filter: 'JBIG2Decode', width: 2000, height: 2000, bytes: noise(200_000), colorSpace: 'DeviceGray', bits: 1 });
-    const cmyk = addImage(doc, { filter: 'DCTDecode', width: 2000, height: 2000, bytes: noise(400_000), colorSpace: 'DeviceCMYK' });
-    const decode = addImage(doc, { filter: 'DCTDecode', width: 2000, height: 2000, bytes: noise(400_000), extra: { Decode: [1, 0, 1, 0, 1, 0] } });
-    place(page, 'Im0', jbig2, 0, 0, 200, 200);
-    place(page, 'Im1', cmyk, 200, 0, 200, 200);
+    const decode = addImage(doc, { filter: 'DCTDecode', width: 800, height: 800, bytes: await photo(800, 800), extra: { Decode: [1, 0, 1, 0, 1, 0] } });
+    const tiny = addImage(doc, { filter: 'DCTDecode', width: 40, height: 40, bytes: await photo(40, 40, { quality: 50 }) });
+    place(page, 'Im0', cmyk, 0, 0, 200, 200);
+    place(page, 'Im1', jbig2, 200, 0, 200, 200);
     place(page, 'Im2', decode, 400, 0, 100, 100);
+    place(page, 'Im3', tiny, 500, 0, 40, 40);
     const original = await doc.save();
-    const analysis = await optimize.analyzePdf(original);
-    assert.strictEqual(analysis.candidates.length, 0);
-    const { encode } = fakeEncoder();
-    const result = await optimize.optimizeToLimit(original, 100_000, encode, { allowOverLimit: false });
-    assert.strictEqual(result.result.kind, 'unreachable');
-    assert.strictEqual(result.result.nothingToSave, true);
+    const analysis = await optimize.analyse(original);
+    const images = optimize.eligibleImages(analysis);
+    assert.deepStrictEqual(images.map((i) => i.info.ref.tag), [cmyk.tag], 'only the CMYK JPEG');
+    const [p, q, r] = optimize.LADDER[7];
+    const built = await optimize.build(analysis, images, { ppi: p, quality: q, rel: r, gray: false }, encode);
+    const after = await PDFDocument.load(built);
+    assert.strictEqual(after.context.lookup(cmyk).dict.lookup(PDFName.of('ColorSpace')), PDFName.of('DeviceRGB'));
+    for (const ref of [jbig2, decode, tiny]) {
+      assert.deepStrictEqual(Buffer.from(after.context.lookup(ref).contents), Buffer.from(analysis.doc.context.lookup(ref).contents), `${ref} untouched`);
+    }
   });
 
-  await test('an encrypted PDF is refused (the original goes)', async () => {
+  await test('image-only page at low ppi: the scan warning', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([595, 842]);
+    const scan = addImage(doc, { filter: 'DCTDecode', width: 1240, height: 1754, bytes: await photo(1240, 1754) }); // 150 ppi on A4
+    place(page, 'Im0', scan, 0, 0, 595, 842);
+    const original = await doc.save();
+    const result = await run(original, 20_000, encode, { allowOverLimit: true });
+    assert.strictEqual(result.kind, 'file');
+    assert.ok(result.scanPpi !== null && result.scanPpi < optimize.READABLE_SCAN_PPI, `scan at ${result.scanPpi} ppi`);
+  });
+
+  await test('an encrypted PDF is refused', async () => {
     const doc = await PDFDocument.create();
     doc.addPage();
     const bytes = await doc.save({ useObjectStreams: false });
-    // A trailer with /Encrypt is enough for pdf-lib to refuse it
     const plain = Buffer.from(bytes).toString('latin1');
     assert.ok(plain.includes('trailer\n<<'));
     const text = plain.replace('trailer\n<<', 'trailer\n<<\n/Encrypt << /Filter /Standard >>');
-    await assert.rejects(optimize.analyzePdf(Buffer.from(text, 'latin1')));
+    await assert.rejects(optimize.lossless(new Uint8Array(Buffer.from(text, 'latin1'))));
   });
 
   console.log(results.join('\n'));
   if (process.exitCode) console.log('\n✗ pdf optimize: failures');
   else console.log(`\n✓ pdf optimize: ${results.length} tests`);
+
+  // The reference file, when it is there
+  const reference = path.join(ROOT, 'riferimento', 'won.pdf');
+  if (fs.existsSync(reference) && !process.exitCode) {
+    console.log('');
+    const { status } = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'pdf-reference.js'), reference], { stdio: 'inherit' });
+    if (status) process.exitCode = status;
+  }
 })();

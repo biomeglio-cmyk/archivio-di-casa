@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Para continuar legível, o arquivo tem {{size}} (limite escolhido: {{limit}}).",
     "tooBigText": "Com o texto intacto, o arquivo não pode ficar abaixo de {{size}} (limite escolhido: {{limit}}).",
-    "lowPpi": "Textos pequenos podem ficar ilegíveis."
+    "lowPpi": "Textos pequenos podem ficar ilegíveis.",
+    "scanPpi": "Algumas páginas são só imagem (provavelmente digitalizações) e agora estão com cerca de {{ppi}} ppi: confira se o texto pequeno continua legível."
   },
   "sendPreferences": {
     "original": "Original"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Este documento não pode ficar abaixo de {{size}} com o texto intacto.",
         "nothingToSave": "Este PDF não tem imagens para deixar mais leves: não pode ficar abaixo de {{size}}, o tamanho do original.",
-        "notReducible": "Este PDF não pode ficar mais leve (talvez esteja protegido ou danificado): tem {{size}}.",
+        "notReducible": "Este PDF não pode ser reduzido com segurança (talvez esteja protegido ou danificado): fica o original, {{size}}.",
         "legible": "Este documento não pode ficar abaixo de {{size}} e continuar legível."
       },
       "sendAt": "Enviar com {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Um único PDF: os documentos um após o outro, com frente e verso de documentos e cartões na mesma página.",
     "quality": {
+      "high": "Alta qualidade",
       "good": "Boa qualidade",
       "medium": "Qualidade média",
       "low": "Baixa qualidade",
+      "reduced": "Qualidade reduzida: confira se continua legível",
       "original": "Qualidade original"
     },
     "skipped_one": "{{count}} documento sem fotos não foi incluído (ainda não é possível juntar PDFs importados).",

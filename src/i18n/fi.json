@@ -1164,7 +1164,8 @@
   "sendCompression": {
     "tooBig": "Jotta tiedosto pysyy luettavana, se on {{size}} (valittu raja: {{limit}}).",
     "tooBigText": "Kun teksti säilyy ennallaan, tiedosto ei voi olla alle {{size}} (valittu raja: {{limit}}).",
-    "lowPpi": "Pieni teksti ei ehkä ole luettavaa."
+    "lowPpi": "Pieni teksti ei ehkä ole luettavaa.",
+    "scanPpi": "Osa sivuista on pelkkää kuvaa (luultavasti skannauksia) ja nyt noin {{ppi}} ppi: tarkista, että pieni teksti on yhä luettavissa."
   },
   "sendPreferences": {
     "original": "Alkuperäinen"
@@ -1238,7 +1239,7 @@
       "reason": {
         "text": "Tämä asiakirja ei voi olla alle {{size}}, kun teksti säilyy ennallaan.",
         "nothingToSave": "Tässä PDF:ssä ei ole kevennettäviä kuvia: se ei voi olla alle {{size}}, alkuperäisen koko.",
-        "notReducible": "Tätä PDF:ää ei voi keventää (se voi olla suojattu tai vioittunut): se on {{size}}.",
+        "notReducible": "Tätä PDF:ää ei voi pienentää turvallisesti (se voi olla suojattu tai vioittunut): alkuperäinen säilyy, {{size}}.",
         "legible": "Tämä asiakirja ei voi olla alle {{size}} ja pysyä luettavana."
       },
       "sendAt": "Lähetä {{size}}",
@@ -1246,9 +1247,11 @@
     },
     "severalInfo": "Yksi PDF: asiakirjat peräkkäin, henkilöpapereiden ja korttien etu- ja takapuoli samalla sivulla.",
     "quality": {
+      "high": "Korkea laatu",
       "good": "Hyvä laatu",
       "medium": "Keskitasoinen laatu",
       "low": "Matala laatu",
+      "reduced": "Heikennetty laatu: tarkista, että se on luettavissa",
       "original": "Alkuperäinen laatu"
     },
     "skipped_one": "{{count}} asiakirja ilman kuvia jää pois (tuotuja PDF:iä ei voi vielä yhdistää).",

@@ -242,8 +242,19 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
   // One image of a PDF made lighter (the size limit of the send sheet), sent in parts
   // like a PDF (__begin, __chunk): kind 'jpeg' = the JPEG of the image as it is in the PDF,
   // decoded here; kind 'rgb' = its pixels, 3 bytes each, already at the output size. Drawn at
-  // outWidth × outHeight and answered as a JPEG of that quality, bound to id and job like a page.
-  function sendJpeg(id, job, canvas, quality) {
+  // outWidth × outHeight and answered, bound to id and job like a page: mode 'jpeg' a JPEG of that
+  // quality, 'grayjpeg' the same without colour, 'mask' the raw grey pixels (1 byte each, base64)
+  // of a soft mask.
+  function sendJpeg(id, job, canvas, quality, mode) {
+    if (mode === 'mask') return sendMask(id, job, canvas);
+    if (mode === 'grayjpeg') {
+      var gc = canvas.getContext('2d');
+      // Keeps the light of every pixel and drops its colour
+      gc.globalCompositeOperation = 'saturation';
+      gc.fillStyle = '#808080';
+      gc.fillRect(0, 0, canvas.width, canvas.height);
+      gc.globalCompositeOperation = 'source-over';
+    }
     var url = canvas.toDataURL('image/jpeg', quality);
     var size = { width: canvas.width, height: canvas.height };
     canvas.width = 0;
@@ -257,6 +268,31 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
       data = '';
     }
     send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height });
+  }
+  function sendMask(id, job, canvas) {
+    var w = canvas.width;
+    var h = canvas.height;
+    var rgba = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+    canvas.width = 0;
+    canvas.height = 0;
+    var binary = '';
+    var chunk = [];
+    for (var i = 0; i < rgba.length; i += 4) {
+      chunk.push(rgba[i]);
+      if (chunk.length === 8192) {
+        binary += String.fromCharCode.apply(null, chunk);
+        chunk = [];
+      }
+    }
+    if (chunk.length) binary += String.fromCharCode.apply(null, chunk);
+    var data = btoa(binary);
+    if (options.partSize) {
+      for (var start = 0; start < data.length; start += options.partSize) {
+        send({ type: 'pagePart', id: id, job: job, data: data.slice(start, start + options.partSize) });
+      }
+      data = '';
+    }
+    send({ type: 'page', id: id, job: job, data: data, width: w, height: h });
   }
   // Large reductions in halves first: one big step loses detail on some WebViews
   function drawScaled(source, width, height, outWidth, outHeight) {
@@ -288,7 +324,7 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
     if (current !== source) current.width = 0;
     return canvas;
   }
-  window.__image = function (id, job, kind, width, height, outWidth, outHeight, quality, length) {
+  window.__image = function (id, job, kind, width, height, outWidth, outHeight, quality, length, mode) {
     var base64 = (parts[id] || []).join('');
     delete parts[id];
     try {
@@ -300,7 +336,7 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
             if (image.naturalWidth !== width || image.naturalHeight !== height) {
               throw new Error('image is ' + image.naturalWidth + 'x' + image.naturalHeight + ', not ' + width + 'x' + height);
             }
-            sendJpeg(id, job, drawScaled(image, width, height, outWidth, outHeight), quality);
+            sendJpeg(id, job, drawScaled(image, width, height, outWidth, outHeight), quality, mode);
           } catch (error) {
             renderFailed(id, job, error);
           }
@@ -327,7 +363,7 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
         out[j + 3] = 255;
       }
       context.putImageData(pixels, 0, 0);
-      sendJpeg(id, job, canvas, quality);
+      sendJpeg(id, job, canvas, quality, mode);
     } catch (error) {
       renderFailed(id, job, error);
     }

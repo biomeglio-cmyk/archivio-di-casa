@@ -88,10 +88,23 @@ function isFrontBack(format: PrintFormat, faces: Face[]): boolean {
   return format === 'card' && faces.length === 2;
 }
 
-function outputFolder(): Directory {
-  const directory = new Directory(Paths.cache, OUTPUT_FOLDER);
-  if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
-  return directory;
+// Each preparation writes into a folder of its own, Paths.cache/invio/<n>/ (the readable names
+// stay): a run replaced by another option or by Interrompi can never overwrite the file the sheet
+// now offers. Starting a run removes the folders of the earlier ones (their files are no longer
+// offered), so copies of documents don't pile up in the cache.
+let runs = 0;
+function runFolder(): Directory {
+  const root = new Directory(Paths.cache, OUTPUT_FOLDER);
+  if (!root.exists) root.create({ intermediates: true, idempotent: true });
+  const name = `${Date.now().toString(36)}-${++runs}`;
+  try {
+    for (const entry of root.list()) if (entry instanceof Directory) entry.delete();
+  } catch {
+    // the cache is cleared by the system anyway
+  }
+  const folder = new Directory(root, name);
+  folder.create({ intermediates: true, idempotent: true });
+  return folder;
 }
 
 // A file that would be offered but is missing, empty or not what was made: never sent
@@ -112,29 +125,43 @@ function checkedSize(uri: string, expected?: number): number {
   return size;
 }
 
-// Copies a result into Paths.cache/invio/ with its readable name (replacing an older copy)
-async function toOutput(uri: string, name: string): Promise<PreparedFile> {
-  const target = new File(outputFolder(), name);
-  if (target.exists) target.delete();
-  await new File(uri).copy(target);
-  return { uri: target.uri, name, bytes: checkedSize(target.uri, fileBytes(uri)) };
-}
+// Where one preparation puts its files: copy, write and write a PDF, each checked on disk. Nothing
+// is written any more once the run was stopped (another option, Interrompi, the sheet closed).
+type Output = {
+  copy: (uri: string, name: string) => Promise<PreparedFile>;
+  write: (bytes: Uint8Array, name: string) => Promise<PreparedFile>;
+  pdf: (bytes: Uint8Array, name: string, pages: number) => Promise<PreparedFile>;
+};
 
-// Writes bytes into Paths.cache/invio/ with a readable name. write() is asynchronous: its size is
-// read only once it has finished (before, the file is empty or missing: "0 B")
-async function writeOutput(bytes: Uint8Array, name: string): Promise<PreparedFile> {
-  const target = new File(outputFolder(), name);
-  if (target.exists) target.delete();
-  await target.write(bytes);
-  return { uri: target.uri, name, bytes: checkedSize(target.uri, bytes.length) };
-}
-
-// A PDF about to be offered: read back from disk, it must open with its pages
-async function writePdf(bytes: Uint8Array, name: string, pages: number): Promise<PreparedFile> {
-  const file = await writeOutput(bytes, name);
-  const back = await new File(file.uri).bytes();
-  if (back.length !== bytes.length || !(await validate(back, pages))) throw new UnsafeOutput(`${name} does not open with ${pages} pages`);
-  return file;
+function outputOf(signal: AbortSignal | undefined): Output {
+  const folder = runFolder();
+  const target = (name: string) => {
+    if (signal?.aborted) throw new ReduceCancelled();
+    const file = new File(folder, name);
+    if (file.exists) file.delete();
+    return file;
+  };
+  // write() is asynchronous: the size is read only once it has finished (before: "0 B")
+  const write = async (bytes: Uint8Array, name: string): Promise<PreparedFile> => {
+    const file = target(name);
+    await file.write(bytes);
+    return { uri: file.uri, name, bytes: checkedSize(file.uri, bytes.length) };
+  };
+  return {
+    copy: async (uri, name) => {
+      const file = target(name);
+      await new File(uri).copy(file);
+      return { uri: file.uri, name, bytes: checkedSize(file.uri, fileBytes(uri)) };
+    },
+    write,
+    // A PDF about to be offered: read back from disk, it must open with its pages
+    pdf: async (bytes, name, pages) => {
+      const file = await write(bytes, name);
+      const back = await new File(file.uri).bytes();
+      if (back.length !== bytes.length || !(await validate(back, pages))) throw new UnsafeOutput(`${name} does not open with ${pages} pages`);
+      return file;
+    },
+  };
 }
 
 function fileBytes(uri: string): number {
@@ -212,7 +239,8 @@ export async function prepareSend(
   composer: Composer | null,
 ): Promise<PreparedSend> {
   const importedPdf = docs.length === 1 ? docs[0].files.find((f) => f.kind === 'pdf') : undefined;
-  if (importedPdf) return prepareImportedPdf(importedPdf, options, baseName);
+  const out = outputOf(options.signal);
+  if (importedPdf) return prepareImportedPdf(importedPdf, options, baseName, out);
 
   const prepared = await Promise.all(
     docs.map(async (doc) => ({ faces: await facesOf(doc), format: printFormatFor(doc.category) })),
@@ -230,12 +258,12 @@ export async function prepareSend(
     const pages = await photoPages(withFaces, together);
     const source = await buildPhotoPdf(pages);
     const name = `${baseName}.pdf`;
-    if (limit === null) return single(await writePdf(source, name, pages.length), pages.length, 'original', []);
+    if (limit === null) return single(await out.pdf(source, name, pages.length), pages.length, 'original', []);
     const applied = await reduce(source, key, limit, options, 'photos');
     if (applied.kind === 'blocked') return applied.prepared;
     let file: PreparedFile;
     try {
-      file = await writePdf(applied.bytes ?? source, name, pages.length);
+      file = await out.pdf(applied.bytes ?? source, name, pages.length);
     } catch (error) {
       if (!(error instanceof UnsafeOutput)) throw error;
       console.warn(`[send] ${error.message}`);
@@ -261,7 +289,7 @@ export async function prepareSend(
 
   if (limit === null) {
     const files: PreparedFile[] = [];
-    for (const [index, uri] of uris.entries()) files.push(await toOutput(uri, names[index])); // as they are
+    for (const [index, uri] of uris.entries()) files.push(await out.copy(uri, names[index])); // as they are
     return { files, pages: null, bytes: files.reduce((sum, f) => sum + f.bytes, 0), quality: 'original', warnings: [] };
   }
 
@@ -278,7 +306,7 @@ export async function prepareSend(
   const jpegs = await jpegsOfPages(applied.bytes ?? source);
   const files: PreparedFile[] = [];
   try {
-    for (const [index, jpeg] of jpegs.entries()) files.push(await writeOutput(jpeg, names[index]));
+    for (const [index, jpeg] of jpegs.entries()) files.push(await out.write(jpeg, names[index]));
   } catch (error) {
     if (!(error instanceof UnsafeOutput)) throw error;
     console.warn(`[send] ${error.message}`);
@@ -296,12 +324,12 @@ export async function prepareSend(
 
 // ---- Imported PDF ----
 
-async function prepareImportedPdf(file: DocumentFile, options: SendOptions, baseName: string): Promise<PreparedSend> {
+async function prepareImportedPdf(file: DocumentFile, options: SendOptions, baseName: string, out: Output): Promise<PreparedSend> {
   const source = resolveDocumentFile(file.path).uri;
   const name = `${baseName}.pdf`;
   const originalBytes = fileBytes(source);
   const original = async (outcome: PdfOutcome, extra: Partial<PreparedSend> = {}): Promise<PreparedSend> => {
-    const output = await toOutput(source, name);
+    const output = await out.copy(source, name);
     return { files: [output], pages: file.pageCount, bytes: output.bytes, quality: 'original', warnings: [], pdf: { outcome, originalBytes }, ...extra };
   };
 
@@ -321,7 +349,7 @@ async function prepareImportedPdf(file: DocumentFile, options: SendOptions, base
   let output: PreparedFile;
   try {
     const pages = (await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount();
-    output = await writePdf(applied.bytes, name, pages);
+    output = await out.pdf(applied.bytes, name, pages);
   } catch (error) {
     if (!(error instanceof UnsafeOutput)) throw error;
     console.warn(`[send] ${error.message}`);

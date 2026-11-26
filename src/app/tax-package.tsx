@@ -65,8 +65,8 @@ export default function TaxPackageScreen() {
         signal: stop.signal,
         onProgress: (text) => !stop.signal.aborted && setProgress(text),
       });
-      setProgress(null);
       if (stop.signal.aborted) return; // Interrompi while the package was being built
+      setProgress(null);
       // Over the limit even at the smallest: nothing is sent without asking
       if (result.unreachable.length > 0 && limitBytes !== null) {
         if (await confirmOverLimit(result.unreachable, limitBytes)) return prepare(true);
@@ -90,8 +90,8 @@ export default function TaxPackageScreen() {
       ].filter(Boolean);
       await deliver(result.files, label, [pdfs, ...notes].join('\n\n'));
     } catch (error) {
+      if (stop.signal.aborted || error instanceof ReduceCancelled) return; // Interrompi (a new run may be on)
       setProgress(null);
-      if (error instanceof ReduceCancelled) return; // Interrompi
       Alert.alert(t('taxPackage.alerts.prepareFailed'), error instanceof Error ? error.message : String(error));
     }
   }
@@ -121,7 +121,13 @@ export default function TaxPackageScreen() {
     if (files.length === 1) {
       Alert.alert(t('taxPackage.alerts.ready'), summary, [
         { text: t('common.cancel'), style: 'cancel' },
-        { text: t('common.share'), onPress: () => void shareFiles(files, label) },
+        {
+          text: t('common.share'),
+          onPress: () =>
+            void shareFiles(files, label).catch((error: unknown) =>
+              Alert.alert(t('taxPackage.alerts.sendFailed'), error instanceof Error ? error.message : String(error)),
+            ),
+        },
       ]);
       return;
     }
@@ -202,7 +208,13 @@ export default function TaxPackageScreen() {
               <ActivityIndicator />
               <ThemedText themeColor="textSecondary">{progress}</ThemedText>
             </WhiteCard>
-            <SecondaryButton label={t('send.pdfReduce.stop')} onPress={() => stopRef.current?.abort()} />
+            <SecondaryButton
+              label={t('send.pdfReduce.stop')}
+              onPress={() => {
+                stopRef.current?.abort();
+                setProgress(null); // at once: the build stops at its next document
+              }}
+            />
           </>
         ) : (
           <PrimaryButton

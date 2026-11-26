@@ -135,7 +135,7 @@ function progressText(progress: ReduceProgress): string {
 export async function buildTaxPackage(items: TaxItem[], title: string, options: TaxBuildOptions): Promise<TaxPackage> {
   const { limitBytes } = options;
   options.onProgress?.(t('taxPackageBuilder.progressFirst'));
-  const built = await buildPdf(items, title);
+  const built = await buildPdf(items, title, options.signal);
   let main = built.bytes;
   let quality: PdfQuality = 'original';
   const warnings: string[] = [];
@@ -196,7 +196,7 @@ export async function buildTaxPackage(items: TaxItem[], title: string, options: 
 
 // The whole package at full quality: photos as they are stored (re-encoded only when not an
 // upright JPEG), imported PDFs with their pages copied as they are
-async function buildPdf(items: TaxItem[], title: string): Promise<{ bytes: Uint8Array; pages: number; sentApart: Set<number> }> {
+async function buildPdf(items: TaxItem[], title: string, signal?: AbortSignal): Promise<{ bytes: Uint8Array; pages: number; sentApart: Set<number> }> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
   pdf.setCreator('Sottomano');
@@ -209,6 +209,7 @@ async function buildPdf(items: TaxItem[], title: string): Promise<{ bytes: Uint8
 
   for (const item of items) {
     await breathe(); // pdf-lib works on the JS thread: let the interface update between documents
+    if (signal?.aborted) throw new ReduceCancelled(); // Interrompi
     const first = indexPages + pdf.getPageCount() + 1;
     const format = printFormatFor(item.document.category);
 

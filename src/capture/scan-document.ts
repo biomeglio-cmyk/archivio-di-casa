@@ -50,19 +50,30 @@ function showTipOnce(kind: keyof typeof TIPS): Promise<void> {
   });
 }
 
+let scanning = false; // a scanner is open (or opening)
+
 // `tip`: 'document' (multi-page), 'card' (true colors) or false (none)
 export async function scanDocument({
   tip = 'document',
   quality = PAGE_QUALITY,
 }: { tip?: keyof typeof TIPS | false; quality?: number } = {}): Promise<ScanResult> {
   if (!isScannerAvailable()) return 'unavailable';
-  if (tip) await showTipOnce(tip);
+  // One scan at a time: a second tap (Scansiona, Tessera, Menu) while the scanner is opening did
+  // reach iOS, which refuses it ("already in progress"); taken as 'unavailable', it replaced the
+  // screen with the app camera, closing the scanner without an answer, and the native side then
+  // refused every scan until the app was restarted. The second tap now does nothing.
+  if (scanning) return 'cancelled';
+  scanning = true;
   try {
+    if (tip) await showTipOnce(tip);
     const result = await CameraView.scanDocumentAsync({ quality });
     if (!result || result.pages.length === 0) return 'cancelled';
     return { pages: result.pages };
-  } catch {
+  } catch (error) {
+    if (String(error).includes('already in progress')) return 'cancelled';
     // On iOS a missing scanner throws instead of returning null: the camera takes over
     return 'unavailable';
+  } finally {
+    scanning = false;
   }
 }

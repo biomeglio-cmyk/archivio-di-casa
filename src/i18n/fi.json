@@ -1162,7 +1162,8 @@
     "fileNotFound": "Tiedostoa ei löydy puhelimesta."
   },
   "sendCompression": {
-    "tooBig": "Se ylittää rajan suurimmallakin pakkauksella: harkitse jakamista useaan tiedostoon.",
+    "tooBig": "Jotta tiedosto pysyy luettavana, se on {{size}} (valittu raja: {{limit}}).",
+    "overLimit": "Tiedosto on {{size}}, enemmän kuin valittu raja ({{limit}}).",
     "lowPpi": "Pieni teksti ei ehkä ole luettavaa."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Enimmäiskoko",
     "pdfAsIs": "PDF lähetetään sellaisenaan.",
     "pdfReduce": {
+      "estimating": "Arvioidaan kokoa…",
       "progress": "Sivu {{page}}/{{pages}}…",
+      "correcting": "Toinen kierros: sivu {{page}}/{{pages}}…",
       "stop": "Keskeytä",
       "stopHint": "Lähettää alkuperäisen PDF:n",
       "underLimit": "PDF on jo {{size}}, alle {{limit}}: alkuperäinen lähetetään pienentämättä.",
       "result": "Tulos: {{size}} (alkuperäinen {{original}}).",
       "textAsImage": "Pienennetyssä versiossa teksti muuttuu kuvaksi: sitä ei voi enää valita eikä hakea.",
-      "notReducible": "Tätä PDF:ää ei voi pienentää (se voi olla suojattu tai vioittunut): alkuperäinen lähetetään, {{size}}.",
-      "tooBig": "Edes heikoimmalla laadulla se ei mahdu rajaan: pienin tiedosto lähetetään, {{size}}."
+      "notReducible": "Tätä PDF:ää ei voi pienentää (se voi olla suojattu tai vioittunut): alkuperäinen lähetetään, {{size}}."
     },
     "severalInfo": "Yksi PDF: asiakirjat peräkkäin, henkilöpapereiden ja korttien etu- ja takapuoli samalla sivulla.",
     "quality": {
-      "high": "Korkea laatu",
       "good": "Hyvä laatu",
+      "medium": "Keskitasoinen laatu",
       "low": "Matala laatu",
-      "minimum": "Alin laatu",
       "original": "Alkuperäinen laatu"
     },
     "skipped_one": "{{count}} asiakirja ilman kuvia jää pois (tuotuja PDF:iä ei voi vielä yhdistää).",

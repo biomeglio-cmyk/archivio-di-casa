@@ -199,13 +199,41 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
     if (options.maxSide && side > options.maxSide) scale *= options.maxSide / side;
     return scale;
   }
+  // Real colour on the page: more than 0.3 % of a small copy of it clearly coloured (the grey
+  // edges of black letters are not colour)
+  function hasColour(canvas) {
+    var w = Math.min(160, canvas.width);
+    var h = Math.max(1, Math.round((canvas.height * w) / canvas.width));
+    var small = document.createElement('canvas');
+    small.width = w;
+    small.height = h;
+    var c = small.getContext('2d');
+    if (!c) return true;
+    c.drawImage(canvas, 0, 0, w, h);
+    var pixels;
+    try {
+      pixels = c.getImageData(0, 0, w, h).data;
+    } catch (error) {
+      return true;
+    }
+    var coloured = 0;
+    for (var i = 0; i < pixels.length; i += 4) {
+      var r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 48) coloured++;
+    }
+    small.width = 0;
+    small.height = 0;
+    return coloured / (w * h) > 0.003;
+  }
   function renderFailed(id, job, error) {
     log('error', ['render failed', error]);
     send({ type: 'renderError', id: id, job: job, message: reasonOf(error) });
   }
   // width > 0: the page drawn that many pixels wide; scale > 0 instead: scale × the size of the
   // page in points (for the reduced PDFs of the send sheet). The caps of the phone apply to both.
-  window.__render = function (id, job, pageNumber, width, quality, scale) {
+  // autoGray: a page with no real colour (black text on white) is saved in shades of grey, which
+  // costs fewer bytes for the same sharpness; a page with colour keeps it.
+  window.__render = function (id, job, pageNumber, width, quality, scale, autoGray) {
     var doc = docs[id];
     if (!doc) return renderFailed(id, job, 'document not open');
     doc.getPage(pageNumber).then(function (page) {
@@ -220,6 +248,14 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
       context.fillStyle = '#FFFFFF';
       context.fillRect(0, 0, canvas.width, canvas.height);
       return page.render({ canvasContext: context, canvas: canvas, viewport: viewport }).promise.then(function () {
+        var gray = autoGray ? !hasColour(canvas) : false;
+        if (gray) {
+          // Keeps the light of every pixel and drops its colour
+          context.globalCompositeOperation = 'saturation';
+          context.fillStyle = '#808080';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.globalCompositeOperation = 'source-over';
+        }
         var url = canvas.toDataURL('image/jpeg', quality);
         var size = { width: canvas.width, height: canvas.height };
         page.cleanup();
@@ -235,7 +271,7 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
           }
           data = '';
         }
-        send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height, points: [base.width, base.height] });
+        send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height, points: [base.width, base.height], gray: gray });
       });
     }).catch(function (error) {
       renderFailed(id, job, error);

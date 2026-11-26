@@ -35,6 +35,7 @@ import {
   type SendPreferences,
   type SizeLimit,
 } from '@/send/send-preferences';
+import { useIconRow } from '@/components/icon-row';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 
@@ -326,6 +327,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
         selectedIndex={SIZE_LIMITS.indexOf(limit)}
         onChange={(index) => (importedPdf ? setPdfLimit(SIZE_LIMITS[index].key) : update({ limit: SIZE_LIMITS[index].key }))}
       />
+      {prepared && limit.bytes !== null && <QualityRow quality={prepared.quality} />}
       {importedPdf && (
         <ImportedPdfInfo
           prepared={prepared}
@@ -354,7 +356,6 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
               <Text style={styles.small}>{formatBytes(file.bytes)}</Text>
             </View>
           ))}
-          <Text style={styles.small}>{t(`send.quality.${prepared.quality}`)}</Text>
         </View>
       )}
 
@@ -384,6 +385,29 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   );
 }
 
+// The quality the chosen limit reaches, before sending: words and a sign of their own (never the
+// colour alone)
+const QUALITY_SYMBOL: Record<PreparedSend['quality'], SFSymbol> = {
+  original: 'checkmark.seal',
+  good: 'checkmark.circle',
+  medium: 'circle.lefthalf.filled',
+  low: 'exclamationmark.triangle',
+};
+
+function QualityRow({ quality }: { quality: PreparedSend['quality'] }) {
+  const theme = useTheme();
+  const { t } = useI18n();
+  const styles = useThemedStyles(makeStyles);
+  const iconRow = useIconRow();
+  const text = t(`send.quality.${quality}`);
+  return (
+    <View style={[styles.qualityRow, iconRow.row]} accessible accessibilityLabel={text}>
+      <Icon name={QUALITY_SYMBOL[quality]} tintColor={theme.indigo} size={18} />
+      <Text style={[styles.qualityText, iconRow.text]}>{text}</Text>
+    </View>
+  );
+}
+
 // Under "Peso massimo" for an imported PDF: what will go, or the progress of the reduction with
 // Interrompi (back to the original)
 function ImportedPdfInfo({ prepared, limitLabel, reducing, onStop }: {
@@ -395,7 +419,13 @@ function ImportedPdfInfo({ prepared, limitLabel, reducing, onStop }: {
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
   if (reducing) {
-    const text = t('send.pdfReduce.progress', { page: reducing.page, pages: reducing.pages });
+    const text =
+      reducing.phase === 'estimate'
+        ? t('send.pdfReduce.estimating')
+        : t(reducing.phase === 'pages' ? 'send.pdfReduce.progress' : 'send.pdfReduce.correcting', {
+            page: reducing.page,
+            pages: reducing.pages,
+          });
     return (
       <View style={styles.reduceBox}>
         <View style={styles.metaRow} accessible accessibilityLabel={text} accessibilityState={{ busy: true }}>
@@ -610,6 +640,20 @@ const makeStyles = (c: Palette) =>
     lineHeight: 18,
     fontFamily: FONTS.regular,
     color: c.textSecondary,
+  },
+  qualityRow: {
+    marginTop: 10,
+    marginHorizontal: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  qualityText: {
+    flexShrink: 1,
+    fontSize: 14,
+    lineHeight: 19,
+    fontFamily: FONTS.medium,
+    color: c.text,
   },
   reduceBox: {
     marginTop: 10,

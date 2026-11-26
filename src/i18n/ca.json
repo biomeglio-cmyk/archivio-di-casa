@@ -1162,7 +1162,8 @@
     "fileNotFound": "No es troba el fitxer al telèfon."
   },
   "sendCompression": {
-    "tooBig": "Fins i tot amb la compressió màxima supera el límit: planteja’t dividir-lo en diversos fitxers.",
+    "tooBig": "Per continuar sent llegible, el fitxer pesa {{size}} (límit triat: {{limit}}).",
+    "overLimit": "El fitxer pesa {{size}}, més que el límit triat ({{limit}}).",
     "lowPpi": "Potser el text petit no es llegirà bé."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Mida màxima",
     "pdfAsIs": "El PDF s’envia tal com és.",
     "pdfReduce": {
+      "estimating": "Calculant el pes…",
       "progress": "Pàgina {{page}} de {{pages}}…",
+      "correcting": "Segona passada: pàgina {{page}} de {{pages}}…",
       "stop": "Atura",
       "stopHint": "Envia el PDF original",
       "underLimit": "El PDF ja pesa {{size}}, menys de {{limit}}: s’envia l’original, sense reduir-lo.",
       "result": "Resultat: {{size}} (l’original pesa {{original}}).",
       "textAsImage": "A la versió reduïda el text es converteix en una imatge: ja no es pot seleccionar ni cercar.",
-      "notReducible": "Aquest PDF no es pot reduir (potser està protegit o malmès): s’envia l’original, {{size}}.",
-      "tooBig": "Ni amb la qualitat més baixa no baixa del límit: s’envia el fitxer més petit, {{size}}."
+      "notReducible": "Aquest PDF no es pot reduir (potser està protegit o malmès): s’envia l’original, {{size}}."
     },
     "severalInfo": "Un sol PDF: els documents l’un darrere l’altre, amb l’anvers i el revers dels DNI i de les targetes a la mateixa pàgina.",
     "quality": {
-      "high": "Qualitat alta",
       "good": "Qualitat bona",
+      "medium": "Qualitat mitjana",
       "low": "Qualitat baixa",
-      "minimum": "Qualitat mínima",
       "original": "Qualitat original"
     },
     "skipped_one": "{{count}} document sense fotos no s’inclou (encara no es poden unir els PDF importats).",

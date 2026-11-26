@@ -1276,7 +1276,8 @@
     "fileNotFound": "Nie znaleziono pliku na telefonie."
   },
   "sendCompression": {
-    "tooBig": "Nawet przy maksymalnej kompresji przekracza limit: rozważ podzielenie go na kilka plików.",
+    "tooBig": "Aby pozostał czytelny, plik ma {{size}} (wybrany limit: {{limit}}).",
+    "overLimit": "Plik ma {{size}}, więcej niż wybrany limit ({{limit}}).",
     "lowPpi": "Drobny tekst może być nieczytelny."
   },
   "sendPreferences": {
@@ -1337,21 +1338,21 @@
     "maxSize": "Maksymalny rozmiar",
     "pdfAsIs": "PDF zostanie wysłany bez zmian.",
     "pdfReduce": {
+      "estimating": "Szacowanie rozmiaru…",
       "progress": "Strona {{page}} z {{pages}}…",
+      "correcting": "Drugie przejście: strona {{page}} z {{pages}}…",
       "stop": "Przerwij",
       "stopHint": "Wysyła oryginalny PDF",
       "underLimit": "PDF ma już {{size}}, mniej niż {{limit}}: wysyłany jest oryginał, bez zmniejszania.",
       "result": "Wynik: {{size}} (oryginał: {{original}}).",
       "textAsImage": "W zmniejszonej wersji tekst staje się obrazem: nie można go już zaznaczać ani wyszukiwać.",
-      "notReducible": "Tego PDF nie da się zmniejszyć (może jest chroniony lub uszkodzony): wysyłany jest oryginał, {{size}}.",
-      "tooBig": "Nawet przy najniższej jakości nie mieści się w limicie: wysyłany jest najmniejszy plik, {{size}}."
+      "notReducible": "Tego PDF nie da się zmniejszyć (może jest chroniony lub uszkodzony): wysyłany jest oryginał, {{size}}."
     },
     "severalInfo": "Jeden PDF: dokumenty jeden po drugim, z przodem i tyłem dowodów i kart na tej samej stronie.",
     "quality": {
-      "high": "Wysoka jakość",
       "good": "Dobra jakość",
+      "medium": "Średnia jakość",
       "low": "Niska jakość",
-      "minimum": "Minimalna jakość",
       "original": "Oryginalna jakość"
     },
     "skipped_one": "{{count}} dokument bez zdjęć nie został dołączony (importowanych plików PDF nie można jeszcze łączyć).",

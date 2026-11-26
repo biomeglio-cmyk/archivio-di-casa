@@ -1162,7 +1162,8 @@
     "fileNotFound": "File not found on the phone."
   },
   "sendCompression": {
-    "tooBig": "Even at maximum compression it’s over the limit: consider splitting it into several files.",
+    "tooBig": "To stay readable the file is {{size}} (chosen limit: {{limit}}).",
+    "overLimit": "The file is {{size}}, more than the chosen limit ({{limit}}).",
     "lowPpi": "Small text may not be readable."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Maximum size",
     "pdfAsIs": "The PDF is sent as it is.",
     "pdfReduce": {
+      "estimating": "Estimating the size…",
       "progress": "Page {{page}} of {{pages}}…",
+      "correcting": "Second pass: page {{page}} of {{pages}}…",
       "stop": "Stop",
       "stopHint": "Sends the original PDF",
       "underLimit": "The PDF is already {{size}}, under {{limit}}: the original is sent, not reduced.",
       "result": "Result: {{size}} (the original is {{original}}).",
       "textAsImage": "In the reduced version the text becomes an image: it can no longer be selected or searched.",
-      "notReducible": "This PDF can’t be reduced (it may be protected or damaged): the original is sent, {{size}}.",
-      "tooBig": "Even at the lowest quality it doesn’t get under the limit: the smallest file is sent, {{size}}."
+      "notReducible": "This PDF can’t be reduced (it may be protected or damaged): the original is sent, {{size}}."
     },
     "severalInfo": "A single PDF: the documents one after another, with the front and back of IDs and cards on the same page.",
     "quality": {
-      "high": "High quality",
       "good": "Good quality",
+      "medium": "Medium quality",
       "low": "Low quality",
-      "minimum": "Minimum quality",
       "original": "Original quality"
     },
     "skipped_one": "{{count}} document without photos isn’t included (imported PDFs can’t be merged yet).",

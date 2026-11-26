@@ -51,6 +51,7 @@ export const ANDROID_ICONS: Partial<Record<SFSymbol, AndroidGlyph>> = {
   'chevron.up.chevron.down': ['unfold_more', 0xe5d7],
   'circle': ['radio_button_unchecked', 0xe836],
   'circle.grid.3x3': ['dialpad', 0xe0bc],
+  'circle.lefthalf.filled': ['contrast', 0xeb37],
   'clock': ['schedule', 0xe8b5],
   'clock.arrow.circlepath': ['history', 0xe889],
   'creditcard': ['credit_card', 0xe870],

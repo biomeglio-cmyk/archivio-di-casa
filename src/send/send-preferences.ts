@@ -1,8 +1,7 @@
 import Storage from 'expo-sqlite/kv-store';
 
-import { formatNumber } from '@/i18n/format';
 import { t } from '@/i18n';
-import { MB } from '@/send/compression';
+import { formatBytes, MB } from '@/send/bytes';
 import type { SendFormat } from '@/send/prepare';
 
 export type SizeLimit = 'original' | '1mb' | '500kb' | '200kb';
@@ -39,9 +38,4 @@ export function saveSendPreferences(preferences: SendPreferences): void {
   Storage.setItemSync(KEY, JSON.stringify(preferences));
 }
 
-// "820 B", "412 KB", "1,2 MB" / "1.2 MB" (1 KB = 1000 bytes, as the limits)
-export function formatBytes(bytes: number): string {
-  if (bytes < 1000) return `${bytes} B`;
-  if (bytes < MB) return `${Math.round(bytes / 1000)} KB`;
-  return `${formatNumber(bytes / MB, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
-}
+export { formatBytes };

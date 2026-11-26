@@ -1219,7 +1219,8 @@
     "fileNotFound": "Fișierul nu a fost găsit pe telefon."
   },
   "sendCompression": {
-    "tooBig": "Chiar și la compresie maximă depășește limita: încearcă să-l împarți în mai multe fișiere.",
+    "tooBig": "Ca să rămână lizibil, fișierul are {{size}} (limita aleasă: {{limit}}).",
+    "overLimit": "Fișierul are {{size}}, peste limita aleasă ({{limit}}).",
     "lowPpi": "Textul mic s-ar putea să nu fie lizibil."
   },
   "sendPreferences": {
@@ -1279,21 +1280,21 @@
     "maxSize": "Dimensiune maximă",
     "pdfAsIs": "PDF-ul este trimis așa cum este.",
     "pdfReduce": {
+      "estimating": "Se estimează dimensiunea…",
       "progress": "Pagina {{page}} din {{pages}}…",
+      "correcting": "A doua trecere: pagina {{page}} din {{pages}}…",
       "stop": "Oprește",
       "stopHint": "Trimite PDF-ul original",
       "underLimit": "PDF-ul are deja {{size}}, sub {{limit}}: se trimite originalul, fără reducere.",
       "result": "Rezultat: {{size}} (originalul are {{original}}).",
       "textAsImage": "În versiunea redusă textul devine imagine: nu mai poate fi selectat sau căutat.",
-      "notReducible": "Acest PDF nu poate fi redus (poate e protejat sau deteriorat): se trimite originalul, {{size}}.",
-      "tooBig": "Nici la calitatea cea mai joasă nu coboară sub limită: se trimite cel mai mic fișier, {{size}}."
+      "notReducible": "Acest PDF nu poate fi redus (poate e protejat sau deteriorat): se trimite originalul, {{size}}."
     },
     "severalInfo": "Un singur PDF: documentele unul după altul, cu fața și versoul actelor și cardurilor pe aceeași pagină.",
     "quality": {
-      "high": "Calitate înaltă",
       "good": "Calitate bună",
+      "medium": "Calitate medie",
       "low": "Calitate scăzută",
-      "minimum": "Calitate minimă",
       "original": "Calitate originală"
     },
     "skipped_one": "{{count}} document fără poze nu este inclus (PDF-urile importate nu pot fi încă unite).",

@@ -1,5 +1,6 @@
-// Compression engine ported from PDFLeggero, with the same values.
+// Compression engine ported from PDFLeggero; its ladder now stops at a legibility floor.
 import { t } from '@/i18n';
+import { formatBytes, MB } from '@/send/bytes';
 
 // It does not know how to draw images or PDFs: the caller passes a `render` function that
 // produces the file for one ladder step and reports its size. The engine only decides which
@@ -11,43 +12,45 @@ export type LadderStep = {
   scale: number; // extra downscale on top of the ppi limit
 };
 
-// From the gentlest to the most aggressive
+// From the gentlest to the most aggressive. JPEG quality goes down a little before the
+// resolution does (more sharpness for each byte), and the last step is the legibility floor:
+// 110 ppi and quality 50. Tried on a full A4 page of 10 pt text: still easy to read there (8 pt
+// is the edge), while at 90 ppi 8 pt is no longer readable. No step goes below it, for photos,
+// scans and imported PDFs alike: a document that would need less is sent at the floor, heavier
+// than the limit, and the sheet says how heavy.
 export const LADDER: readonly LadderStep[] = [
   { maxPpi: 300, quality: 85, scale: 1.0 },
-  { maxPpi: 220, quality: 80, scale: 1.0 },
-  { maxPpi: 180, quality: 75, scale: 1.0 },
-  { maxPpi: 150, quality: 72, scale: 1.0 },
+  { maxPpi: 300, quality: 72, scale: 1.0 },
+  { maxPpi: 220, quality: 75, scale: 1.0 },
+  { maxPpi: 220, quality: 65, scale: 1.0 },
+  { maxPpi: 180, quality: 68, scale: 1.0 },
+  { maxPpi: 180, quality: 60, scale: 1.0 },
   { maxPpi: 150, quality: 62, scale: 1.0 },
-  { maxPpi: 130, quality: 60, scale: 1.0 },
-  { maxPpi: 110, quality: 58, scale: 1.0 },
-  { maxPpi: 100, quality: 55, scale: 1.0 },
-  { maxPpi: 100, quality: 52, scale: 0.9 },
-  { maxPpi: 90, quality: 50, scale: 0.85 },
-  { maxPpi: 80, quality: 50, scale: 0.8 },
-  { maxPpi: 72, quality: 48, scale: 0.75 },
-  { maxPpi: 60, quality: 45, scale: 0.7 },
-  { maxPpi: 50, quality: 40, scale: 0.6 },
-  { maxPpi: 40, quality: 35, scale: 0.5 },
-  { maxPpi: 32, quality: 30, scale: 0.4 },
+  { maxPpi: 150, quality: 55, scale: 1.0 },
+  { maxPpi: 130, quality: 58, scale: 1.0 },
+  { maxPpi: 130, quality: 52, scale: 1.0 },
+  { maxPpi: 110, quality: 55, scale: 1.0 },
+  { maxPpi: 110, quality: 50, scale: 1.0 }, // the floor
 ];
+export const FLOOR_LEVEL = LADDER.length - 1;
 
-export const MB = 1_000_000; // 1 MB = 1,000,000 bytes (as email providers count)
+export { MB };
 
 const REFINE_THRESHOLD = 0.97; // below 97% of the limit there is room for a better quality
 const REFINE_BOOST = 20;
 const REFINE_MAX_QUALITY = 90;
 const REFINE_STEP = 4;
-const LOW_PPI = 100;
+const LOW_PPI = 100; // a photo that was small from the start
 
-// Ids, translated when shown (send.quality.*): Alta, Buona, Bassa, Minima
-export type QualityLabel = 'high' | 'good' | 'low' | 'minimum';
+// Ids, translated when shown (send.quality.*): Qualità buona, media, bassa
+export type QualityLabel = 'good' | 'medium' | 'low';
 
-// Level 0–4 high, 5–9 good, 10–12 low, 13–15 minimum
-export function qualityLabel(level: number): QualityLabel {
-  if (level <= 4) return 'high';
-  if (level <= 9) return 'good';
-  if (level <= 12) return 'low';
-  return 'minimum';
+// From what was actually reached: the effective ppi (the lowest of the pages or photos) and the
+// JPEG quality used
+export function qualityLabel(ppi: number, quality: number): QualityLabel {
+  if (ppi >= 180 && quality >= 65) return 'good';
+  if (ppi >= 130 && quality >= 52) return 'medium';
+  return 'low';
 }
 
 // What a render must report back; T carries whatever the caller needs (file URIs, pages…)
@@ -99,7 +102,7 @@ export async function compressToLimit<T>(
   if (!best) {
     const level = LADDER.length - 1;
     const output = await renderLevel(level);
-    return finish(output, level, LADDER[level].quality, false);
+    return finish(output, level, LADDER[level].quality, false, limitBytes);
   }
 
   // Refinement: with room left, try a higher JPEG quality at the same size settings,
@@ -117,12 +120,18 @@ export async function compressToLimit<T>(
       }
     }
   }
-  return finish(output, best.level, quality, true);
+  return finish(output, best.level, quality, true, limitBytes);
 }
 
-function finish<T>(output: Rendered<T>, level: number, quality: number, fits: boolean): CompressionResult<T> {
+export function finish<T>(output: Rendered<T>, level: number, quality: number, fits: boolean, limitBytes: number): CompressionResult<T> {
+  return { output, level, quality, fits, qualityLabel: qualityLabel(output.ppi, quality), warnings: limitWarnings(output, fits, level, limitBytes) };
+}
+
+// The amber notices: over the limit (with the real size), and photos that were small to begin with
+export function limitWarnings(output: { bytes: number; ppi: number }, fits: boolean, level: number, limitBytes: number): string[] {
   const warnings: string[] = [];
-  if (!fits) warnings.push(t('sendCompression.tooBig'));
+  const sizes = { size: formatBytes(output.bytes), limit: formatBytes(limitBytes) };
+  if (!fits) warnings.push(level >= FLOOR_LEVEL ? t('sendCompression.tooBig', sizes) : t('sendCompression.overLimit', sizes));
   if (output.ppi < LOW_PPI) warnings.push(t('sendCompression.lowPpi'));
-  return { output, level, quality, fits, qualityLabel: qualityLabel(level), warnings };
+  return warnings;
 }

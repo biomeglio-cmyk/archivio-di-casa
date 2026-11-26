@@ -1219,7 +1219,8 @@
     "fileNotFound": "Soubor v telefonu nebyl nalezen."
   },
   "sendCompression": {
-    "tooBig": "Ani při maximální kompresi se nevejde do limitu: zvaž rozdělení do více souborů.",
+    "tooBig": "Aby zůstal čitelný, má soubor {{size}} (zvolený limit: {{limit}}).",
+    "overLimit": "Soubor má {{size}}, víc než zvolený limit ({{limit}}).",
     "lowPpi": "Drobný text nemusí být čitelný."
   },
   "sendPreferences": {
@@ -1279,21 +1280,21 @@
     "maxSize": "Maximální velikost",
     "pdfAsIs": "PDF se odešle tak, jak je.",
     "pdfReduce": {
+      "estimating": "Odhaduji velikost…",
       "progress": "Strana {{page}} z {{pages}}…",
+      "correcting": "Druhý průchod: strana {{page}} z {{pages}}…",
       "stop": "Přerušit",
       "stopHint": "Odešle původní PDF",
       "underLimit": "PDF má už {{size}}, méně než {{limit}}: odešle se originál bez zmenšení.",
       "result": "Výsledek: {{size}} (originál: {{original}}).",
       "textAsImage": "Ve zmenšené verzi se text změní na obrázek: už ho nelze označit ani v něm hledat.",
-      "notReducible": "Toto PDF nelze zmenšit (možná je chráněné nebo poškozené): odešle se originál, {{size}}.",
-      "tooBig": "Ani při nejnižší kvalitě se nevejde pod limit: odešle se nejmenší soubor, {{size}}."
+      "notReducible": "Toto PDF nelze zmenšit (možná je chráněné nebo poškozené): odešle se originál, {{size}}."
     },
     "severalInfo": "Jedno PDF: dokumenty jeden za druhým, přední a zadní strana průkazů a karet na stejné stránce.",
     "quality": {
-      "high": "Vysoká kvalita",
       "good": "Dobrá kvalita",
+      "medium": "Střední kvalita",
       "low": "Nízká kvalita",
-      "minimum": "Minimální kvalita",
       "original": "Původní kvalita"
     },
     "skipped_one": "{{count}} dokument bez fotek není zahrnut (importovaná PDF zatím nelze spojit).",

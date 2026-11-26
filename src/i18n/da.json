@@ -1162,7 +1162,8 @@
     "fileNotFound": "Filen blev ikke fundet på telefonen."
   },
   "sendCompression": {
-    "tooBig": "Selv med maksimal komprimering er den over grænsen: Overvej at dele den op i flere filer.",
+    "tooBig": "For at forblive læselig fylder filen {{size}} (valgt grænse: {{limit}}).",
+    "overLimit": "Filen fylder {{size}}, mere end den valgte grænse ({{limit}}).",
     "lowPpi": "Lille tekst er måske ikke læselig."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Maksimal størrelse",
     "pdfAsIs": "PDF’en sendes, som den er.",
     "pdfReduce": {
+      "estimating": "Anslår størrelsen…",
       "progress": "Side {{page}} af {{pages}}…",
+      "correcting": "Anden gennemgang: side {{page}} af {{pages}}…",
       "stop": "Stop",
       "stopHint": "Sender den originale PDF",
       "underLimit": "PDF’en fylder allerede {{size}}, under {{limit}}: originalen sendes uden at blive gjort mindre.",
       "result": "Resultat: {{size}} (originalen fylder {{original}}).",
       "textAsImage": "I den mindre udgave bliver teksten til et billede: den kan ikke længere markeres eller søges i.",
-      "notReducible": "Denne PDF kan ikke gøres mindre (den er måske beskyttet eller beskadiget): originalen sendes, {{size}}.",
-      "tooBig": "Selv med laveste kvalitet kommer den ikke under grænsen: den mindste fil sendes, {{size}}."
+      "notReducible": "Denne PDF kan ikke gøres mindre (den er måske beskyttet eller beskadiget): originalen sendes, {{size}}."
     },
     "severalInfo": "Én samlet PDF: dokumenterne efter hinanden, med for- og bagside af id- og andre kort på samme side.",
     "quality": {
-      "high": "Høj kvalitet",
       "good": "God kvalitet",
+      "medium": "Middel kvalitet",
       "low": "Lav kvalitet",
-      "minimum": "Minimal kvalitet",
       "original": "Original kvalitet"
     },
     "skipped_one": "{{count}} dokument uden fotos er ikke med (importerede PDF’er kan endnu ikke samles).",

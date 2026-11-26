@@ -1162,7 +1162,8 @@
     "fileNotFound": "Fichier introuvable sur le téléphone."
   },
   "sendCompression": {
-    "tooBig": "Même avec la compression maximale, la limite est dépassée : pense à le diviser en plusieurs fichiers.",
+    "tooBig": "Pour rester lisible, le fichier fait {{size}} (limite choisie : {{limit}}).",
+    "overLimit": "Le fichier fait {{size}}, plus que la limite choisie ({{limit}}).",
     "lowPpi": "Les petits caractères risquent d’être illisibles."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Taille maximale",
     "pdfAsIs": "Le PDF est envoyé tel quel.",
     "pdfReduce": {
+      "estimating": "Estimation du poids…",
       "progress": "Page {{page}} sur {{pages}}…",
+      "correcting": "Deuxième passage : page {{page}} sur {{pages}}…",
       "stop": "Arrêter",
       "stopHint": "Envoie le PDF d’origine",
       "underLimit": "Le PDF fait déjà {{size}}, moins de {{limit}} : l’original est envoyé, sans réduction.",
       "result": "Résultat : {{size}} (l’original fait {{original}}).",
       "textAsImage": "Dans la version réduite, le texte devient une image : il ne peut plus être sélectionné ni recherché.",
-      "notReducible": "Ce PDF ne peut pas être réduit (il est peut-être protégé ou endommagé) : l’original est envoyé, {{size}}.",
-      "tooBig": "Même à la qualité la plus basse, il dépasse la limite : le fichier le plus léger est envoyé, {{size}}."
+      "notReducible": "Ce PDF ne peut pas être réduit (il est peut-être protégé ou endommagé) : l’original est envoyé, {{size}}."
     },
     "severalInfo": "Un seul PDF : les documents à la suite, avec le recto et le verso des pièces d’identité et des cartes sur la même page.",
     "quality": {
-      "high": "Haute qualité",
       "good": "Bonne qualité",
+      "medium": "Qualité moyenne",
       "low": "Basse qualité",
-      "minimum": "Qualité minimale",
       "original": "Qualité d’origine"
     },
     "skipped_one": "{{count}} document sans photos n’est pas inclus (les PDF importés ne peuvent pas encore être fusionnés).",

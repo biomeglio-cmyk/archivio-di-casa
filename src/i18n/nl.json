@@ -1162,7 +1162,8 @@
     "fileNotFound": "Bestand niet gevonden op de telefoon."
   },
   "sendCompression": {
-    "tooBig": "Zelfs met maximale compressie is het te groot: overweeg het op te splitsen in meerdere bestanden.",
+    "tooBig": "Om leesbaar te blijven is het bestand {{size}} (gekozen limiet: {{limit}}).",
+    "overLimit": "Het bestand is {{size}}, meer dan de gekozen limiet ({{limit}}).",
     "lowPpi": "Kleine tekst is misschien niet leesbaar."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Maximale grootte",
     "pdfAsIs": "De PDF wordt verstuurd zoals hij is.",
     "pdfReduce": {
+      "estimating": "Grootte schatten…",
       "progress": "Pagina {{page}} van {{pages}}…",
+      "correcting": "Tweede ronde: pagina {{page}} van {{pages}}…",
       "stop": "Stoppen",
       "stopHint": "Verstuurt de originele PDF",
       "underLimit": "De PDF is al {{size}}, minder dan {{limit}}: het origineel wordt verstuurd, niet verkleind.",
       "result": "Resultaat: {{size}} (origineel: {{original}}).",
       "textAsImage": "In de verkleinde versie wordt de tekst een afbeelding: je kunt hem niet meer selecteren of doorzoeken.",
-      "notReducible": "Deze PDF kan niet worden verkleind (misschien beveiligd of beschadigd): het origineel wordt verstuurd, {{size}}.",
-      "tooBig": "Zelfs bij de laagste kwaliteit komt hij niet onder de limiet: het kleinste bestand wordt verstuurd, {{size}}."
+      "notReducible": "Deze PDF kan niet worden verkleind (misschien beveiligd of beschadigd): het origineel wordt verstuurd, {{size}}."
     },
     "severalInfo": "Eén PDF: de documenten na elkaar, met voor- en achterkant van identiteitsbewijzen en pasjes op dezelfde pagina.",
     "quality": {
-      "high": "Hoge kwaliteit",
       "good": "Goede kwaliteit",
+      "medium": "Gemiddelde kwaliteit",
       "low": "Lage kwaliteit",
-      "minimum": "Minimale kwaliteit",
       "original": "Originele kwaliteit"
     },
     "skipped_one": "{{count}} document zonder foto’s is niet meegenomen (geïmporteerde PDF’s kunnen nog niet worden samengevoegd).",

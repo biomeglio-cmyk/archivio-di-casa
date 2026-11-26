@@ -1162,7 +1162,8 @@
     "fileNotFound": "File non trovato sul telefono."
   },
   "sendCompression": {
-    "tooBig": "Anche alla compressione massima supera il limite: valuta di dividerlo in più file.",
+    "tooBig": "Per restare leggibile il file pesa {{size}} (limite scelto: {{limit}}).",
+    "overLimit": "Il file pesa {{size}}, più del limite scelto ({{limit}}).",
     "lowPpi": "Il testo piccolo potrebbe non essere leggibile."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Peso massimo",
     "pdfAsIs": "Il PDF viene inviato così com’è.",
     "pdfReduce": {
+      "estimating": "Stima del peso…",
       "progress": "Pagina {{page}} di {{pages}}…",
+      "correcting": "Secondo passaggio: pagina {{page}} di {{pages}}…",
       "stop": "Interrompi",
       "stopHint": "Invia il PDF originale",
       "underLimit": "Il PDF pesa già {{size}}, meno di {{limit}}: viene inviato l’originale, senza ridurlo.",
       "result": "Risultato: {{size}} (l’originale pesa {{original}}).",
       "textAsImage": "Nella versione ridotta il testo diventa un’immagine: non si può più selezionare né cercare.",
-      "notReducible": "Questo PDF non si può ridurre (forse è protetto o danneggiato): viene inviato l’originale, {{size}}.",
-      "tooBig": "Anche alla qualità più bassa non scende sotto il limite: viene inviato il file più piccolo, {{size}}."
+      "notReducible": "Questo PDF non si può ridurre (forse è protetto o danneggiato): viene inviato l’originale, {{size}}."
     },
     "severalInfo": "Un unico PDF: i documenti uno dopo l’altro, fronte e retro di documenti d’identità e tessere sulla stessa pagina.",
     "quality": {
-      "high": "Qualità alta",
       "good": "Qualità buona",
+      "medium": "Qualità media",
       "low": "Qualità bassa",
-      "minimum": "Qualità minima",
       "original": "Qualità originale"
     },
     "skipped_one": "{{count}} documento senza foto non è incluso (i PDF importati non si possono ancora unire).",

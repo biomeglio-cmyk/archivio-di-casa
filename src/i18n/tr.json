@@ -1162,7 +1162,8 @@
     "fileNotFound": "Dosya telefonda bulunamadı."
   },
   "sendCompression": {
-    "tooBig": "En yüksek sıkıştırmada bile sınırı aşıyor: birkaç dosyaya bölmeyi düşün.",
+    "tooBig": "Okunabilir kalması için dosya {{size}} (seçilen sınır: {{limit}}).",
+    "overLimit": "Dosya {{size}}, seçilen sınırdan fazla ({{limit}}).",
     "lowPpi": "Küçük yazılar okunamayabilir."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "En büyük boyut",
     "pdfAsIs": "PDF olduğu gibi gönderilir.",
     "pdfReduce": {
+      "estimating": "Boyut tahmin ediliyor…",
       "progress": "Sayfa {{page}}/{{pages}}…",
+      "correcting": "İkinci geçiş: sayfa {{page}}/{{pages}}…",
       "stop": "Durdur",
       "stopHint": "Orijinal PDF’i gönderir",
       "underLimit": "PDF zaten {{size}}, {{limit}} altında: orijinal küçültülmeden gönderilir.",
       "result": "Sonuç: {{size}} (orijinal: {{original}}).",
       "textAsImage": "Küçültülmüş sürümde metin bir resme dönüşür: artık seçilemez ve aranamaz.",
-      "notReducible": "Bu PDF küçültülemiyor (korumalı veya bozuk olabilir): orijinal gönderilir, {{size}}.",
-      "tooBig": "En düşük kalitede bile sınırın altına inmiyor: en küçük dosya gönderilir, {{size}}."
+      "notReducible": "Bu PDF küçültülemiyor (korumalı veya bozuk olabilir): orijinal gönderilir, {{size}}."
     },
     "severalInfo": "Tek bir PDF: belgeler art arda, kimliklerin ve kartların ön ve arka yüzü aynı sayfada.",
     "quality": {
-      "high": "Yüksek kalite",
       "good": "İyi kalite",
+      "medium": "Orta kalite",
       "low": "Düşük kalite",
-      "minimum": "En düşük kalite",
       "original": "Orijinal kalite"
     },
     "skipped_one": "Fotoğrafı olmayan {{count}} belge dahil edilmedi (içe aktarılan PDF’ler henüz birleştirilemiyor).",

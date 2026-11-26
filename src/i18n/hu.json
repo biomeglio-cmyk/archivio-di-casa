@@ -1162,7 +1162,8 @@
     "fileNotFound": "A fájl nem található a telefonon."
   },
   "sendCompression": {
-    "tooBig": "Még maximális tömörítéssel is meghaladja a korlátot: érdemes több fájlra bontani.",
+    "tooBig": "Hogy olvasható maradjon, a fájl {{size}} (választott korlát: {{limit}}).",
+    "overLimit": "A fájl {{size}}, több a választott korlátnál ({{limit}}).",
     "lowPpi": "Az apró szöveg nem biztos, hogy olvasható lesz."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Maximális méret",
     "pdfAsIs": "A PDF változatlanul kerül elküldésre.",
     "pdfReduce": {
+      "estimating": "Méret becslése…",
       "progress": "{{page}}. oldal / {{pages}}…",
+      "correcting": "Második kör: {{page}}. oldal / {{pages}}…",
       "stop": "Leállítás",
       "stopHint": "Az eredeti PDF-et küldi el",
       "underLimit": "A PDF már most {{size}}, kevesebb mint {{limit}}: az eredeti megy el, kicsinyítés nélkül.",
       "result": "Eredmény: {{size}} (eredeti: {{original}}).",
       "textAsImage": "A kicsinyített változatban a szöveg képpé válik: többé nem jelölhető ki és nem kereshető.",
-      "notReducible": "Ez a PDF nem kicsinyíthető (talán védett vagy sérült): az eredeti megy el, {{size}}.",
-      "tooBig": "A legalacsonyabb minőségben sem fér a korlát alá: a legkisebb fájl megy el, {{size}}."
+      "notReducible": "Ez a PDF nem kicsinyíthető (talán védett vagy sérült): az eredeti megy el, {{size}}."
     },
     "severalInfo": "Egyetlen PDF: a dokumentumok egymás után, az igazolványok és kártyák elő- és hátlapjával ugyanazon az oldalon.",
     "quality": {
-      "high": "Magas minőség",
       "good": "Jó minőség",
+      "medium": "Közepes minőség",
       "low": "Alacsony minőség",
-      "minimum": "Minimális minőség",
       "original": "Eredeti minőség"
     },
     "skipped_one": "{{count}} fotó nélküli dokumentum nincs benne (az importált PDF-ek még nem egyesíthetők).",

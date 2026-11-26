@@ -1276,7 +1276,8 @@
     "fileNotFound": "Datoteke ni v telefonu."
   },
   "sendCompression": {
-    "tooBig": "Tudi pri največjem stiskanju presega omejitev: razmisli o razdelitvi na več datotek.",
+    "tooBig": "Da ostane berljiva, ima datoteka {{size}} (izbrana omejitev: {{limit}}).",
+    "overLimit": "Datoteka ima {{size}}, več kot izbrana omejitev ({{limit}}).",
     "lowPpi": "Drobno besedilo morda ne bo berljivo."
   },
   "sendPreferences": {
@@ -1337,21 +1338,21 @@
     "maxSize": "Največja velikost",
     "pdfAsIs": "PDF se pošlje tak, kot je.",
     "pdfReduce": {
+      "estimating": "Ocenjujem velikost …",
       "progress": "Stran {{page}} od {{pages}} …",
+      "correcting": "Drugi prehod: stran {{page}} od {{pages}} …",
       "stop": "Prekini",
       "stopHint": "Pošlje izvirni PDF",
       "underLimit": "PDF ima že {{size}}, manj kot {{limit}}: pošlje se izvirnik, brez zmanjšanja.",
       "result": "Rezultat: {{size}} (izvirnik: {{original}}).",
       "textAsImage": "V zmanjšani različici besedilo postane slika: ni ga več mogoče označiti ali iskati.",
-      "notReducible": "Tega PDF-ja ni mogoče zmanjšati (morda je zaščiten ali poškodovan): pošlje se izvirnik, {{size}}.",
-      "tooBig": "Tudi pri najnižji kakovosti ne pride pod omejitev: pošlje se najmanjša datoteka, {{size}}."
+      "notReducible": "Tega PDF-ja ni mogoče zmanjšati (morda je zaščiten ali poškodovan): pošlje se izvirnik, {{size}}."
     },
     "severalInfo": "En PDF: dokumenti drug za drugim, s sprednjo in hrbtno stranjo izkaznic in kartic na isti strani.",
     "quality": {
-      "high": "Visoka kakovost",
       "good": "Dobra kakovost",
+      "medium": "Srednja kakovost",
       "low": "Nizka kakovost",
-      "minimum": "Najnižja kakovost",
       "original": "Izvirna kakovost"
     },
     "skipped_one": "{{count}} dokument brez fotografij ni vključen (uvoženih PDF-jev še ni mogoče združevati).",

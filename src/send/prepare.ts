@@ -5,7 +5,7 @@ import type { Category, DocumentFile } from '@/db/types';
 import { t } from '@/i18n';
 import { resolveDocumentFile } from '@/storage/document-files';
 import { compressToLimit, type LadderStep, type QualityLabel, type Rendered } from '@/send/compression';
-import { formatBytes } from '@/send/send-preferences';
+import { formatBytes } from '@/send/bytes';
 import { reduceImportedPdf, ReduceCancelled, removeReduced, type ReduceProgress } from '@/send/imported-pdf';
 import { imageSize, renderImage } from '@/send/images';
 import { buildPdf, type PdfFace, type PdfPage } from '@/send/pdf';
@@ -247,22 +247,20 @@ async function prepareImportedPdf(file: DocumentFile, options: SendOptions, base
     return original('notReducible', [t('send.pdfReduce.notReducible', { size: formatBytes(originalBytes) })]);
   }
 
-  // Not even the last step is under the limit: the smallest of the two goes, with its real size
-  if (!result.fits && result.output.bytes >= originalBytes) {
-    removeReduced(result.output.uri);
-    return original('original', [t('send.pdfReduce.tooBig', { size: formatBytes(originalBytes) })]);
+  // Over the limit even at the legibility floor, and the original is smaller still: the original
+  // goes (as legible as it gets), with its real size
+  if (!result.fits && result.bytes >= originalBytes) {
+    removeReduced(result.uri);
+    return original('original', [t('sendCompression.tooBig', { size: formatBytes(originalBytes), limit: formatBytes(limit) })]);
   }
-  const output = await toOutput(result.output.uri, name);
-  removeReduced(result.output.uri);
-  const warnings = result.fits
-    ? result.warnings
-    : [t('send.pdfReduce.tooBig', { size: formatBytes(output.bytes) }), ...result.warnings.slice(1)];
+  const output = await toOutput(result.uri, name);
+  removeReduced(result.uri);
   return {
     files: [output],
-    pages: result.output.pages,
+    pages: result.pages,
     bytes: output.bytes,
     quality: result.qualityLabel,
-    warnings,
+    warnings: result.warnings,
     pdf: { outcome: 'reduced', originalBytes },
   };
 }

@@ -1162,7 +1162,8 @@
     "fileNotFound": "No se encuentra el archivo en el teléfono."
   },
   "sendCompression": {
-    "tooBig": "Incluso con la compresión máxima supera el límite: plantéate dividirlo en varios archivos.",
+    "tooBig": "Para seguir siendo legible, el archivo pesa {{size}} (límite elegido: {{limit}}).",
+    "overLimit": "El archivo pesa {{size}}, más que el límite elegido ({{limit}}).",
     "lowPpi": "Puede que el texto pequeño no se lea bien."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Tamaño máximo",
     "pdfAsIs": "El PDF se envía tal cual.",
     "pdfReduce": {
+      "estimating": "Calculando el peso…",
       "progress": "Página {{page}} de {{pages}}…",
+      "correcting": "Segunda pasada: página {{page}} de {{pages}}…",
       "stop": "Detener",
       "stopHint": "Envía el PDF original",
       "underLimit": "El PDF ya pesa {{size}}, menos de {{limit}}: se envía el original, sin reducirlo.",
       "result": "Resultado: {{size}} (el original pesa {{original}}).",
       "textAsImage": "En la versión reducida el texto se convierte en imagen: ya no se puede seleccionar ni buscar.",
-      "notReducible": "Este PDF no se puede reducir (quizá está protegido o dañado): se envía el original, {{size}}.",
-      "tooBig": "Ni con la calidad más baja baja del límite: se envía el archivo más pequeño, {{size}}."
+      "notReducible": "Este PDF no se puede reducir (quizá está protegido o dañado): se envía el original, {{size}}."
     },
     "severalInfo": "Un solo PDF: los documentos uno tras otro, con el anverso y el reverso de los DNI y las tarjetas en la misma página.",
     "quality": {
-      "high": "Calidad alta",
       "good": "Calidad buena",
+      "medium": "Calidad media",
       "low": "Calidad baja",
-      "minimum": "Calidad mínima",
       "original": "Calidad original"
     },
     "skipped_one": "{{count}} documento sin fotos no se incluye (los PDF importados aún no se pueden unir).",

@@ -1162,7 +1162,8 @@
     "fileNotFound": "Ficheiro não encontrado no telemóvel."
   },
   "sendCompression": {
-    "tooBig": "Mesmo com a compressão máxima ultrapassa o limite: considera dividi-lo em vários ficheiros.",
+    "tooBig": "Para continuar legível, o ficheiro tem {{size}} (limite escolhido: {{limit}}).",
+    "overLimit": "O ficheiro tem {{size}}, mais do que o limite escolhido ({{limit}}).",
     "lowPpi": "O texto pequeno pode não ficar legível."
   },
   "sendPreferences": {
@@ -1221,21 +1222,21 @@
     "maxSize": "Tamanho máximo",
     "pdfAsIs": "O PDF é enviado tal como está.",
     "pdfReduce": {
+      "estimating": "A estimar o tamanho…",
       "progress": "Página {{page}} de {{pages}}…",
+      "correcting": "Segunda passagem: página {{page}} de {{pages}}…",
       "stop": "Parar",
       "stopHint": "Envia o PDF original",
       "underLimit": "O PDF já tem {{size}}, menos de {{limit}}: é enviado o original, sem o reduzir.",
       "result": "Resultado: {{size}} (o original tem {{original}}).",
       "textAsImage": "Na versão reduzida o texto passa a imagem: deixa de se poder selecionar ou pesquisar.",
-      "notReducible": "Este PDF não pode ser reduzido (talvez esteja protegido ou danificado): é enviado o original, {{size}}.",
-      "tooBig": "Mesmo na qualidade mais baixa não fica abaixo do limite: é enviado o ficheiro mais pequeno, {{size}}."
+      "notReducible": "Este PDF não pode ser reduzido (talvez esteja protegido ou danificado): é enviado o original, {{size}}."
     },
     "severalInfo": "Um único PDF: os documentos uns a seguir aos outros, com a frente e o verso dos documentos de identificação e dos cartões na mesma página.",
     "quality": {
-      "high": "Qualidade alta",
       "good": "Qualidade boa",
+      "medium": "Qualidade média",
       "low": "Qualidade baixa",
-      "minimum": "Qualidade mínima",
       "original": "Qualidade original"
     },
     "skipped_one": "{{count}} documento sem fotografias não está incluído (ainda não é possível juntar PDF importados).",

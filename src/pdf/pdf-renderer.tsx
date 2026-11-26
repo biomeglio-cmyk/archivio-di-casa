@@ -112,13 +112,20 @@ function call(name: string, ...args: (string | number | object)[]): void {
 
 function waitFor(key: string, ms: number): Promise<Message> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      waiters.delete(key);
-      pageParts.delete(key);
-      console.warn(`[pdf] ${key}: no answer within ${ms / 1000} s`);
-      reject(new PdfError('timeout', key));
-    }, ms);
-    waiters.set(key, { resolve, reject, timer });
+    const waiter: Waiter = {
+      resolve,
+      reject,
+      timer: setTimeout(() => {
+        // Only its own entry: a newer request with the same key (a second boot) keeps waiting
+        if (waiters.get(key) === waiter) {
+          waiters.delete(key);
+          pageParts.delete(key);
+        }
+        console.warn(`[pdf] ${key}: no answer within ${ms / 1000} s`);
+        reject(new PdfError('timeout', key));
+      }, ms),
+    };
+    waiters.set(key, waiter);
   });
 }
 
@@ -213,7 +220,7 @@ async function assetBase64(module: number): Promise<string> {
 // Starts pdf.js the first time it is needed (fonts and decoders first, then the library)
 function boot(): Promise<void> {
   if (booted) return booted;
-  booted = (async () => {
+  const run = (async () => {
     if (!inject) {
       // The host mounts with the app: wait for it a moment
       await new Promise<void>((resolve, reject) => {
@@ -244,11 +251,12 @@ function boot(): Promise<void> {
       throw new PdfError('unavailable', message.type === 'bootError' ? message.message : message.type);
     }
   })();
-  booted.catch((error: unknown) => {
+  booted = run;
+  run.catch((error: unknown) => {
     console.warn(`[pdf] pdf.js did not start: ${String(error)}`);
-    booted = null; // tries again on the next request
+    if (booted === run) booted = null; // tries again on the next request (not a newer start)
   });
-  return booted;
+  return run;
 }
 
 // Runs `step` after the previous one finished (whatever its outcome)

@@ -53,6 +53,16 @@ function fromBase64(base64: string): Uint8Array {
   return out;
 }
 
+// FNV-1a on every byte (a fraction of a second even for tens of MB)
+function contentHash(data: Uint8Array): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < data.length; i++) {
+    hash ^= data[i];
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+}
+
 export async function reducePdf(source: Uint8Array, key: string, limitBytes: number, options: ReduceOptions): Promise<ReduceResult> {
   const check = () => {
     if (options.signal?.aborted) throw new ReduceCancelled();
@@ -75,7 +85,9 @@ export async function reducePdf(source: Uint8Array, key: string, limitBytes: num
 
   options.onProgress?.({ phase: 'analyze' });
   check();
-  const memoKey = `${key}:${source.length}`;
+  // By content, not only by name and size: a tax package with one amount changed often keeps
+  // its size, and its old version must never be reused
+  const memoKey = `${key}:${source.length}:${contentHash(source)}`;
   let memo = remembered.get(memoKey);
   if (!memo) {
     memo = newMemo();

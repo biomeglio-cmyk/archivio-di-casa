@@ -12,7 +12,7 @@ import { insertDocument, setPinned } from '@/db/documents';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useI18n } from '@/i18n';
 import { afterDocumentSaved } from '@/notifications/reminders';
-import { savePassword } from '@/security/password-vault';
+import { deletePassword, savePassword } from '@/security/password-vault';
 import { decodePendingFiles, type PendingFile } from '@/storage/pending-files';
 
 // A PDF named "Polizza casa 2026.pdf" suggests the title "Polizza casa 2026"
@@ -78,6 +78,9 @@ export default function NewDocumentScreen() {
       pagesUnsaved={files.length > 0}
       onSubmit={async (input, password, { pinned }) => {
         const id = await insertDocument(db, input, filesToSave(files).added);
+        // Ids are reused and Keychain items outlive the app (uninstall, restore): a new document
+        // never inherits an old password stored under its id
+        await deletePassword(id);
         if (pinned) await setPinned(db, id, true);
         // "Password" category: the password goes only to the iOS Keychain
         if (password !== null) await savePassword(id, password);

@@ -52,7 +52,7 @@ import { useDbQuery } from '@/hooks/use-db-query';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useI18n } from '@/i18n';
 import { authenticate } from '@/security/app-lock';
-import { readPassword, savePassword } from '@/security/password-vault';
+import { deletePassword, readPassword, savePassword } from '@/security/password-vault';
 import { chooseAction } from '@/utils/action-sheet';
 import { generatePassword, passwordStrength, wheelHex } from '@/utils/password-tools';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
@@ -241,6 +241,9 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
         coverColor: existing?.coverColor ?? null,
       };
       const id = existing ? existing.id : await insertDocument(db, input);
+      // Ids are reused and Keychain items outlive the app (uninstall, restore): a NEW entry with an
+      // empty field must not show an old password stored under its id
+      if (!existing) await deletePassword(id);
       if (existing) await updateDocument(db, id, input);
       await savePasswordFields(db, id, {
         type,

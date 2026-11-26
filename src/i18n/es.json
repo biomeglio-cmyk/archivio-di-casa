@@ -1220,6 +1220,16 @@
     "frontBackImage": "Anverso y reverso en una imagen",
     "maxSize": "Tamaño máximo",
     "pdfAsIs": "El PDF se envía tal cual.",
+    "pdfReduce": {
+      "progress": "Página {{page}} de {{pages}}…",
+      "stop": "Detener",
+      "stopHint": "Envía el PDF original",
+      "underLimit": "El PDF ya pesa {{size}}, menos de {{limit}}: se envía el original, sin reducirlo.",
+      "result": "Resultado: {{size}} (el original pesa {{original}}).",
+      "textAsImage": "En la versión reducida el texto se convierte en imagen: ya no se puede seleccionar ni buscar.",
+      "notReducible": "Este PDF no se puede reducir (quizá está protegido o dañado): se envía el original, {{size}}.",
+      "tooBig": "Ni con la calidad más baja baja del límite: se envía el archivo más pequeño, {{size}}."
+    },
     "severalInfo": "Un solo PDF: los documentos uno tras otro, con el anverso y el reverso de los DNI y las tarjetas en la misma página.",
     "quality": {
       "high": "Calidad alta",

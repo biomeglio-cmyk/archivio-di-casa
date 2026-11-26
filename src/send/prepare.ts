@@ -5,6 +5,8 @@ import type { Category, DocumentFile } from '@/db/types';
 import { t } from '@/i18n';
 import { resolveDocumentFile } from '@/storage/document-files';
 import { compressToLimit, type LadderStep, type QualityLabel, type Rendered } from '@/send/compression';
+import { formatBytes } from '@/send/send-preferences';
+import { reduceImportedPdf, ReduceCancelled, removeReduced, type ReduceProgress } from '@/send/imported-pdf';
 import { imageSize, renderImage } from '@/send/images';
 import { buildPdf, type PdfFace, type PdfPage } from '@/send/pdf';
 import { effectivePpi, printFormatFor, printedSizeMm, type PrintFormat } from '@/send/physical-size';
@@ -18,7 +20,15 @@ export type SendOptions = {
   format: SendFormat;
   together: boolean; // IDs and cards with 2 photos: front and back on one PDF page / in one JPEG
   limitBytes: number | null; // null = "Originale"
+  // An imported PDF reduced to a limit: page by page, and it can be stopped
+  signal?: AbortSignal;
+  onProgress?: (progress: ReduceProgress) => void;
 };
+
+// What happened to an imported PDF: sent as it is ("Originale"), already under the limit (the
+// original, untouched), reduced (its text became an image), or not reducible (pdf.js could not
+// open it: protected or damaged), so the original goes
+export type PdfOutcome = 'original' | 'underLimit' | 'reduced' | 'notReducible';
 
 export type SendDocument = {
   title: string;
@@ -34,7 +44,10 @@ export type PreparedSend = {
   bytes: number; // total
   quality: QualityLabel | 'original';
   warnings: string[];
+  pdf?: { outcome: PdfOutcome; originalBytes: number };
 };
+
+export { ReduceCancelled };
 
 // Draws two faces into one JPEG (the off-screen FrontBackComposer of the sheet)
 export type Composer = (options: ComposeOptions) => Promise<{ uri: string; width: number }>;
@@ -155,12 +168,8 @@ export async function prepareSend(
   baseName: string,
   composer: Composer | null,
 ): Promise<PreparedSend> {
-  // An imported PDF goes out as it is (its compression comes in a later phase)
   const importedPdf = docs.length === 1 ? docs[0].files.find((f) => f.kind === 'pdf') : undefined;
-  if (importedPdf) {
-    const file = await toOutput(resolveDocumentFile(importedPdf.path).uri, `${baseName}.pdf`);
-    return { files: [file], pages: null, bytes: file.bytes, quality: 'original', warnings: [] };
-  }
+  if (importedPdf) return prepareImportedPdf(importedPdf, options, baseName);
 
   const prepared = await Promise.all(
     docs.map(async (doc) => ({ faces: await facesOf(doc), format: printFormatFor(doc.category) })),
@@ -208,6 +217,54 @@ export async function prepareSend(
     files.push(await toOutput(uri, names[index]));
   }
   return { files, pages: null, bytes: files.reduce((sum, f) => sum + f.bytes, 0), quality, warnings };
+}
+
+// ---- Imported PDF ----
+
+async function prepareImportedPdf(file: DocumentFile, options: SendOptions, baseName: string): Promise<PreparedSend> {
+  const source = resolveDocumentFile(file.path).uri;
+  const name = `${baseName}.pdf`;
+  const originalBytes = fileBytes(source);
+  const original = async (outcome: PdfOutcome, warnings: string[] = []): Promise<PreparedSend> => {
+    const output = await toOutput(source, name);
+    return { files: [output], pages: file.pageCount, bytes: output.bytes, quality: 'original', warnings, pdf: { outcome, originalBytes } };
+  };
+
+  const limit = options.limitBytes;
+  if (limit === null) return original('original');
+  // Already under the limit: the original, never recompressed
+  if (originalBytes <= limit) return original('underLimit');
+
+  let result;
+  try {
+    result = await reduceImportedPdf(source, limit, {
+      signal: options.signal ?? new AbortController().signal,
+      onProgress: options.onProgress ?? (() => undefined),
+    });
+  } catch (error) {
+    if (error instanceof ReduceCancelled) throw error;
+    console.warn(`[send] imported PDF not reduced: ${String(error)}`);
+    return original('notReducible', [t('send.pdfReduce.notReducible', { size: formatBytes(originalBytes) })]);
+  }
+
+  // Not even the last step is under the limit: the smallest of the two goes, with its real size
+  if (!result.fits && result.output.bytes >= originalBytes) {
+    removeReduced(result.output.uri);
+    return original('original', [t('send.pdfReduce.tooBig', { size: formatBytes(originalBytes) })]);
+  }
+  const output = await toOutput(result.output.uri, name);
+  removeReduced(result.output.uri);
+  const warnings = result.fits
+    ? result.warnings
+    : [t('send.pdfReduce.tooBig', { size: formatBytes(output.bytes) }), ...result.warnings.slice(1)];
+  return {
+    files: [output],
+    pages: result.output.pages,
+    bytes: output.bytes,
+    quality: result.qualityLabel,
+    warnings,
+    pdf: { outcome: 'reduced', originalBytes },
+  };
 }
 
 function single(file: PreparedFile, pages: number, quality: QualityLabel | 'original', warnings: string[]): PreparedSend {

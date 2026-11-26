@@ -1220,6 +1220,16 @@
     "frontBackImage": "Voor- en achterkant in één afbeelding",
     "maxSize": "Maximale grootte",
     "pdfAsIs": "De PDF wordt verstuurd zoals hij is.",
+    "pdfReduce": {
+      "progress": "Pagina {{page}} van {{pages}}…",
+      "stop": "Stoppen",
+      "stopHint": "Verstuurt de originele PDF",
+      "underLimit": "De PDF is al {{size}}, minder dan {{limit}}: het origineel wordt verstuurd, niet verkleind.",
+      "result": "Resultaat: {{size}} (origineel: {{original}}).",
+      "textAsImage": "In de verkleinde versie wordt de tekst een afbeelding: je kunt hem niet meer selecteren of doorzoeken.",
+      "notReducible": "Deze PDF kan niet worden verkleind (misschien beveiligd of beschadigd): het origineel wordt verstuurd, {{size}}.",
+      "tooBig": "Zelfs bij de laagste kwaliteit komt hij niet onder de limiet: het kleinste bestand wordt verstuurd, {{size}}."
+    },
     "severalInfo": "Eén PDF: de documenten na elkaar, met voor- en achterkant van identiteitsbewijzen en pasjes op dezelfde pagina.",
     "quality": {
       "high": "Hoge kwaliteit",

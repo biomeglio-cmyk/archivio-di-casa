@@ -203,12 +203,14 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
     log('error', ['render failed', error]);
     send({ type: 'renderError', id: id, job: job, message: reasonOf(error) });
   }
-  window.__render = function (id, job, pageNumber, width, quality) {
+  // width > 0: the page drawn that many pixels wide; scale > 0 instead: scale × the size of the
+  // page in points (for the reduced PDFs of the send sheet). The caps of the phone apply to both.
+  window.__render = function (id, job, pageNumber, width, quality, scale) {
     var doc = docs[id];
     if (!doc) return renderFailed(id, job, 'document not open');
     doc.getPage(pageNumber).then(function (page) {
       var base = page.getViewport({ scale: 1 });
-      var viewport = page.getViewport({ scale: scaleFor(base, width) });
+      var viewport = page.getViewport({ scale: scaleFor(base, scale > 0 ? base.width * scale : width) });
       var canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(viewport.width));
       canvas.height = Math.max(1, Math.round(viewport.height));
@@ -233,7 +235,7 @@ window.cancelAnimationFrame = function (id) { clearTimeout(id); };
           }
           data = '';
         }
-        send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height });
+        send({ type: 'page', id: id, job: job, data: data, width: size.width, height: size.height, points: [base.width, base.height] });
       });
     }).catch(function (error) {
       renderFailed(id, job, error);

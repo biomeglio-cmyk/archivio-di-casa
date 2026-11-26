@@ -1220,6 +1220,16 @@
     "frontBackImage": "Anvers i revers en una imatge",
     "maxSize": "Mida màxima",
     "pdfAsIs": "El PDF s’envia tal com és.",
+    "pdfReduce": {
+      "progress": "Pàgina {{page}} de {{pages}}…",
+      "stop": "Atura",
+      "stopHint": "Envia el PDF original",
+      "underLimit": "El PDF ja pesa {{size}}, menys de {{limit}}: s’envia l’original, sense reduir-lo.",
+      "result": "Resultat: {{size}} (l’original pesa {{original}}).",
+      "textAsImage": "A la versió reduïda el text es converteix en una imatge: ja no es pot seleccionar ni cercar.",
+      "notReducible": "Aquest PDF no es pot reduir (potser està protegit o malmès): s’envia l’original, {{size}}.",
+      "tooBig": "Ni amb la qualitat més baixa no baixa del límit: s’envia el fitxer més petit, {{size}}."
+    },
     "severalInfo": "Un sol PDF: els documents l’un darrere l’altre, amb l’anvers i el revers dels DNI i de les targetes a la mateixa pàgina.",
     "quality": {
       "high": "Qualitat alta",

@@ -1278,6 +1278,16 @@
     "frontBackImage": "Prednja i stražnja strana na jednoj slici",
     "maxSize": "Najveća veličina",
     "pdfAsIs": "PDF se šalje kakav jest.",
+    "pdfReduce": {
+      "progress": "Stranica {{page}} od {{pages}}…",
+      "stop": "Prekini",
+      "stopHint": "Šalje izvorni PDF",
+      "underLimit": "PDF već ima {{size}}, manje od {{limit}}: šalje se izvornik, bez smanjivanja.",
+      "result": "Rezultat: {{size}} (izvornik: {{original}}).",
+      "textAsImage": "U smanjenoj verziji tekst postaje slika: više se ne može označiti ni pretraživati.",
+      "notReducible": "Ovaj PDF ne može se smanjiti (možda je zaštićen ili oštećen): šalje se izvornik, {{size}}.",
+      "tooBig": "Ni uz najnižu kvalitetu ne pada ispod ograničenja: šalje se najmanja datoteka, {{size}}."
+    },
     "severalInfo": "Jedan PDF: dokumenti jedan za drugim, s prednjom i stražnjom stranom iskaznica i kartica na istoj stranici.",
     "quality": {
       "high": "Visoka kvaliteta",

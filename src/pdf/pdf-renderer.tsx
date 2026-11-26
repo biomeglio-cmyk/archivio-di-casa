@@ -27,11 +27,14 @@ export class PdfError extends Error {
   }
 }
 
-export type RenderedPage = { base64: string; width: number; height: number };
+// width and height in pixels; points = the size of the page in PDF points (1/72 inch), rotation applied
+export type RenderedPage = { base64: string; width: number; height: number; points: { width: number; height: number } };
 
 export type OpenPdf = {
   pages: number;
   render: (page: number, width: number, quality?: number) => Promise<RenderedPage>;
+  // The page at `scale` pixels per PDF point (ppi / 72), for Invia
+  renderScaled: (page: number, scale: number, quality: number) => Promise<RenderedPage>;
   close: () => void;
 };
 
@@ -80,7 +83,7 @@ type Message =
   | { type: 'opened'; id: string; pages: number }
   | { type: 'openError'; id: string; reason: 'password' | 'invalid' }
   | { type: 'pagePart'; id: string; job: number; data: string }
-  | { type: 'page'; id: string; job: number; data: string; width: number; height: number }
+  | { type: 'page'; id: string; job: number; data: string; width: number; height: number; points?: [number, number] }
   | { type: 'renderError'; id: string; job: number; message?: string }
   | { type: 'log'; level: 'error' | 'warn'; message: string };
 
@@ -278,22 +281,26 @@ export async function openPdf(uri: string): Promise<OpenPdf> {
   if (message.type !== 'opened' || message.id !== id) throw new PdfError('invalid');
 
   let closed = false;
+  // One page, bound to this document (id) and to this request (job): any other answer is refused
+  const draw = (page: number, width: number, quality: number, scale: number) =>
+    inLane(async (): Promise<RenderedPage> => {
+      if (closed) throw new PdfError('unavailable');
+      const job = ++nextJob;
+      const answer = waitFor(`render:${id}:${job}`, RENDER_MS);
+      call('__render', id, job, page, width, quality, scale);
+      const result = await answer;
+      if (result.type !== 'page') {
+        throw new PdfError('invalid', result.type === 'renderError' ? result.message : result.type);
+      }
+      if (result.id !== id || result.job !== job) throw new PdfError('invalid', 'answer of another request');
+      if (!result.data) throw new PdfError('invalid', 'empty page');
+      const [pointsWidth, pointsHeight] = result.points ?? [result.width, result.height];
+      return { base64: result.data, width: result.width, height: result.height, points: { width: pointsWidth, height: pointsHeight } };
+    });
   return {
     pages: message.pages,
-    render: (page, width, quality = 0.85) =>
-      inLane(async () => {
-        if (closed) throw new PdfError('unavailable');
-        const job = ++nextJob;
-        const answer = waitFor(`render:${id}:${job}`, RENDER_MS);
-        call('__render', id, job, page, Math.round(width), quality);
-        const result = await answer;
-        if (result.type !== 'page') {
-          throw new PdfError('invalid', result.type === 'renderError' ? result.message : result.type);
-        }
-        if (result.id !== id || result.job !== job) throw new PdfError('invalid', 'answer of another request');
-        if (!result.data) throw new PdfError('invalid', 'empty page');
-        return { base64: result.data, width: result.width, height: result.height };
-      }),
+    render: (page, width, quality = 0.85) => draw(page, Math.round(width), quality, 0),
+    renderScaled: (page, scale, quality) => draw(page, 0, quality, scale),
     close: () => {
       if (closed) return;
       closed = true;

@@ -1220,6 +1220,16 @@
     "frontBackImage": "Frente e verso na mesma imagem",
     "maxSize": "Tamanho máximo",
     "pdfAsIs": "O PDF é enviado como está.",
+    "pdfReduce": {
+      "progress": "Página {{page}} de {{pages}}…",
+      "stop": "Parar",
+      "stopHint": "Envia o PDF original",
+      "underLimit": "O PDF já tem {{size}}, menos de {{limit}}: o original é enviado, sem reduzir.",
+      "result": "Resultado: {{size}} (o original tem {{original}}).",
+      "textAsImage": "Na versão reduzida o texto vira imagem: não dá mais para selecionar nem pesquisar.",
+      "notReducible": "Este PDF não pode ser reduzido (talvez esteja protegido ou danificado): o original é enviado, {{size}}.",
+      "tooBig": "Mesmo na qualidade mais baixa não fica abaixo do limite: o menor arquivo é enviado, {{size}}."
+    },
     "severalInfo": "Um único PDF: os documentos um após o outro, com frente e verso de documentos e cartões na mesma página.",
     "quality": {
       "high": "Alta qualidade",

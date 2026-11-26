@@ -1220,6 +1220,16 @@
     "frontBackImage": "Fram- och baksida i en bild",
     "maxSize": "Maximal storlek",
     "pdfAsIs": "PDF:en skickas som den är.",
+    "pdfReduce": {
+      "progress": "Sida {{page}} av {{pages}}…",
+      "stop": "Avbryt",
+      "stopHint": "Skickar original-PDF:en",
+      "underLimit": "PDF:en är redan {{size}}, under {{limit}}: originalet skickas utan att förminskas.",
+      "result": "Resultat: {{size}} (originalet är {{original}}).",
+      "textAsImage": "I den förminskade versionen blir texten en bild: den går inte längre att markera eller söka i.",
+      "notReducible": "Den här PDF:en går inte att förminska (den kan vara skyddad eller skadad): originalet skickas, {{size}}.",
+      "tooBig": "Inte ens med lägsta kvalitet hamnar den under gränsen: den minsta filen skickas, {{size}}."
+    },
     "severalInfo": "En enda PDF: dokumenten efter varandra, med fram- och baksida av ID-handlingar och kort på samma sida.",
     "quality": {
       "high": "Hög kvalitet",

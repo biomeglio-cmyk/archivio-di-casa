@@ -1220,6 +1220,16 @@
     "frontBackImage": "Front and back in one image",
     "maxSize": "Maximum size",
     "pdfAsIs": "The PDF is sent as it is.",
+    "pdfReduce": {
+      "progress": "Page {{page}} of {{pages}}…",
+      "stop": "Stop",
+      "stopHint": "Sends the original PDF",
+      "underLimit": "The PDF is already {{size}}, under {{limit}}: the original is sent, not reduced.",
+      "result": "Result: {{size}} (the original is {{original}}).",
+      "textAsImage": "In the reduced version the text becomes an image: it can no longer be selected or searched.",
+      "notReducible": "This PDF can’t be reduced (it may be protected or damaged): the original is sent, {{size}}.",
+      "tooBig": "Even at the lowest quality it doesn’t get under the limit: the smallest file is sent, {{size}}."
+    },
     "severalInfo": "A single PDF: the documents one after another, with the front and back of IDs and cards on the same page.",
     "quality": {
       "high": "High quality",

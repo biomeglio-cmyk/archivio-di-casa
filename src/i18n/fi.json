@@ -1220,6 +1220,16 @@
     "frontBackImage": "Etu- ja takapuoli samaan kuvaan",
     "maxSize": "Enimmäiskoko",
     "pdfAsIs": "PDF lähetetään sellaisenaan.",
+    "pdfReduce": {
+      "progress": "Sivu {{page}}/{{pages}}…",
+      "stop": "Keskeytä",
+      "stopHint": "Lähettää alkuperäisen PDF:n",
+      "underLimit": "PDF on jo {{size}}, alle {{limit}}: alkuperäinen lähetetään pienentämättä.",
+      "result": "Tulos: {{size}} (alkuperäinen {{original}}).",
+      "textAsImage": "Pienennetyssä versiossa teksti muuttuu kuvaksi: sitä ei voi enää valita eikä hakea.",
+      "notReducible": "Tätä PDF:ää ei voi pienentää (se voi olla suojattu tai vioittunut): alkuperäinen lähetetään, {{size}}.",
+      "tooBig": "Edes heikoimmalla laadulla se ei mahdu rajaan: pienin tiedosto lähetetään, {{size}}."
+    },
     "severalInfo": "Yksi PDF: asiakirjat peräkkäin, henkilöpapereiden ja korttien etu- ja takapuoli samalla sivulla.",
     "quality": {
       "high": "Korkea laatu",

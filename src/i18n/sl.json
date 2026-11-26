@@ -1336,6 +1336,16 @@
     "frontBackImage": "Sprednja in hrbtna stran na eni sliki",
     "maxSize": "Največja velikost",
     "pdfAsIs": "PDF se pošlje tak, kot je.",
+    "pdfReduce": {
+      "progress": "Stran {{page}} od {{pages}} …",
+      "stop": "Prekini",
+      "stopHint": "Pošlje izvirni PDF",
+      "underLimit": "PDF ima že {{size}}, manj kot {{limit}}: pošlje se izvirnik, brez zmanjšanja.",
+      "result": "Rezultat: {{size}} (izvirnik: {{original}}).",
+      "textAsImage": "V zmanjšani različici besedilo postane slika: ni ga več mogoče označiti ali iskati.",
+      "notReducible": "Tega PDF-ja ni mogoče zmanjšati (morda je zaščiten ali poškodovan): pošlje se izvirnik, {{size}}.",
+      "tooBig": "Tudi pri najnižji kakovosti ne pride pod omejitev: pošlje se najmanjša datoteka, {{size}}."
+    },
     "severalInfo": "En PDF: dokumenti drug za drugim, s sprednjo in hrbtno stranjo izkaznic in kartic na isti strani.",
     "quality": {
       "high": "Visoka kakovost",

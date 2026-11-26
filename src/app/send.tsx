@@ -24,7 +24,8 @@ import { usesFrontBack } from '@/utils/page-labels';
 import { fileBaseName } from '@/send/file-name';
 import { imageSize } from '@/send/images';
 import { loadSendItems, type SendItem } from '@/send/load';
-import { prepareSend, type PreparedSend, type SendFormat } from '@/send/prepare';
+import type { ReduceProgress } from '@/send/imported-pdf';
+import { prepareSend, ReduceCancelled, type PreparedSend, type SendFormat } from '@/send/prepare';
 import {
   formatBytes,
   loadSendPreferences,
@@ -32,6 +33,7 @@ import {
   SIZE_LIMITS,
   sizeLimitLabel,
   type SendPreferences,
+  type SizeLimit,
 } from '@/send/send-preferences';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
@@ -85,6 +87,9 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const [aspects, setAspects] = useState<{ front: number; back: number } | null>(null);
   const [delivering, setDelivering] = useState(false);
   const [includeNote, setIncludeNote] = useState(false);
+  // An imported PDF always starts from "Originale" (the file untouched); its choice is not remembered
+  const [pdfLimit, setPdfLimit] = useState<SizeLimit>('original');
+  const [progress, setProgress] = useState<(ReduceProgress & { key: string }) | null>(null);
 
   const single = items.length === 1 ? items[0] : null;
   const importedPdf = Boolean(single?.hasPdf);
@@ -96,7 +101,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   // What the sheet actually allows for these documents
   const format: SendFormat = multi || importedPdf ? 'pdf' : preferences.format;
   const together = multi ? true : preferences.together;
-  const limit = importedPdf ? SIZE_LIMITS[0] : (SIZE_LIMITS.find((l) => l.key === preferences.limit) ?? SIZE_LIMITS[1]);
+  const limit = SIZE_LIMITS.find((l) => l.key === (importedPdf ? pdfLimit : preferences.limit)) ?? SIZE_LIMITS[1];
   const needsComposer = Boolean(single && twoFaces && format === 'jpeg' && together);
 
   const title = single ? single.title : t('common.documents', { count: items.length });
@@ -124,19 +129,34 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   useEffect(() => {
     if (needsComposer && !aspects) return; // the composer needs the real proportions first
     let active = true;
+    // Another option, Interrompi or closing the sheet stop the reduction of an imported PDF
+    const stop = new AbortController();
     prepareSend(
       items,
-      { format, together, limitBytes: limit.bytes },
+      {
+        format,
+        together,
+        limitBytes: limit.bytes,
+        signal: stop.signal,
+        onProgress: (step) => active && setProgress({ ...step, key }),
+      },
       baseName,
       needsComposer ? (options) => composerRef.current!.compose(options) : null,
     ).then(
       (prepared) => active && setResult({ key, prepared }),
-      (error: unknown) => active && setResult({ key, error: error instanceof Error ? error.message : String(error) }),
+      (error: unknown) => {
+        if (!active || error instanceof ReduceCancelled) return;
+        setResult({ key, error: error instanceof Error ? error.message : String(error) });
+      },
     );
     return () => {
       active = false;
+      stop.abort();
     };
   }, [key, items, format, together, limit.bytes, baseName, needsComposer, aspects]);
+
+  // "Pagina 3 di 32…" while an imported PDF is being reduced (only for the options shown)
+  const reducing = busy && importedPdf && limit.bytes !== null && progress?.key === key ? progress : null;
 
   function update(change: Partial<SendPreferences>) {
     const next = { ...preferences, ...change };
@@ -304,10 +324,16 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
         accessibilityLabel={t('send.maxSize')}
         values={SIZE_LIMITS.map(sizeLimitLabel)}
         selectedIndex={SIZE_LIMITS.indexOf(limit)}
-        enabled={!importedPdf}
-        onChange={(index) => update({ limit: SIZE_LIMITS[index].key })}
+        onChange={(index) => (importedPdf ? setPdfLimit(SIZE_LIMITS[index].key) : update({ limit: SIZE_LIMITS[index].key }))}
       />
-      {importedPdf && <Text style={styles.small}>{t('send.pdfAsIs')}</Text>}
+      {importedPdf && (
+        <ImportedPdfInfo
+          prepared={prepared}
+          limitLabel={sizeLimitLabel(limit)}
+          reducing={reducing}
+          onStop={() => setPdfLimit('original')}
+        />
+      )}
       {multi && (
         <Text style={styles.small}>{t('send.severalInfo')}</Text>
       )}
@@ -356,6 +382,56 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
       )}
     </ScrollView>
   );
+}
+
+// Under "Peso massimo" for an imported PDF: what will go, or the progress of the reduction with
+// Interrompi (back to the original)
+function ImportedPdfInfo({ prepared, limitLabel, reducing, onStop }: {
+  prepared: PreparedSend | undefined;
+  limitLabel: string;
+  reducing: ReduceProgress | null;
+  onStop: () => void;
+}) {
+  const { t } = useI18n();
+  const styles = useThemedStyles(makeStyles);
+  if (reducing) {
+    const text = t('send.pdfReduce.progress', { page: reducing.page, pages: reducing.pages });
+    return (
+      <View style={styles.reduceBox}>
+        <View style={styles.metaRow} accessible accessibilityLabel={text} accessibilityState={{ busy: true }}>
+          <ActivityIndicator size="small" />
+          <Text style={styles.reduceText}>{text}</Text>
+        </View>
+        <Pressable
+          onPress={onStop}
+          accessibilityRole="button"
+          accessibilityHint={t('send.pdfReduce.stopHint')}
+          style={({ pressed }) => [styles.stop, pressed && styles.dimmed]}>
+          <Text style={styles.stopText}>{t('send.pdfReduce.stop')}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  const pdf = prepared?.pdf;
+  if (!pdf) return null;
+  if (pdf.outcome === 'underLimit') {
+    return (
+      <Text style={styles.small}>
+        {t('send.pdfReduce.underLimit', { size: formatBytes(pdf.originalBytes), limit: limitLabel })}
+      </Text>
+    );
+  }
+  if (pdf.outcome === 'reduced' && prepared) {
+    return (
+      <>
+        <Text style={styles.small}>
+          {t('send.pdfReduce.result', { size: formatBytes(prepared.bytes), original: formatBytes(pdf.originalBytes) })}
+        </Text>
+        <Text style={styles.small}>{t('send.pdfReduce.textAsImage')}</Text>
+      </>
+    );
+  }
+  return <Text style={styles.small}>{t('send.pdfAsIs')}</Text>;
 }
 
 // A row with a switch, read by VoiceOver as one switch (the whole row toggles it)
@@ -534,6 +610,33 @@ const makeStyles = (c: Palette) =>
     lineHeight: 18,
     fontFamily: FONTS.regular,
     color: c.textSecondary,
+  },
+  reduceBox: {
+    marginTop: 10,
+    gap: 10,
+  },
+  reduceText: {
+    flexShrink: 1,
+    fontSize: 14,
+    lineHeight: 19,
+    fontFamily: FONTS.medium,
+    color: c.text,
+  },
+  stop: {
+    alignSelf: 'flex-start',
+    minHeight: 48,
+    minWidth: 48,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 24,
+    backgroundColor: c.lilac,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stopText: {
+    fontSize: 15,
+    fontFamily: FONTS.semiBold,
+    color: c.indigo,
   },
   files: {
     marginTop: 14,

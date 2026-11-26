@@ -1220,6 +1220,16 @@
     "frontBackImage": "For- og bakside i ett bilde",
     "maxSize": "Maksimal størrelse",
     "pdfAsIs": "PDF-en sendes som den er.",
+    "pdfReduce": {
+      "progress": "Side {{page}} av {{pages}}…",
+      "stop": "Stopp",
+      "stopHint": "Sender den originale PDF-en",
+      "underLimit": "PDF-en er allerede {{size}}, under {{limit}}: originalen sendes uten å bli gjort mindre.",
+      "result": "Resultat: {{size}} (originalen er {{original}}).",
+      "textAsImage": "I den mindre versjonen blir teksten et bilde: den kan ikke lenger merkes eller søkes i.",
+      "notReducible": "Denne PDF-en kan ikke gjøres mindre (den kan være beskyttet eller skadet): originalen sendes, {{size}}.",
+      "tooBig": "Selv med laveste kvalitet kommer den ikke under grensen: den minste filen sendes, {{size}}."
+    },
     "severalInfo": "Én samlet PDF: dokumentene etter hverandre, med for- og baksiden av ID-er og kort på samme side.",
     "quality": {
       "high": "Høy kvalitet",

@@ -1220,6 +1220,16 @@
     "frontBackImage": "Recto et verso sur une image",
     "maxSize": "Taille maximale",
     "pdfAsIs": "Le PDF est envoyé tel quel.",
+    "pdfReduce": {
+      "progress": "Page {{page}} sur {{pages}}…",
+      "stop": "Arrêter",
+      "stopHint": "Envoie le PDF d’origine",
+      "underLimit": "Le PDF fait déjà {{size}}, moins de {{limit}} : l’original est envoyé, sans réduction.",
+      "result": "Résultat : {{size}} (l’original fait {{original}}).",
+      "textAsImage": "Dans la version réduite, le texte devient une image : il ne peut plus être sélectionné ni recherché.",
+      "notReducible": "Ce PDF ne peut pas être réduit (il est peut-être protégé ou endommagé) : l’original est envoyé, {{size}}.",
+      "tooBig": "Même à la qualité la plus basse, il dépasse la limite : le fichier le plus léger est envoyé, {{size}}."
+    },
     "severalInfo": "Un seul PDF : les documents à la suite, avec le recto et le verso des pièces d’identité et des cartes sur la même page.",
     "quality": {
       "high": "Haute qualité",

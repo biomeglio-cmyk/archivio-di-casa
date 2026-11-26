@@ -1220,6 +1220,16 @@
     "frontBackImage": "For- og bagside i ét billede",
     "maxSize": "Maksimal størrelse",
     "pdfAsIs": "PDF’en sendes, som den er.",
+    "pdfReduce": {
+      "progress": "Side {{page}} af {{pages}}…",
+      "stop": "Stop",
+      "stopHint": "Sender den originale PDF",
+      "underLimit": "PDF’en fylder allerede {{size}}, under {{limit}}: originalen sendes uden at blive gjort mindre.",
+      "result": "Resultat: {{size}} (originalen fylder {{original}}).",
+      "textAsImage": "I den mindre udgave bliver teksten til et billede: den kan ikke længere markeres eller søges i.",
+      "notReducible": "Denne PDF kan ikke gøres mindre (den er måske beskyttet eller beskadiget): originalen sendes, {{size}}.",
+      "tooBig": "Selv med laveste kvalitet kommer den ikke under grænsen: den mindste fil sendes, {{size}}."
+    },
     "severalInfo": "Én samlet PDF: dokumenterne efter hinanden, med for- og bagside af id- og andre kort på samme side.",
     "quality": {
       "high": "Høj kvalitet",

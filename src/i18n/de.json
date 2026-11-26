@@ -1229,6 +1229,16 @@
     "frontBackImage": "Vorder- und Rückseite in einem Bild",
     "maxSize": "Maximale Größe",
     "pdfAsIs": "Das PDF wird unverändert gesendet.",
+    "pdfReduce": {
+      "progress": "Seite {{page}} von {{pages}} …",
+      "stop": "Abbrechen",
+      "stopHint": "Sendet das Original-PDF",
+      "underLimit": "Das PDF hat schon {{size}}, weniger als {{limit}}: Das Original wird unverkleinert gesendet.",
+      "result": "Ergebnis: {{size}} (Original: {{original}}).",
+      "textAsImage": "In der verkleinerten Fassung wird der Text zu einem Bild: Er lässt sich nicht mehr markieren oder durchsuchen.",
+      "notReducible": "Dieses PDF lässt sich nicht verkleinern (vielleicht geschützt oder beschädigt): Das Original wird gesendet, {{size}}.",
+      "tooBig": "Auch bei niedrigster Qualität bleibt es über dem Limit: Die kleinste Datei wird gesendet, {{size}}."
+    },
     "severalInfo": "Ein einziges PDF: die Dokumente nacheinander, Vorder- und Rückseite von Ausweisen und Karten auf derselben Seite.",
     "quality": {
       "high": "Hohe Qualität",

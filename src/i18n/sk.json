@@ -1278,6 +1278,16 @@
     "frontBackImage": "Predná a zadná strana v jednom obrázku",
     "maxSize": "Maximálna veľkosť",
     "pdfAsIs": "PDF sa pošle tak, ako je.",
+    "pdfReduce": {
+      "progress": "Strana {{page}} z {{pages}}…",
+      "stop": "Prerušiť",
+      "stopHint": "Odošle pôvodné PDF",
+      "underLimit": "PDF má už {{size}}, menej ako {{limit}}: odošle sa originál bez zmenšenia.",
+      "result": "Výsledok: {{size}} (originál: {{original}}).",
+      "textAsImage": "V zmenšenej verzii sa text zmení na obrázok: už ho nemožno označiť ani v ňom hľadať.",
+      "notReducible": "Toto PDF sa nedá zmenšiť (možno je chránené alebo poškodené): odošle sa originál, {{size}}.",
+      "tooBig": "Ani pri najnižšej kvalite sa nezmestí pod limit: odošle sa najmenší súbor, {{size}}."
+    },
     "severalInfo": "Jedno PDF: dokumenty jeden za druhým, predná a zadná strana preukazov a kariet na tej istej strane.",
     "quality": {
       "high": "Vysoká kvalita",

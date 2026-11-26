@@ -1220,6 +1220,16 @@
     "frontBackImage": "Fronte e retro in un'immagine",
     "maxSize": "Peso massimo",
     "pdfAsIs": "Il PDF viene inviato così com’è.",
+    "pdfReduce": {
+      "progress": "Pagina {{page}} di {{pages}}…",
+      "stop": "Interrompi",
+      "stopHint": "Invia il PDF originale",
+      "underLimit": "Il PDF pesa già {{size}}, meno di {{limit}}: viene inviato l’originale, senza ridurlo.",
+      "result": "Risultato: {{size}} (l’originale pesa {{original}}).",
+      "textAsImage": "Nella versione ridotta il testo diventa un’immagine: non si può più selezionare né cercare.",
+      "notReducible": "Questo PDF non si può ridurre (forse è protetto o danneggiato): viene inviato l’originale, {{size}}.",
+      "tooBig": "Anche alla qualità più bassa non scende sotto il limite: viene inviato il file più piccolo, {{size}}."
+    },
     "severalInfo": "Un unico PDF: i documenti uno dopo l’altro, fronte e retro di documenti d’identità e tessere sulla stessa pagina.",
     "quality": {
       "high": "Qualità alta",

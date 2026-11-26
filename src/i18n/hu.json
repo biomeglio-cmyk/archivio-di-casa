@@ -1220,6 +1220,16 @@
     "frontBackImage": "Elő- és hátlap egy képen",
     "maxSize": "Maximális méret",
     "pdfAsIs": "A PDF változatlanul kerül elküldésre.",
+    "pdfReduce": {
+      "progress": "{{page}}. oldal / {{pages}}…",
+      "stop": "Leállítás",
+      "stopHint": "Az eredeti PDF-et küldi el",
+      "underLimit": "A PDF már most {{size}}, kevesebb mint {{limit}}: az eredeti megy el, kicsinyítés nélkül.",
+      "result": "Eredmény: {{size}} (eredeti: {{original}}).",
+      "textAsImage": "A kicsinyített változatban a szöveg képpé válik: többé nem jelölhető ki és nem kereshető.",
+      "notReducible": "Ez a PDF nem kicsinyíthető (talán védett vagy sérült): az eredeti megy el, {{size}}.",
+      "tooBig": "A legalacsonyabb minőségben sem fér a korlát alá: a legkisebb fájl megy el, {{size}}."
+    },
     "severalInfo": "Egyetlen PDF: a dokumentumok egymás után, az igazolványok és kártyák elő- és hátlapjával ugyanazon az oldalon.",
     "quality": {
       "high": "Magas minőség",

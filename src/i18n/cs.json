@@ -1278,6 +1278,16 @@
     "frontBackImage": "Přední a zadní strana v jednom obrázku",
     "maxSize": "Maximální velikost",
     "pdfAsIs": "PDF se odešle tak, jak je.",
+    "pdfReduce": {
+      "progress": "Strana {{page}} z {{pages}}…",
+      "stop": "Přerušit",
+      "stopHint": "Odešle původní PDF",
+      "underLimit": "PDF má už {{size}}, méně než {{limit}}: odešle se originál bez zmenšení.",
+      "result": "Výsledek: {{size}} (originál: {{original}}).",
+      "textAsImage": "Ve zmenšené verzi se text změní na obrázek: už ho nelze označit ani v něm hledat.",
+      "notReducible": "Toto PDF nelze zmenšit (možná je chráněné nebo poškozené): odešle se originál, {{size}}.",
+      "tooBig": "Ani při nejnižší kvalitě se nevejde pod limit: odešle se nejmenší soubor, {{size}}."
+    },
     "severalInfo": "Jedno PDF: dokumenty jeden za druhým, přední a zadní strana průkazů a karet na stejné stránce.",
     "quality": {
       "high": "Vysoká kvalita",

@@ -1278,6 +1278,16 @@
     "frontBackImage": "Fața și versoul într-o imagine",
     "maxSize": "Dimensiune maximă",
     "pdfAsIs": "PDF-ul este trimis așa cum este.",
+    "pdfReduce": {
+      "progress": "Pagina {{page}} din {{pages}}…",
+      "stop": "Oprește",
+      "stopHint": "Trimite PDF-ul original",
+      "underLimit": "PDF-ul are deja {{size}}, sub {{limit}}: se trimite originalul, fără reducere.",
+      "result": "Rezultat: {{size}} (originalul are {{original}}).",
+      "textAsImage": "În versiunea redusă textul devine imagine: nu mai poate fi selectat sau căutat.",
+      "notReducible": "Acest PDF nu poate fi redus (poate e protejat sau deteriorat): se trimite originalul, {{size}}.",
+      "tooBig": "Nici la calitatea cea mai joasă nu coboară sub limită: se trimite cel mai mic fișier, {{size}}."
+    },
     "severalInfo": "Un singur PDF: documentele unul după altul, cu fața și versoul actelor și cardurilor pe aceeași pagină.",
     "quality": {
       "high": "Calitate înaltă",

@@ -30,7 +30,8 @@ import { paletteName } from '@/constants/palettes';
 import { getPreferences, savePreferences, type Preferences } from '@/settings/preferences';
 import { setEmptyHomePreview, useEmptyHomePreview } from '@/settings/debug-previews';
 import { DEBUG_TOOLS } from '@/settings/debug-tools';
-import { FREE_LIMIT_ENFORCED, setLimitPreview, useLimitPreview } from '@/settings/free-limit';
+import { getPurchaseState, isSimulating, restorePurchase, setSimulatePurchase, STORE_AVAILABLE, usePurchase } from '@/purchase/purchase-service';
+import { setLimitPreview, useLimitPreview } from '@/settings/free-limit';
 import { chooseAction } from '@/utils/action-sheet';
 import { daysBefore } from '@/constants/deadline-options';
 import type { ThemeMode } from '@/settings/theme-mode';
@@ -58,6 +59,18 @@ const TINTS = (p: Palette): Record<'security' | 'grey' | 'reminders' | 'backup' 
     info: tint('#E6F7F0', '#1F7A5A', '#14282A', '#7FE0BC'),
   };
 };
+
+// "Ripristina acquisto" from Impostazioni: the store is asked again; the answer in an alert
+async function restoreAndTell(): Promise<void> {
+  await restorePurchase();
+  const { status, restoreResult, error } = getPurchaseState();
+  if (status === 'restoring') return; // a second tap while the first is still asking
+  if (restoreResult === 'restored' || (status === 'unlocked' && !error)) Alert.alert(t('unlock.restored'));
+  else if (restoreResult === 'none') Alert.alert(t('unlock.restoreNone'));
+  else if (error === 'network') Alert.alert(t('unlock.errorNetwork'));
+  else if (error === 'unavailable' || status === 'unavailable') Alert.alert(t('unlock.unavailable'));
+  else Alert.alert(t('unlock.errorOther'));
+}
 
 const daysLabel = daysBefore; // "1 giorno prima", "7 giorni prima"…
 
@@ -91,6 +104,8 @@ export default function SettingsScreen() {
   // Hidden test switch: 5 taps on the version show "Anteprima limite gratuito"
   const limitPreview = useLimitPreview();
   const [versionTaps, setVersionTaps] = useState(0);
+  const { state: purchase, unlocked } = usePurchase();
+  const [simulating, setSimulating] = useState(isSimulating);
   const emptyHomePreview = useEmptyHomePreview();
   // Never in production builds (settings/debug-tools.ts)
   const showDebug = DEBUG_TOOLS && (versionTaps >= 5 || limitPreview || emptyHomePreview);
@@ -151,6 +166,10 @@ export default function SettingsScreen() {
   const currentPalette = paletteName(paletteId);
   const version = Constants.expoConfig?.version ?? '1.0';
   const open = (href: Href) => router.push(href);
+  const toggleSimulate = (on: boolean) => {
+    setSimulatePurchase(on);
+    setSimulating(on);
+  };
 
   return (
     <ScrollView
@@ -308,6 +327,22 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title={t('settings.sections.info')}>
+        {unlocked ? (
+          <SettingsRow
+            symbol="checkmark.seal"
+            tint={TINTS(theme).info}
+            label={t('settings.fullVersion')}
+            value={t('settings.fullVersionValue')}
+          />
+        ) : (
+          <SettingsRow
+            symbol="arrow.clockwise"
+            tint={TINTS(theme).info}
+            label={purchase.status === 'restoring' ? t('unlock.restoring') : t('unlock.restore')}
+            subtitle={t('settings.restorePurchaseSubtitle')}
+            onPress={() => void restoreAndTell()}
+          />
+        )}
         <SettingsRow symbol="questionmark.circle" tint={TINTS(theme).info} label={t('settings.help')} onPress={() => open('/onboarding')} />
         <SettingsRow
           symbol="envelope"
@@ -319,7 +354,18 @@ export default function SettingsScreen() {
         <SettingsRow symbol="lock" tint={TINTS(theme).info} label={t('settings.privacy')} onPress={() => open('/about')} />
         <SettingsRow symbol="doc.text" tint={TINTS(theme).info} label={t('settings.terms')} onPress={() => open('/terms')} />
         <SettingsRow symbol="star" tint={TINTS(theme).info} label={t('settings.rate')} onPress={rateApp} />
-        {showDebug && !FREE_LIMIT_ENFORCED && (
+        {showDebug && !STORE_AVAILABLE && (
+          <SettingsRow
+            symbol="ladybug"
+            tint={TINTS(theme).info}
+            label={t('settings.debug.simulatePurchase')}
+            subtitle={t('settings.debug.simulatePurchaseSubtitle')}
+            onPress={() => toggleSimulate(!simulating)}
+            checked={simulating}
+            trailing={<Switch value={simulating} onValueChange={toggleSimulate} />}
+          />
+        )}
+        {showDebug && (
           <SettingsRow
             symbol="ladybug"
             tint={TINTS(theme).info}
@@ -455,7 +501,7 @@ function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, 
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole={isSwitch ? 'switch' : 'button'}
+      accessibilityRole={isSwitch ? 'switch' : onPress ? 'button' : 'text'}
       accessibilityLabel={value ? `${label}, ${value}` : label}
       accessibilityHint={subtitle}
       accessibilityState={isSwitch ? { checked } : expanded === undefined ? undefined : { expanded }}

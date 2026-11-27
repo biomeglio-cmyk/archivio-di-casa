@@ -1217,8 +1217,6 @@
     "title": "Edytuj kartę"
   },
   "unlock": {
-    "storeOnly": "Dostępne w wersji z App Store",
-    "storeOnly_android": "Dostępne w wersji z Google Play",
     "remainingNone": "Wykorzystano wszystkie darmowe miejsca.",
     "remaining_one": "Możesz dodać jeszcze {{count}}.",
     "remaining_few": "Możesz dodać jeszcze {{count}}.",
@@ -1259,7 +1257,20 @@
     "continueFree": "Kontynuuj za darmo",
     "restore": "Przywróć zakup",
     "terms": "Warunki",
-    "privacy": "Prywatność"
+    "privacy": "Prywatność",
+    "priceMissing": "Nie wczytano ceny",
+    "connecting": "Łączenie…",
+    "purchasing": "Trwa zakup…",
+    "restoring": "Przywracanie…",
+    "pendingTitle": "Zakup oczekuje",
+    "pendingText": "Brakuje jeszcze zgody lub potwierdzenia płatności. Aplikacja odblokuje się sama, gdy tylko nadejdzie.",
+    "doneTitle": "Odblokowano",
+    "doneText": "Dziękujemy! Teraz możesz dodać tyle dokumentów i kart, ile chcesz.",
+    "restored": "Zakup przywrócony: aplikacja jest odblokowana.",
+    "restoreNone": "Na tym koncie nie ma zakupu do przywrócenia.",
+    "unavailable": "Zakupy są teraz niedostępne na tym urządzeniu.",
+    "errorNetwork": "Brak połączenia. Spróbuj ponownie, gdy będziesz online.",
+    "errorOther": "Zakup się nie udał. Spróbuj ponownie."
   },
   "deleteActions": {
     "otherCategoryTitle": "Kategoria „Inne”",
@@ -1576,7 +1587,9 @@
       "emptyHome": "Podgląd pustego ekranu Start",
       "emptyHomeSubtitle": "Tylko do testów: Start tak, jakby nie było dokumentów (Twoje dane zostają)",
       "onboarding": "Pokaż powitanie ponownie",
-      "onboardingSubtitle": "Tylko do testów: strony powitania 1–4"
+      "onboardingSubtitle": "Tylko do testów: strony powitania 1–4",
+      "simulatePurchase": "Symuluj zakup",
+      "simulatePurchaseSubtitle": "Wypróbuj zakup i przywracanie bez płacenia"
     },
     "version": "Sottomano · wersja {{version}}",
     "theme": {
@@ -1585,7 +1598,10 @@
       "auto": "Automatyczny",
       "light": "Jasny",
       "dark": "Ciemny"
-    }
+    },
+    "restorePurchaseSubtitle": "Na nowym telefonie lub po ponownej instalacji",
+    "fullVersion": "Pełna wersja",
+    "fullVersionValue": "Odblokowana"
   },
   "backup": {
     "title": "Kopia zapasowa",
@@ -1753,7 +1769,8 @@
       "reminders": "Otrzymuj przypomnienia"
     },
     "blocked": "Dodawanie kolejnych dokumentów i kart",
-    "unlock": "Odblokuj bez limitów za {{price}}"
+    "unlock": "Odblokuj bez limitów za {{price}}",
+    "unlockNoPrice": "Odblokuj bez limitów"
   },
   "limitCard": {
     "title_one": "Wykorzystano {{used}} z {{count}} darmowego miejsca",

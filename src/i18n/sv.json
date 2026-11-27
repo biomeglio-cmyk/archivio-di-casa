@@ -1107,8 +1107,6 @@
     "title": "Redigera kort"
   },
   "unlock": {
-    "storeOnly": "Tillgängligt i App Store-versionen",
-    "storeOnly_android": "Tillgängligt i Google Play-versionen",
     "remainingNone": "Du har använt alla gratisplatser.",
     "remaining_one": "Du kan lägga till {{count}} till.",
     "remaining_other": "Du kan lägga till {{count}} till.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Fortsätt gratis",
     "restore": "Återställ köp",
     "terms": "Villkor",
-    "privacy": "Integritet"
+    "privacy": "Integritet",
+    "priceMissing": "Priset kunde inte läsas in",
+    "connecting": "Ansluter…",
+    "purchasing": "Köper…",
+    "restoring": "Återställer…",
+    "pendingTitle": "Köpet väntar",
+    "pendingText": "Det saknas fortfarande ett godkännande eller en bekräftelse av betalningen. Appen låses upp av sig själv så snart den kommer.",
+    "doneTitle": "Upplåst",
+    "doneText": "Tack! Nu kan du lägga till så många dokument och kort du vill.",
+    "restored": "Köpet är återställt: appen är upplåst.",
+    "restoreNone": "Det finns inget köp att återställa för det här kontot.",
+    "unavailable": "Köp är inte tillgängliga på den här enheten just nu.",
+    "errorNetwork": "Ingen anslutning. Försök igen när du är online.",
+    "errorOther": "Köpet gick inte igenom. Försök igen."
   },
   "deleteActions": {
     "otherCategoryTitle": "Kategorin ”Övrigt”",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Förhandsvisa tom Hem",
       "emptyHomeSubtitle": "Bara för test: Hem som om det inte fanns några dokument (dina data finns kvar)",
       "onboarding": "Visa välkomstsidorna igen",
-      "onboardingSubtitle": "Bara för test: välkomstsidorna 1–4"
+      "onboardingSubtitle": "Bara för test: välkomstsidorna 1–4",
+      "simulatePurchase": "Simulera köp",
+      "simulatePurchaseSubtitle": "Testa köp och återställning utan att betala"
     },
     "version": "Sottomano · version {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automatiskt",
       "light": "Ljust",
       "dark": "Mörkt"
-    }
+    },
+    "restorePurchaseSubtitle": "På en ny telefon eller efter ominstallation",
+    "fullVersion": "Fullversion",
+    "fullVersionValue": "Upplåst"
   },
   "backup": {
     "title": "Säkerhetskopia",
@@ -1607,7 +1623,8 @@
       "reminders": "Få påminnelser"
     },
     "blocked": "Lägg till fler dokument eller kort",
-    "unlock": "Lås upp utan gränser för {{price}}"
+    "unlock": "Lås upp utan gränser för {{price}}",
+    "unlockNoPrice": "Lås upp utan gränser"
   },
   "limitCard": {
     "title_one": "{{used}} av {{count}} gratisplats använd",

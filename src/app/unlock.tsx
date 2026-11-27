@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect } from 'react';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark } from '@/components/logo-mark';
@@ -13,7 +14,9 @@ import { onSoftTint, type Palette, softTint, Spacing } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { t as translate, useI18n } from '@/i18n';
-import { getFreeUsage, unlockPrice } from '@/settings/free-limit';
+import type { PurchaseState } from '@/purchase/purchase-logic';
+import { buyUnlock, dismissPurchaseMessage, restorePurchase, retryPrice, startPurchases, usePurchase } from '@/purchase/purchase-service';
+import { getFreeUsage } from '@/settings/free-limit';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 
@@ -22,9 +25,21 @@ const MINT_INK = (p: Palette) => onSoftTint(p, '#1F7A5A', '#7FE0BC');
 // Keys of unlock.benefits.<key>.title / .text
 const BENEFITS = ['unlimited', 'reminders', 'offline', 'family'] as const;
 
-// The purchase needs StoreKit, which only works in a build from the App Store (not in Expo Go)
-function storeOnly() {
-  Alert.alert(translate('unlock.storeOnly'));
+// The line under the button: what is happening or what went wrong (null: nothing to say)
+function purchaseMessage(state: PurchaseState): string | null {
+  if (state.restoreResult === 'none') return translate('unlock.restoreNone');
+  if (state.error === 'network') return translate('unlock.errorNetwork');
+  if (state.error === 'unavailable' || state.status === 'unavailable') return translate('unlock.unavailable');
+  if (state.error) return translate('unlock.errorOther');
+  return null;
+}
+
+// The button's label: the store's localized price when loaded, else "Sblocca" alone
+function buyLabel(state: PurchaseState): string {
+  if (state.status === 'connecting') return translate('unlock.connecting');
+  if (state.status === 'purchasing') return translate('unlock.purchasing');
+  if (state.status === 'restoring') return translate('unlock.restoring');
+  return state.price ? translate('unlock.buy', { price: state.price }) : translate('freeUsageCard.unlock');
 }
 
 function remainingText(remaining: number): string {
@@ -33,7 +48,7 @@ function remainingText(remaining: number): string {
 }
 
 // "Sblocca" (docs/design/Sblocca.dc.html): what the free version allows, how much is used, the
-// one-time 0,99 € purchase. Purchase and "Ripristina acquisto" are stubs for now.
+// one-time purchase at the store's own price (purchase/purchase-service.ts), "Ripristina acquisto".
 export default function UnlockScreen() {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -44,6 +59,28 @@ export default function UnlockScreen() {
   const { data: usage } = useDbQuery(getFreeUsage, []);
   const used = usage?.shown ?? 0; // never more than the limit ("7 di 7")
   const limit = usage?.limit ?? 7;
+  const { state, unlocked } = usePurchase();
+  const message = purchaseMessage(state);
+  const pending = state.status === 'pending' && !unlocked;
+  const priceText = state.price ?? (state.priceFailed ? t('unlock.priceMissing') : '');
+
+  // VoiceOver / TalkBack hear what changed: unlocked, pending, a problem
+  const spoken = unlocked
+    ? state.restoreResult === 'restored'
+      ? t('unlock.restored')
+      : t('unlock.doneTitle')
+    : pending
+      ? t('unlock.pendingTitle')
+      : message;
+  useEffect(() => {
+    if (spoken) AccessibilityInfo.announceForAccessibility(spoken);
+  }, [spoken]);
+  // Not connected at launch (offline, store busy): try again here. A message left from an earlier
+  // visit is not shown again.
+  useEffect(() => {
+    void startPurchases();
+    return () => dismissPurchaseMessage();
+  }, []);
 
   return (
     <ScrollView
@@ -119,22 +156,75 @@ export default function UnlockScreen() {
       <View
         style={[styles.price, large && styles.priceLarge]}
         accessible
-        accessibilityLabel={`${t('unlock.priceTitle')}, ${unlockPrice()}, ${t('unlock.priceText')}`}>
+        accessibilityLabel={[t('unlock.priceTitle'), priceText, t('unlock.priceText')].filter(Boolean).join(', ')}>
         <View style={styles.priceTexts}>
           <Text style={styles.priceTitle}>{t('unlock.priceTitle')}</Text>
           <Text style={styles.priceText}>{t('unlock.priceText')}</Text>
         </View>
-        <Text style={styles.priceValue}>{unlockPrice()}</Text>
+        {state.price ? (
+          <Text style={styles.priceValue}>{state.price}</Text>
+        ) : state.priceFailed ? (
+          <Text style={styles.priceMissing}>{priceText}</Text>
+        ) : null}
       </View>
+      {!state.price && state.priceFailed && !unlocked && (
+        <View style={styles.retry}>
+          <Link label={t('common.retry')} onPress={retryPrice} role="button" />
+        </View>
+      )}
 
-      <View style={styles.buy}>
-        <PrimaryButton label={t('unlock.buy', { price: unlockPrice() })} onPress={storeOnly} />
-      </View>
-      <Pressable onPress={() => router.back()} accessibilityRole="button" style={styles.free}>
-        <Text style={styles.freeText}>{t('unlock.continueFree')}</Text>
-      </Pressable>
+      {unlocked ? (
+        <>
+          <View style={[styles.notice, styles.noticeDone]} accessible accessibilityLiveRegion="polite">
+            <View style={styles.noticeTitleRow}>
+              <Icon name="checkmark.circle.fill" tintColor={theme.success} size={20} />
+              <Text style={[styles.noticeTitle, styles.noticeTitleDone]}>{t('unlock.doneTitle')}</Text>
+            </View>
+            <Text style={styles.noticeText}>
+              {state.restoreResult === 'restored' ? t('unlock.restored') : t('unlock.doneText')}
+            </Text>
+          </View>
+          <View style={styles.buy}>
+            <PrimaryButton label={t('common.done')} onPress={() => router.back()} />
+          </View>
+        </>
+      ) : (
+        <>
+          {pending ? (
+            <View style={styles.notice} accessible accessibilityLiveRegion="polite">
+              <View style={styles.noticeTitleRow}>
+                <Icon name="clock" tintColor={theme.indigo} size={20} />
+                <Text style={styles.noticeTitle}>{t('unlock.pendingTitle')}</Text>
+              </View>
+              <Text style={styles.noticeText}>{t('unlock.pendingText')}</Text>
+            </View>
+          ) : (
+            <View style={styles.buy}>
+              <PrimaryButton
+                label={buyLabel(state)}
+                disabled={state.status !== 'ready'}
+                onPress={() => void buyUnlock()}
+              />
+            </View>
+          )}
+          {message && (
+            <Text style={styles.message} accessibilityLiveRegion="polite" accessibilityRole="alert">
+              {message}
+            </Text>
+          )}
+          <Pressable onPress={() => router.back()} accessibilityRole="button" style={styles.free}>
+            <Text style={styles.freeText}>{t('unlock.continueFree')}</Text>
+          </Pressable>
+        </>
+      )}
       <View style={styles.links}>
-        <Link label={t('unlock.restore')} onPress={storeOnly} role="button" />
+        {!unlocked && (
+          <Link
+            label={state.status === 'restoring' ? t('unlock.restoring') : t('unlock.restore')}
+            onPress={() => void restorePurchase()}
+            role="button"
+          />
+        )}
         <Link label={t('unlock.terms')} onPress={() => router.push('/terms')} />
         <Link label={t('unlock.privacy')} onPress={() => router.push('/about')} />
       </View>
@@ -328,8 +418,56 @@ const makeStyles = (c: Palette) =>
     fontFamily: FONTS.bold,
     color: c.indigo,
   },
+  priceMissing: {
+    fontSize: 15,
+    fontFamily: FONTS.medium,
+    color: c.textSecondary,
+  },
+  retry: {
+    marginTop: 12,
+    alignItems: 'center',
+  },
   buy: {
     marginTop: 18,
+  },
+  notice: {
+    marginTop: 18,
+    padding: 16,
+    borderRadius: 20,
+    borderCurve: 'continuous',
+    backgroundColor: c.paleLilac,
+    gap: 6,
+  },
+  noticeDone: {
+    backgroundColor: c.successBackground,
+  },
+  noticeTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  noticeTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    fontFamily: FONTS.semiBold,
+    color: c.text,
+  },
+  noticeTitleDone: {
+    color: c.success,
+  },
+  noticeText: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: FONTS.regular,
+    color: c.text,
+  },
+  message: {
+    marginTop: 12,
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: FONTS.regular,
+    color: c.textSecondary,
+    textAlign: 'center',
   },
   free: {
     marginTop: 10,

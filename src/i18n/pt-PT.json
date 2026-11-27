@@ -1107,8 +1107,6 @@
     "title": "Editar cartão"
   },
   "unlock": {
-    "storeOnly": "Disponível na versão da App Store",
-    "storeOnly_android": "Disponível na versão do Google Play",
     "remainingNone": "Usaste todos os espaços gratuitos.",
     "remaining_one": "Ainda podes adicionar {{count}}.",
     "remaining_other": "Ainda podes adicionar {{count}}.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Continuar grátis",
     "restore": "Restaurar compra",
     "terms": "Termos",
-    "privacy": "Privacidade"
+    "privacy": "Privacidade",
+    "priceMissing": "Preço não carregado",
+    "connecting": "A ligar…",
+    "purchasing": "A comprar…",
+    "restoring": "A restaurar…",
+    "pendingTitle": "Compra pendente",
+    "pendingText": "Ainda falta uma aprovação ou a confirmação do pagamento. A app desbloqueia-se sozinha assim que chegar.",
+    "doneTitle": "Desbloqueada",
+    "doneText": "Obrigado! Agora pode adicionar todos os documentos e cartões que quiser.",
+    "restored": "Compra restaurada: a app está desbloqueada.",
+    "restoreNone": "Não há nenhuma compra para restaurar nesta conta.",
+    "unavailable": "As compras não estão disponíveis neste dispositivo de momento.",
+    "errorNetwork": "Sem ligação. Tente novamente quando estiver online.",
+    "errorOther": "A compra não foi concluída. Tente novamente."
   },
   "deleteActions": {
     "otherCategoryTitle": "A categoria «Outros»",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Pré-visualizar o Início vazio",
       "emptyHomeSubtitle": "Só para testes: o Início como se não houvesse documentos (os teus dados mantêm-se)",
       "onboarding": "Rever as boas-vindas",
-      "onboardingSubtitle": "Só para testes: as páginas de boas-vindas 1–4"
+      "onboardingSubtitle": "Só para testes: as páginas de boas-vindas 1–4",
+      "simulatePurchase": "Simular compra",
+      "simulatePurchaseSubtitle": "Testar a compra e o restauro sem pagar"
     },
     "version": "Sottomano · versão {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automático",
       "light": "Claro",
       "dark": "Escuro"
-    }
+    },
+    "restorePurchaseSubtitle": "Num telemóvel novo ou depois de reinstalar",
+    "fullVersion": "Versão completa",
+    "fullVersionValue": "Desbloqueada"
   },
   "backup": {
     "title": "Cópia de segurança",
@@ -1607,7 +1623,8 @@
       "reminders": "Receber lembretes"
     },
     "blocked": "Adicionar mais documentos ou cartões",
-    "unlock": "Desbloquear sem limites por {{price}}"
+    "unlock": "Desbloquear sem limites por {{price}}",
+    "unlockNoPrice": "Desbloquear sem limites"
   },
   "limitCard": {
     "title_one": "{{used}} de {{count}} espaço gratuito usado",

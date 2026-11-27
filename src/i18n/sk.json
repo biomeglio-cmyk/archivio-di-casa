@@ -1162,8 +1162,6 @@
     "title": "Upraviť kartu"
   },
   "unlock": {
-    "storeOnly": "Dostupné vo verzii z App Storu",
-    "storeOnly_android": "Dostupné vo verzii z Google Play",
     "remainingNone": "Všetky bezplatné miesta sú využité.",
     "remaining_one": "Môžeš pridať ešte {{count}}.",
     "remaining_few": "Môžeš pridať ešte {{count}}.",
@@ -1202,7 +1200,20 @@
     "continueFree": "Pokračovať zadarmo",
     "restore": "Obnoviť nákup",
     "terms": "Podmienky",
-    "privacy": "Súkromie"
+    "privacy": "Súkromie",
+    "priceMissing": "Cena sa nenačítala",
+    "connecting": "Pripája sa…",
+    "purchasing": "Prebieha nákup…",
+    "restoring": "Obnovuje sa…",
+    "pendingTitle": "Nákup čaká",
+    "pendingText": "Ešte chýba schválenie alebo potvrdenie platby. Aplikácia sa odomkne sama, hneď ako príde.",
+    "doneTitle": "Odomknuté",
+    "doneText": "Ďakujeme! Teraz môžete pridať ľubovoľný počet dokumentov a kariet.",
+    "restored": "Nákup obnovený: aplikácia je odomknutá.",
+    "restoreNone": "Pre tento účet nie je čo obnoviť.",
+    "unavailable": "Nákupy teraz na tomto zariadení nie sú dostupné.",
+    "errorNetwork": "Žiadne pripojenie. Skúste to znova, keď budete online.",
+    "errorOther": "Nákup sa nepodaril. Skúste to znova."
   },
   "deleteActions": {
     "otherCategoryTitle": "Kategória „Ostatné“",
@@ -1510,7 +1521,9 @@
       "emptyHome": "Náhľad prázdnej obrazovky Domov",
       "emptyHomeSubtitle": "Len na testovanie: Domov, ako keby neboli žiadne dokumenty (tvoje dáta zostanú)",
       "onboarding": "Znova prehrať uvítanie",
-      "onboardingSubtitle": "Len na testovanie: uvítacie strany 1–4"
+      "onboardingSubtitle": "Len na testovanie: uvítacie strany 1–4",
+      "simulatePurchase": "Simulovať nákup",
+      "simulatePurchaseSubtitle": "Vyskúšať nákup a obnovenie bez platenia"
     },
     "version": "Sottomano · verzia {{version}}",
     "theme": {
@@ -1519,7 +1532,10 @@
       "auto": "Automaticky",
       "light": "Svetlý",
       "dark": "Tmavý"
-    }
+    },
+    "restorePurchaseSubtitle": "Na novom telefóne alebo po preinštalovaní",
+    "fullVersion": "Plná verzia",
+    "fullVersionValue": "Odomknutá"
   },
   "backup": {
     "title": "Záloha",
@@ -1680,7 +1696,8 @@
       "reminders": "Dostávať pripomienky"
     },
     "blocked": "Pridávať ďalšie dokumenty a karty",
-    "unlock": "Odomknúť bez obmedzení za {{price}}"
+    "unlock": "Odomknúť bez obmedzení za {{price}}",
+    "unlockNoPrice": "Odomknúť bez obmedzení"
   },
   "limitCard": {
     "title_one": "Využité {{used}} z {{count}} bezplatného miesta",

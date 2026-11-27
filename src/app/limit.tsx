@@ -10,7 +10,8 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Text } from '@/components/text';
 import { onSoftTint, type Palette, softTint } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
-import { FREE_LIMIT, unlockPrice } from '@/settings/free-limit';
+import { usePurchase } from '@/purchase/purchase-service';
+import { FREE_LIMIT } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
@@ -28,6 +29,7 @@ export default function LimitPanel() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { t } = useI18n();
+  const price = usePurchase().state.price; // the store's localized price; none until loaded
   const iconRow = useIconRow(); // large text: each tick / lock above its text
 
   return (
@@ -79,7 +81,7 @@ export default function LimitPanel() {
             </View>
           </View>
           <PrimaryButton
-            label={t('limit.unlock', { price: unlockPrice() })}
+            label={price ? t('limit.unlock', { price }) : t('limit.unlockNoPrice')}
             onPress={() => router.replace('/unlock')}
             style={styles.unlock}
           />

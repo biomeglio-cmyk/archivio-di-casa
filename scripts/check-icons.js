@@ -14,7 +14,7 @@ const sfTypes = require.resolve('sf-symbols-typescript/dist/index.d.ts', {
 const sfNames = new Set(fs.readFileSync(sfTypes, 'utf8').match(/(?<=['"])[a-z0-9][a-z0-9.]*(?=['"])/g));
 
 // String literals of src/ that are not icons although they are SF Symbol names
-const NOT_ICONS = new Set(['1.0', 'bold', 'document', 'function', 'grid', 'info', 'left', 'mail', 'radio', 'right', 'target', 'underline']);
+const NOT_ICONS = new Set(['1.0', 'bold', 'document', 'function', 'grid', 'info', 'left', 'mail', 'network', 'purchased', 'radio', 'right', 'target', 'underline']);
 
 const glyphs = JSON.parse(
   fs.readFileSync(path.join(path.dirname(require.resolve('expo-symbols/package.json')), 'build/android/symbols.json'), 'utf8'),

@@ -1107,8 +1107,6 @@
     "title": "Rediger kort"
   },
   "unlock": {
-    "storeOnly": "Tilgængelig i App Store-versionen",
-    "storeOnly_android": "Tilgængelig i Google Play-versionen",
     "remainingNone": "Du har brugt alle de gratis pladser.",
     "remaining_one": "Du kan tilføje {{count}} mere.",
     "remaining_other": "Du kan tilføje {{count}} mere.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Fortsæt gratis",
     "restore": "Gendan køb",
     "terms": "Vilkår",
-    "privacy": "Anonymitet"
+    "privacy": "Anonymitet",
+    "priceMissing": "Prisen blev ikke indlæst",
+    "connecting": "Forbinder…",
+    "purchasing": "Køber…",
+    "restoring": "Gendanner…",
+    "pendingTitle": "Køb afventer",
+    "pendingText": "Der mangler stadig en godkendelse eller en bekræftelse af betalingen. Appen låses op af sig selv, så snart den kommer.",
+    "doneTitle": "Låst op",
+    "doneText": "Tak! Nu kan du tilføje lige så mange dokumenter og kort, du vil.",
+    "restored": "Køb gendannet: appen er låst op.",
+    "restoreNone": "Der er intet køb at gendanne for denne konto.",
+    "unavailable": "Køb er ikke tilgængelige på denne enhed lige nu.",
+    "errorNetwork": "Ingen forbindelse. Prøv igen, når du er online.",
+    "errorOther": "Købet gik ikke igennem. Prøv igen."
   },
   "deleteActions": {
     "otherCategoryTitle": "Kategorien “Andet”",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Eksempel på tom Hjem",
       "emptyHomeSubtitle": "Kun til test: Hjem, som om der ingen dokumenter var (dine data bevares)",
       "onboarding": "Vis velkomst igen",
-      "onboardingSubtitle": "Kun til test: velkomstsiderne 1–4"
+      "onboardingSubtitle": "Kun til test: velkomstsiderne 1–4",
+      "simulatePurchase": "Simuler køb",
+      "simulatePurchaseSubtitle": "Prøv køb og gendannelse uden at betale"
     },
     "version": "Sottomano · version {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automatisk",
       "light": "Lyst",
       "dark": "Mørkt"
-    }
+    },
+    "restorePurchaseSubtitle": "På en ny telefon eller efter geninstallation",
+    "fullVersion": "Fuld version",
+    "fullVersionValue": "Låst op"
   },
   "backup": {
     "title": "Sikkerhedskopi",
@@ -1607,7 +1623,8 @@
       "reminders": "Få påmindelser"
     },
     "blocked": "Tilføj flere dokumenter eller kort",
-    "unlock": "Lås op uden grænser for {{price}}"
+    "unlock": "Lås op uden grænser for {{price}}",
+    "unlockNoPrice": "Lås op uden grænser"
   },
   "limitCard": {
     "title_one": "{{used}} af {{count}} gratis plads brugt",

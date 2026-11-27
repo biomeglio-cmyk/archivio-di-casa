@@ -1107,8 +1107,6 @@
     "title": "Editar la targeta"
   },
   "unlock": {
-    "storeOnly": "Disponible a la versió de l’App Store",
-    "storeOnly_android": "Disponible a la versió de Google Play",
     "remainingNone": "Has fet servir tots els espais gratuïts.",
     "remaining_one": "Encara en pots afegir {{count}}.",
     "remaining_other": "Encara en pots afegir {{count}}.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Continuar gratis",
     "restore": "Restaurar la compra",
     "terms": "Condicions",
-    "privacy": "Privadesa"
+    "privacy": "Privadesa",
+    "priceMissing": "Preu no carregat",
+    "connecting": "Connectant…",
+    "purchasing": "Comprant…",
+    "restoring": "Restaurant…",
+    "pendingTitle": "Compra pendent",
+    "pendingText": "Encara falta una aprovació o la confirmació del pagament. L'app es desbloqueja sola tan bon punt arribi.",
+    "doneTitle": "Desbloquejada",
+    "doneText": "Gràcies! Ara pots afegir tots els documents i targetes que vulguis.",
+    "restored": "Compra restaurada: l'app està desbloquejada.",
+    "restoreNone": "No hi ha cap compra per restaurar en aquest compte.",
+    "unavailable": "Les compres no estan disponibles en aquest dispositiu ara mateix.",
+    "errorNetwork": "Sense connexió. Torna-ho a provar quan estiguis en línia.",
+    "errorOther": "La compra no s'ha completat. Torna-ho a provar."
   },
   "deleteActions": {
     "otherCategoryTitle": "La categoria «Altres»",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Previsualització d’Inici buit",
       "emptyHomeSubtitle": "Només per a proves: Inici com si no hi hagués documents (les teves dades es conserven)",
       "onboarding": "Tornar a veure la benvinguda",
-      "onboardingSubtitle": "Només per a proves: les pàgines de benvinguda 1–4"
+      "onboardingSubtitle": "Només per a proves: les pàgines de benvinguda 1–4",
+      "simulatePurchase": "Simular la compra",
+      "simulatePurchaseSubtitle": "Prova la compra i la restauració sense pagar"
     },
     "version": "Sottomano · versió {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automàtic",
       "light": "Clar",
       "dark": "Fosc"
-    }
+    },
+    "restorePurchaseSubtitle": "En un telèfon nou o després de reinstal·lar",
+    "fullVersion": "Versió completa",
+    "fullVersionValue": "Desbloquejada"
   },
   "backup": {
     "title": "Còpia de seguretat",
@@ -1607,7 +1623,8 @@
       "reminders": "Rebre avisos"
     },
     "blocked": "Afegir més documents o targetes",
-    "unlock": "Desbloquejar sense límits per {{price}}"
+    "unlock": "Desbloquejar sense límits per {{price}}",
+    "unlockNoPrice": "Desbloquejar sense límits"
   },
   "limitCard": {
     "title_one": "{{used}} de {{count}} espai gratuït utilitzat",

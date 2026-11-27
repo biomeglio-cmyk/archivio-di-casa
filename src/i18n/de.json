@@ -1114,8 +1114,6 @@
     "title": "Karte bearbeiten"
   },
   "unlock": {
-    "storeOnly": "In der App Store-Version verfügbar",
-    "storeOnly_android": "In der Google Play-Version verfügbar",
     "remainingNone": "Du hast alle freien Plätze verwendet.",
     "remaining_one": "Du kannst noch {{count}} hinzufügen.",
     "remaining_other": "Du kannst noch {{count}} hinzufügen.",
@@ -1153,7 +1151,20 @@
     "continueFree": "Gratis weiter",
     "restore": "Kauf wiederherstellen",
     "terms": "Bedingungen",
-    "privacy": "Datenschutz"
+    "privacy": "Datenschutz",
+    "priceMissing": "Preis nicht geladen",
+    "connecting": "Verbindung wird hergestellt…",
+    "purchasing": "Kauf läuft…",
+    "restoring": "Wird wiederhergestellt…",
+    "pendingTitle": "Kauf ausstehend",
+    "pendingText": "Es fehlt noch eine Genehmigung oder die Bestätigung der Zahlung. Die App wird von selbst freigeschaltet, sobald sie eintrifft.",
+    "doneTitle": "Freigeschaltet",
+    "doneText": "Danke! Jetzt kannst du so viele Dokumente und Karten hinzufügen, wie du willst.",
+    "restored": "Kauf wiederhergestellt: Die App ist freigeschaltet.",
+    "restoreNone": "Für dieses Konto gibt es keinen Kauf zum Wiederherstellen.",
+    "unavailable": "Käufe sind auf diesem Gerät gerade nicht verfügbar.",
+    "errorNetwork": "Keine Verbindung. Versuch es erneut, wenn du online bist.",
+    "errorOther": "Der Kauf hat nicht geklappt. Versuch es erneut."
   },
   "deleteActions": {
     "otherCategoryTitle": "Die Kategorie „Sonstiges“",
@@ -1453,7 +1464,9 @@
       "emptyHome": "Vorschau leere Startseite",
       "emptyHomeSubtitle": "Nur zum Testen: Startseite, als gäbe es keine Dokumente (deine Daten bleiben)",
       "onboarding": "Willkommen erneut zeigen",
-      "onboardingSubtitle": "Nur zum Testen: die Willkommensseiten 1–4"
+      "onboardingSubtitle": "Nur zum Testen: die Willkommensseiten 1–4",
+      "simulatePurchase": "Kauf simulieren",
+      "simulatePurchaseSubtitle": "Kauf und Wiederherstellung ohne Bezahlen testen"
     },
     "version": "Sottomano · Version {{version}}",
     "theme": {
@@ -1463,7 +1476,10 @@
       "auto": "Automatisch",
       "light": "Hell",
       "dark": "Dunkel"
-    }
+    },
+    "restorePurchaseSubtitle": "Auf einem neuen Telefon oder nach einer Neuinstallation",
+    "fullVersion": "Vollversion",
+    "fullVersionValue": "Freigeschaltet"
   },
   "backup": {
     "title": "Backup",
@@ -1623,7 +1639,8 @@
       "reminders": "Erinnerungen erhalten"
     },
     "blocked": "Weitere Dokumente oder Karten hinzufügen",
-    "unlock": "Ohne Limit freischalten für {{price}}"
+    "unlock": "Ohne Limit freischalten für {{price}}",
+    "unlockNoPrice": "Ohne Limit freischalten"
   },
   "limitCard": {
     "title_one": "{{used}} von {{count}} freien Platz verwendet",

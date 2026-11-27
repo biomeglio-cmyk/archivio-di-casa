@@ -1107,8 +1107,6 @@
     "title": "Wijzig pas"
   },
   "unlock": {
-    "storeOnly": "Beschikbaar in de App Store-versie",
-    "storeOnly_android": "Beschikbaar in de Google Play-versie",
     "remainingNone": "Je hebt alle gratis plekken gebruikt.",
     "remaining_one": "Je kunt er nog {{count}} toevoegen.",
     "remaining_other": "Je kunt er nog {{count}} toevoegen.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Ga gratis door",
     "restore": "Zet aankoop terug",
     "terms": "Voorwaarden",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "priceMissing": "Prijs niet geladen",
+    "connecting": "Verbinden…",
+    "purchasing": "Bezig met kopen…",
+    "restoring": "Bezig met terugzetten…",
+    "pendingTitle": "Aankoop in afwachting",
+    "pendingText": "Er ontbreekt nog een goedkeuring of de bevestiging van de betaling. De app ontgrendelt vanzelf zodra die binnen is.",
+    "doneTitle": "Ontgrendeld",
+    "doneText": "Bedankt! Nu kun je zoveel documenten en kaarten toevoegen als je wilt.",
+    "restored": "Aankoop teruggezet: de app is ontgrendeld.",
+    "restoreNone": "Er is geen aankoop om terug te zetten voor dit account.",
+    "unavailable": "Aankopen zijn op dit moment niet beschikbaar op dit apparaat.",
+    "errorNetwork": "Geen verbinding. Probeer het opnieuw als je online bent.",
+    "errorOther": "De aankoop is niet gelukt. Probeer het opnieuw."
   },
   "deleteActions": {
     "otherCategoryTitle": "De categorie “Overig”",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Voorvertoning lege Start",
       "emptyHomeSubtitle": "Alleen om te testen: Start alsof er geen documenten zijn (je gegevens blijven)",
       "onboarding": "Toon welkom opnieuw",
-      "onboardingSubtitle": "Alleen om te testen: de welkomstpagina’s 1–4"
+      "onboardingSubtitle": "Alleen om te testen: de welkomstpagina’s 1–4",
+      "simulatePurchase": "Aankoop simuleren",
+      "simulatePurchaseSubtitle": "Probeer kopen en terugzetten zonder te betalen"
     },
     "version": "Sottomano · versie {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automatisch",
       "light": "Licht",
       "dark": "Donker"
-    }
+    },
+    "restorePurchaseSubtitle": "Op een nieuwe telefoon of na opnieuw installeren",
+    "fullVersion": "Volledige versie",
+    "fullVersionValue": "Ontgrendeld"
   },
   "backup": {
     "title": "Reservekopie",
@@ -1607,7 +1623,8 @@
       "reminders": "Herinneringen krijgen"
     },
     "blocked": "Meer documenten of pasjes toevoegen",
-    "unlock": "Ontgrendel zonder limiet voor {{price}}"
+    "unlock": "Ontgrendel zonder limiet voor {{price}}",
+    "unlockNoPrice": "Ontgrendel zonder limiet"
   },
   "limitCard": {
     "title_one": "{{used}} van {{count}} gratis plek gebruikt",

@@ -1107,8 +1107,6 @@
     "title": "Modifier la carte"
   },
   "unlock": {
-    "storeOnly": "Disponible dans la version App Store",
-    "storeOnly_android": "Disponible dans la version Google Play",
     "remainingNone": "Tu as utilisé tous les emplacements gratuits.",
     "remaining_one": "Tu peux encore en ajouter {{count}}.",
     "remaining_other": "Tu peux encore en ajouter {{count}}.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Continuer gratuitement",
     "restore": "Restaurer l’achat",
     "terms": "Conditions",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "priceMissing": "Prix non chargé",
+    "connecting": "Connexion…",
+    "purchasing": "Achat en cours…",
+    "restoring": "Restauration…",
+    "pendingTitle": "Achat en attente",
+    "pendingText": "Il manque encore une approbation ou la confirmation du paiement. L’app se débloque toute seule dès qu’elle arrive.",
+    "doneTitle": "Débloquée",
+    "doneText": "Merci ! Vous pouvez maintenant ajouter autant de documents et de cartes que vous voulez.",
+    "restored": "Achat restauré : l’app est débloquée.",
+    "restoreNone": "Aucun achat à restaurer pour ce compte.",
+    "unavailable": "Les achats ne sont pas disponibles sur cet appareil pour le moment.",
+    "errorNetwork": "Pas de connexion. Réessayez une fois en ligne.",
+    "errorOther": "L’achat n’a pas abouti. Réessayez."
   },
   "deleteActions": {
     "otherCategoryTitle": "La catégorie « Autre »",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Aperçu de l’Accueil vide",
       "emptyHomeSubtitle": "Pour les tests uniquement : l’Accueil comme s’il n’y avait aucun document (tes données restent)",
       "onboarding": "Revoir l’accueil",
-      "onboardingSubtitle": "Pour les tests uniquement : les pages de bienvenue 1–4"
+      "onboardingSubtitle": "Pour les tests uniquement : les pages de bienvenue 1–4",
+      "simulatePurchase": "Simuler l’achat",
+      "simulatePurchaseSubtitle": "Tester l’achat et la restauration sans payer"
     },
     "version": "Sottomano · version {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automatique",
       "light": "Clair",
       "dark": "Sombre"
-    }
+    },
+    "restorePurchaseSubtitle": "Sur un nouveau téléphone ou après une réinstallation",
+    "fullVersion": "Version complète",
+    "fullVersionValue": "Débloquée"
   },
   "backup": {
     "title": "Sauvegarde",
@@ -1607,7 +1623,8 @@
       "reminders": "Recevoir les rappels"
     },
     "blocked": "Ajouter d’autres documents ou cartes",
-    "unlock": "Débloquer sans limites pour {{price}}"
+    "unlock": "Débloquer sans limites pour {{price}}",
+    "unlockNoPrice": "Débloquer sans limites"
   },
   "limitCard": {
     "title_one": "{{used}} sur {{count}} emplacement gratuit utilisé",

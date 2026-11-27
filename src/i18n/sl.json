@@ -1217,8 +1217,6 @@
     "title": "Uredi kartico"
   },
   "unlock": {
-    "storeOnly": "Na voljo v različici iz App Stora",
-    "storeOnly_android": "Na voljo v različici iz Google Playa",
     "remainingNone": "Vsa brezplačna mesta so porabljena.",
     "remaining_one": "Dodaš lahko še {{count}}.",
     "remaining_two": "Dodaš lahko še {{count}}.",
@@ -1259,7 +1257,20 @@
     "continueFree": "Nadaljuj brezplačno",
     "restore": "Obnovi nakup",
     "terms": "Pogoji",
-    "privacy": "Zasebnost"
+    "privacy": "Zasebnost",
+    "priceMissing": "Cena ni naložena",
+    "connecting": "Povezovanje…",
+    "purchasing": "Nakup poteka…",
+    "restoring": "Obnavljanje…",
+    "pendingTitle": "Nakup čaka",
+    "pendingText": "Manjka še odobritev ali potrditev plačila. Aplikacija se odklene sama, takoj ko prispe.",
+    "doneTitle": "Odklenjeno",
+    "doneText": "Hvala! Zdaj lahko dodaš poljubno število dokumentov in kartic.",
+    "restored": "Nakup obnovljen: aplikacija je odklenjena.",
+    "restoreNone": "Za ta račun ni nakupa za obnovitev.",
+    "unavailable": "Nakupi trenutno niso na voljo v tej napravi.",
+    "errorNetwork": "Ni povezave. Poskusi znova, ko boš na spletu.",
+    "errorOther": "Nakup ni uspel. Poskusi znova."
   },
   "deleteActions": {
     "otherCategoryTitle": "Kategorija „Drugo“",
@@ -1576,7 +1587,9 @@
       "emptyHome": "Predogled praznega zaslona Domov",
       "emptyHomeSubtitle": "Samo za testiranje: Domov, kot da ni dokumentov (tvoji podatki ostanejo)",
       "onboarding": "Znova prikaži dobrodošlico",
-      "onboardingSubtitle": "Samo za testiranje: strani dobrodošlice 1–4"
+      "onboardingSubtitle": "Samo za testiranje: strani dobrodošlice 1–4",
+      "simulatePurchase": "Simuliraj nakup",
+      "simulatePurchaseSubtitle": "Preizkusi nakup in obnovitev brez plačila"
     },
     "version": "Sottomano · različica {{version}}",
     "theme": {
@@ -1585,7 +1598,10 @@
       "auto": "Samodejno",
       "light": "Svetla",
       "dark": "Temna"
-    }
+    },
+    "restorePurchaseSubtitle": "Na novem telefonu ali po ponovni namestitvi",
+    "fullVersion": "Polna različica",
+    "fullVersionValue": "Odklenjena"
   },
   "backup": {
     "title": "Varnostna kopija",
@@ -1753,7 +1769,8 @@
       "reminders": "Prejemanje opomnikov"
     },
     "blocked": "Dodajanje novih dokumentov ali kartic",
-    "unlock": "Odkleni brez omejitev za {{price}}"
+    "unlock": "Odkleni brez omejitev za {{price}}",
+    "unlockNoPrice": "Odkleni brez omejitev"
   },
   "limitCard": {
     "title_one": "Porabljeno {{used}} od {{count}} brezplačnega mesta",

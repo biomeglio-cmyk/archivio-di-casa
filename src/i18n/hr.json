@@ -1162,8 +1162,6 @@
     "title": "Uredi karticu"
   },
   "unlock": {
-    "storeOnly": "Dostupno u verziji iz App Storea",
-    "storeOnly_android": "Dostupno u verziji s Google Playa",
     "remainingNone": "Sva besplatna mjesta su iskorištena.",
     "remaining_one": "Možeš dodati još {{count}}.",
     "remaining_few": "Možeš dodati još {{count}}.",
@@ -1202,7 +1200,20 @@
     "continueFree": "Nastavi besplatno",
     "restore": "Vrati kupnju",
     "terms": "Uvjeti",
-    "privacy": "Privatnost"
+    "privacy": "Privatnost",
+    "priceMissing": "Cijena nije učitana",
+    "connecting": "Povezivanje…",
+    "purchasing": "Kupnja u tijeku…",
+    "restoring": "Vraćanje…",
+    "pendingTitle": "Kupnja na čekanju",
+    "pendingText": "Još nedostaje odobrenje ili potvrda plaćanja. Aplikacija se otključava sama čim stigne.",
+    "doneTitle": "Otključano",
+    "doneText": "Hvala! Sada možeš dodati koliko god želiš dokumenata i kartica.",
+    "restored": "Kupnja vraćena: aplikacija je otključana.",
+    "restoreNone": "Za ovaj račun nema kupnje za vraćanje.",
+    "unavailable": "Kupnje trenutačno nisu dostupne na ovom uređaju.",
+    "errorNetwork": "Nema veze. Pokušaj ponovno kad budeš na mreži.",
+    "errorOther": "Kupnja nije uspjela. Pokušaj ponovno."
   },
   "deleteActions": {
     "otherCategoryTitle": "Kategorija „Ostalo“",
@@ -1510,7 +1521,9 @@
       "emptyHome": "Pregled prazne Početne",
       "emptyHomeSubtitle": "Samo za testiranje: Početna kao da nema dokumenata (tvoji podaci ostaju)",
       "onboarding": "Ponovi dobrodošlicu",
-      "onboardingSubtitle": "Samo za testiranje: stranice dobrodošlice 1–4"
+      "onboardingSubtitle": "Samo za testiranje: stranice dobrodošlice 1–4",
+      "simulatePurchase": "Simuliraj kupnju",
+      "simulatePurchaseSubtitle": "Isprobaj kupnju i vraćanje bez plaćanja"
     },
     "version": "Sottomano · verzija {{version}}",
     "theme": {
@@ -1519,7 +1532,10 @@
       "auto": "Automatski",
       "light": "Svijetla",
       "dark": "Tamna"
-    }
+    },
+    "restorePurchaseSubtitle": "Na novom telefonu ili nakon ponovne instalacije",
+    "fullVersion": "Puna verzija",
+    "fullVersionValue": "Otključana"
   },
   "backup": {
     "title": "Sigurnosna kopija",
@@ -1680,7 +1696,8 @@
       "reminders": "Primaj podsjetnike"
     },
     "blocked": "Dodavanje novih dokumenata ili kartica",
-    "unlock": "Otključaj bez ograničenja za {{price}}"
+    "unlock": "Otključaj bez ograničenja za {{price}}",
+    "unlockNoPrice": "Otključaj bez ograničenja"
   },
   "limitCard": {
     "title_one": "Iskorišteno {{used}} od {{count}} besplatnog mjesta",

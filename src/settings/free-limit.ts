@@ -4,7 +4,8 @@ import Storage from 'expo-sqlite/kv-store';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { useDbQuery } from '@/hooks/use-db-query';
-import { formatEuro } from '@/utils/money';
+import { isAddBlocked } from '@/purchase/purchase-logic';
+import { isSimulating, STORE_AVAILABLE, usePurchase } from '@/purchase/purchase-service';
 import { DEBUG_TOOLS } from '@/settings/debug-tools';
 
 // Free version (docs/design-guide.md, "Limite gratuito"): up to 7 elements in all, where an
@@ -15,27 +16,11 @@ import { DEBUG_TOOLS } from '@/settings/debug-tools';
 // "7 di 7 spazi gratuiti usati". Everything else keeps working.
 export const FREE_LIMIT = 7;
 
-// The blocking is switched on only when the real purchase exists (StoreKit, development build).
-// While false, the limit states can be previewed with the hidden switch of Impostazioni ›
-// Informazioni (tap the version 5 times).
-export const FREE_LIMIT_ENFORCED = false;
-// The price as written in the active language ("0,99 €" / "€0.99"); call it at render time
-// The one-time purchase: 0,99 € (the App Store will give the local price once StoreKit is in)
-const UNLOCK_PRICE_CENTS = 99;
-
-export function unlockPrice(): string {
-  return formatEuro(UNLOCK_PRICE_CENTS);
-}
-
-const UNLOCKED_KEY = 'app.unlocked';
-
-// Bought "Sblocca": always false until StoreKit is connected (it needs a development build)
-export function isUnlocked(): boolean {
-  try {
-    return Storage.getItemSync(UNLOCKED_KEY) === '1';
-  } catch {
-    return false;
-  }
+// The blocking is on when the store exists in this build (development, preview and store builds)
+// or while the test switch "Simula acquisto" plays the store; never in Expo Go otherwise, where
+// the limit states can still be previewed with "Anteprima limite" (Impostazioni, hidden panel).
+export function isLimitEnforced(): boolean {
+  return STORE_AVAILABLE || isSimulating();
 }
 
 export type FreeUsage = {
@@ -44,7 +29,6 @@ export type FreeUsage = {
   limit: number;
   remaining: number; // never below 0
   share: number; // 0…1, for the progress bars
-  unlocked: boolean;
 };
 
 export async function getFreeUsage(db: SQLiteDatabase): Promise<FreeUsage> {
@@ -58,7 +42,6 @@ export async function getFreeUsage(db: SQLiteDatabase): Promise<FreeUsage> {
     limit: FREE_LIMIT,
     remaining: Math.max(0, FREE_LIMIT - used),
     share: Math.min(1, used / FREE_LIMIT),
-    unlocked: isUnlocked(),
   };
 }
 
@@ -101,10 +84,11 @@ export function useLimitPreview(): boolean {
   return useSyncExternalStore(subscribe, readPreview);
 }
 
-// Whether adding is blocked now: never once unlocked; with the blocking off, only in the preview
-export function isLimitReached(usage: FreeUsage | undefined, previewOn: boolean): boolean {
-  if (!usage || usage.unlocked) return false;
-  return FREE_LIMIT_ENFORCED ? usage.used >= usage.limit : previewOn;
+// Whether adding is blocked now (purchase/purchase-logic.ts isAddBlocked): never once unlocked;
+// at the limit when enforced; always in the preview. Nothing else is ever blocked.
+export function isLimitReached(usage: FreeUsage | undefined, previewOn: boolean, unlocked: boolean): boolean {
+  if (!usage) return false;
+  return isAddBlocked({ used: usage.used, limit: usage.limit, unlocked, enforced: isLimitEnforced(), preview: previewOn });
 }
 
 // The last known state, for the add buttons that have no database at hand (kept by useFreeLimit)
@@ -113,7 +97,8 @@ let reachedNow = false;
 export function useFreeLimit() {
   const { data: usage } = useDbQuery(getFreeUsage, []);
   const previewOn = useLimitPreview();
-  const reached = isLimitReached(usage, previewOn);
+  const { unlocked } = usePurchase(); // a purchase or a restore lifts the limit at once
+  const reached = isLimitReached(usage, previewOn, unlocked);
   useEffect(() => {
     reachedNow = reached;
   }, [reached]);

@@ -1107,8 +1107,6 @@
     "title": "Edit card"
   },
   "unlock": {
-    "storeOnly": "Available in the App Store version",
-    "storeOnly_android": "Available in the Google Play version",
     "remainingNone": "You’ve used all the free slots.",
     "remaining_one": "You can add {{count}} more.",
     "remaining_other": "You can add {{count}} more.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Continue for free",
     "restore": "Restore purchase",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "priceMissing": "Price not loaded",
+    "connecting": "Connecting…",
+    "purchasing": "Purchasing…",
+    "restoring": "Restoring…",
+    "pendingTitle": "Purchase pending",
+    "pendingText": "It still needs an approval or the payment to be confirmed. The app unlocks by itself as soon as it arrives.",
+    "doneTitle": "Unlocked",
+    "doneText": "Thank you! Now you can add as many documents and cards as you like.",
+    "restored": "Purchase restored: the app is unlocked.",
+    "restoreNone": "There is no purchase to restore for this account.",
+    "unavailable": "Purchases aren't available on this device right now.",
+    "errorNetwork": "No connection. Try again when you're online.",
+    "errorOther": "The purchase didn't go through. Try again."
   },
   "deleteActions": {
     "otherCategoryTitle": "The \"Other\" category",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Empty Home preview",
       "emptyHomeSubtitle": "For testing only: Home as if there were no documents (your data stays)",
       "onboarding": "Replay the welcome",
-      "onboardingSubtitle": "For testing only: the Welcome pages 1–4"
+      "onboardingSubtitle": "For testing only: the Welcome pages 1–4",
+      "simulatePurchase": "Simulate purchase",
+      "simulatePurchaseSubtitle": "Try purchase and restore without paying"
     },
     "version": "Sottomano · version {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automatic",
       "light": "Light",
       "dark": "Dark"
-    }
+    },
+    "restorePurchaseSubtitle": "On a new phone or after reinstalling",
+    "fullVersion": "Full version",
+    "fullVersionValue": "Unlocked"
   },
   "backup": {
     "title": "Backup",
@@ -1607,7 +1623,8 @@
       "reminders": "Get reminders"
     },
     "blocked": "Add more documents or cards",
-    "unlock": "Unlock without limits for {{price}}"
+    "unlock": "Unlock without limits for {{price}}",
+    "unlockNoPrice": "Unlock without limits"
   },
   "limitCard": {
     "title_one": "{{used}} of {{count}} free space used",

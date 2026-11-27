@@ -1107,8 +1107,6 @@
     "title": "Modifica tessera"
   },
   "unlock": {
-    "storeOnly": "Disponibile nella versione dell'App Store",
-    "storeOnly_android": "Disponibile nella versione di Google Play",
     "remainingNone": "Hai usato tutti gli spazi gratuiti.",
     "remaining_one": "Ne puoi aggiungere ancora {{count}}.",
     "remaining_other": "Ne puoi aggiungere ancora {{count}}.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Continua gratis",
     "restore": "Ripristina acquisto",
     "terms": "Termini",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "priceMissing": "Prezzo non caricato",
+    "connecting": "Collegamento in corso…",
+    "purchasing": "Acquisto in corso…",
+    "restoring": "Ripristino in corso…",
+    "pendingTitle": "Acquisto in attesa",
+    "pendingText": "Manca ancora un'approvazione o la conferma del pagamento. L'app si sblocca da sola appena arriva.",
+    "doneTitle": "Sbloccato",
+    "doneText": "Grazie! Ora puoi aggiungere tutti i documenti e le tessere che vuoi.",
+    "restored": "Acquisto ripristinato: l'app è sbloccata.",
+    "restoreNone": "Non c'è nessun acquisto da ripristinare per questo account.",
+    "unavailable": "Gli acquisti non sono disponibili su questo dispositivo in questo momento.",
+    "errorNetwork": "Nessuna connessione. Riprova quando sei online.",
+    "errorOther": "L'acquisto non è andato a buon fine. Riprova."
   },
   "deleteActions": {
     "otherCategoryTitle": "Categoria \"Altro\"",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Anteprima Home vuota",
       "emptyHomeSubtitle": "Solo per le prove: la Home come se non ci fossero documenti (i dati restano)",
       "onboarding": "Rivedi il benvenuto",
-      "onboardingSubtitle": "Solo per le prove: le pagine Benvenuto 1–4"
+      "onboardingSubtitle": "Solo per le prove: le pagine Benvenuto 1–4",
+      "simulatePurchase": "Simula acquisto",
+      "simulatePurchaseSubtitle": "Prova acquisto e ripristino senza pagare"
     },
     "version": "Sottomano · versione {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automatico",
       "light": "Chiaro",
       "dark": "Scuro"
-    }
+    },
+    "restorePurchaseSubtitle": "Su un nuovo telefono o dopo una reinstallazione",
+    "fullVersion": "Versione completa",
+    "fullVersionValue": "Sbloccata"
   },
   "backup": {
     "title": "Backup",
@@ -1607,7 +1623,8 @@
       "reminders": "Ricevere i promemoria"
     },
     "blocked": "Aggiungere altri documenti o tessere",
-    "unlock": "Sblocca senza limiti a {{price}}"
+    "unlock": "Sblocca senza limiti a {{price}}",
+    "unlockNoPrice": "Sblocca senza limiti"
   },
   "limitCard": {
     "title_one": "{{used}} di {{count}} spazio gratuito usato",

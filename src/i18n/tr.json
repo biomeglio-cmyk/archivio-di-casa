@@ -1107,8 +1107,6 @@
     "title": "Kartı düzenle"
   },
   "unlock": {
-    "storeOnly": "App Store sürümünde kullanılabilir",
-    "storeOnly_android": "Google Play sürümünde kullanılabilir",
     "remainingNone": "Tüm ücretsiz yerleri kullandın.",
     "remaining_one": "{{count}} tane daha ekleyebilirsin.",
     "remaining_other": "{{count}} tane daha ekleyebilirsin.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Ücretsiz devam et",
     "restore": "Satın alımı geri yükle",
     "terms": "Koşullar",
-    "privacy": "Gizlilik"
+    "privacy": "Gizlilik",
+    "priceMissing": "Fiyat yüklenmedi",
+    "connecting": "Bağlanıyor…",
+    "purchasing": "Satın alınıyor…",
+    "restoring": "Geri yükleniyor…",
+    "pendingTitle": "Satın alma beklemede",
+    "pendingText": "Hâlâ bir onay ya da ödemenin onaylanması gerekiyor. Uygulama, gelir gelmez kendiliğinden açılır.",
+    "doneTitle": "Kilit açıldı",
+    "doneText": "Teşekkürler! Artık istediğin kadar belge ve kart ekleyebilirsin.",
+    "restored": "Satın alma geri yüklendi: uygulamanın kilidi açık.",
+    "restoreNone": "Bu hesap için geri yüklenecek bir satın alma yok.",
+    "unavailable": "Satın alma şu anda bu cihazda kullanılamıyor.",
+    "errorNetwork": "Bağlantı yok. Çevrimiçi olduğunda yeniden dene.",
+    "errorOther": "Satın alma tamamlanamadı. Yeniden dene."
   },
   "deleteActions": {
     "otherCategoryTitle": "“Diğer” kategorisi",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Boş Ana sayfa önizlemesi",
       "emptyHomeSubtitle": "Yalnızca test için: hiç belge yokmuş gibi Ana sayfa (verilerin kalır)",
       "onboarding": "Karşılamayı yeniden oynat",
-      "onboardingSubtitle": "Yalnızca test için: Karşılama sayfaları 1–4"
+      "onboardingSubtitle": "Yalnızca test için: Karşılama sayfaları 1–4",
+      "simulatePurchase": "Satın almayı taklit et",
+      "simulatePurchaseSubtitle": "Ödeme yapmadan satın alma ve geri yüklemeyi dene"
     },
     "version": "Sottomano · sürüm {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Otomatik",
       "light": "Açık",
       "dark": "Koyu"
-    }
+    },
+    "restorePurchaseSubtitle": "Yeni bir telefonda veya yeniden yüklemeden sonra",
+    "fullVersion": "Tam sürüm",
+    "fullVersionValue": "Kilidi açık"
   },
   "backup": {
     "title": "Yedekleme",
@@ -1607,7 +1623,8 @@
       "reminders": "Hatırlatma al"
     },
     "blocked": "Daha fazla belge veya kart ekle",
-    "unlock": "{{price}} karşılığında sınırsız kilidi aç"
+    "unlock": "{{price}} karşılığında sınırsız kilidi aç",
+    "unlockNoPrice": "Sınırsız kilidi aç"
   },
   "limitCard": {
     "title_one": "{{used}}/{{count}} ücretsiz yer kullanıldı",

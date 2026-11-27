@@ -1107,8 +1107,6 @@
     "title": "Kártya szerkesztése"
   },
   "unlock": {
-    "storeOnly": "Az App Store-verzióban érhető el",
-    "storeOnly_android": "A Google Play-verzióban érhető el",
     "remainingNone": "Elhasználtad az összes ingyenes helyet.",
     "remaining_one": "Még {{count}} elemet adhatsz hozzá.",
     "remaining_other": "Még {{count}} elemet adhatsz hozzá.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Folytatás ingyen",
     "restore": "Vásárlás visszaállítása",
     "terms": "Feltételek",
-    "privacy": "Adatvédelem"
+    "privacy": "Adatvédelem",
+    "priceMissing": "Az ár nem töltődött be",
+    "connecting": "Kapcsolódás…",
+    "purchasing": "Vásárlás folyamatban…",
+    "restoring": "Visszaállítás…",
+    "pendingTitle": "Függő vásárlás",
+    "pendingText": "Még hiányzik egy jóváhagyás vagy a fizetés megerősítése. Az app magától feloldódik, amint megérkezik.",
+    "doneTitle": "Feloldva",
+    "doneText": "Köszönjük! Most annyi dokumentumot és kártyát adhatsz hozzá, amennyit csak szeretnél.",
+    "restored": "Vásárlás visszaállítva: az app fel van oldva.",
+    "restoreNone": "Ehhez a fiókhoz nincs visszaállítható vásárlás.",
+    "unavailable": "A vásárlás most nem érhető el ezen az eszközön.",
+    "errorNetwork": "Nincs kapcsolat. Próbáld újra, ha online vagy.",
+    "errorOther": "A vásárlás nem sikerült. Próbáld újra."
   },
   "deleteActions": {
     "otherCategoryTitle": "Az „Egyéb” kategória",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Üres kezdőlap előnézete",
       "emptyHomeSubtitle": "Csak teszteléshez: a kezdőlap, mintha nem lennének dokumentumok (az adataid megmaradnak)",
       "onboarding": "Üdvözlés újra",
-      "onboardingSubtitle": "Csak teszteléshez: az üdvözlő oldalak 1–4"
+      "onboardingSubtitle": "Csak teszteléshez: az üdvözlő oldalak 1–4",
+      "simulatePurchase": "Vásárlás szimulálása",
+      "simulatePurchaseSubtitle": "Vásárlás és visszaállítás kipróbálása fizetés nélkül"
     },
     "version": "Sottomano · verzió: {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automatikus",
       "light": "Világos",
       "dark": "Sötét"
-    }
+    },
+    "restorePurchaseSubtitle": "Új telefonon vagy újratelepítés után",
+    "fullVersion": "Teljes verzió",
+    "fullVersionValue": "Feloldva"
   },
   "backup": {
     "title": "Biztonsági mentés",
@@ -1607,7 +1623,8 @@
       "reminders": "Emlékeztetők fogadása"
     },
     "blocked": "További dokumentumok vagy kártyák hozzáadása",
-    "unlock": "Korlátlan feloldás: {{price}}"
+    "unlock": "Korlátlan feloldás: {{price}}",
+    "unlockNoPrice": "Korlátlan feloldás"
   },
   "limitCard": {
     "title_one": "{{used}} / {{count}} ingyenes hely felhasználva",

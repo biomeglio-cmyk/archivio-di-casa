@@ -1107,8 +1107,6 @@
     "title": "Muokkaa korttia"
   },
   "unlock": {
-    "storeOnly": "Saatavilla App Store ‑versiossa",
-    "storeOnly_android": "Saatavilla Google Play ‑versiossa",
     "remainingNone": "Olet käyttänyt kaikki ilmaiset paikat.",
     "remaining_one": "Voit lisätä vielä {{count}}.",
     "remaining_other": "Voit lisätä vielä {{count}}.",
@@ -1145,7 +1143,20 @@
     "continueFree": "Jatka ilmaiseksi",
     "restore": "Palauta osto",
     "terms": "Ehdot",
-    "privacy": "Yksityisyys"
+    "privacy": "Yksityisyys",
+    "priceMissing": "Hintaa ei ladattu",
+    "connecting": "Yhdistetään…",
+    "purchasing": "Ostetaan…",
+    "restoring": "Palautetaan…",
+    "pendingTitle": "Osto odottaa",
+    "pendingText": "Vielä puuttuu hyväksyntä tai maksun vahvistus. Sovellus avautuu itsestään heti, kun se saapuu.",
+    "doneTitle": "Avattu",
+    "doneText": "Kiitos! Nyt voit lisätä niin monta asiakirjaa ja korttia kuin haluat.",
+    "restored": "Osto palautettu: sovellus on avattu.",
+    "restoreNone": "Tällä tilillä ei ole palautettavaa ostoa.",
+    "unavailable": "Ostot eivät ole juuri nyt käytettävissä tällä laitteella.",
+    "errorNetwork": "Ei yhteyttä. Yritä uudelleen, kun olet verkossa.",
+    "errorOther": "Osto ei onnistunut. Yritä uudelleen."
   },
   "deleteActions": {
     "otherCategoryTitle": "Kategoria ”Muut”",
@@ -1444,7 +1455,9 @@
       "emptyHome": "Tyhjän Kodin esikatselu",
       "emptyHomeSubtitle": "Vain testaukseen: Koti ikään kuin asiakirjoja ei olisi (tietosi säilyvät)",
       "onboarding": "Näytä tervetulosivut uudelleen",
-      "onboardingSubtitle": "Vain testaukseen: tervetulosivut 1–4"
+      "onboardingSubtitle": "Vain testaukseen: tervetulosivut 1–4",
+      "simulatePurchase": "Simuloi osto",
+      "simulatePurchaseSubtitle": "Kokeile ostoa ja palautusta maksamatta"
     },
     "version": "Sottomano · versio {{version}}",
     "theme": {
@@ -1453,7 +1466,10 @@
       "auto": "Automaattinen",
       "light": "Vaalea",
       "dark": "Tumma"
-    }
+    },
+    "restorePurchaseSubtitle": "Uudessa puhelimessa tai uudelleenasennuksen jälkeen",
+    "fullVersion": "Täysi versio",
+    "fullVersionValue": "Avattu"
   },
   "backup": {
     "title": "Varmuuskopio",
@@ -1607,7 +1623,8 @@
       "reminders": "Muistutukset"
     },
     "blocked": "Uusien asiakirjojen ja korttien lisääminen",
-    "unlock": "Poista rajat hintaan {{price}}"
+    "unlock": "Poista rajat hintaan {{price}}",
+    "unlockNoPrice": "Poista rajat"
   },
   "limitCard": {
     "title_one": "{{used}}/{{count}} ilmainen paikka käytetty",

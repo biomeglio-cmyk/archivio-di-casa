@@ -1162,8 +1162,6 @@
     "title": "Editează cardul"
   },
   "unlock": {
-    "storeOnly": "Disponibil în versiunea din App Store",
-    "storeOnly_android": "Disponibil în versiunea din Google Play",
     "remainingNone": "Ai folosit toate locurile gratuite.",
     "remaining_one": "Mai poți adăuga {{count}}.",
     "remaining_few": "Mai poți adăuga {{count}}.",
@@ -1202,7 +1200,20 @@
     "continueFree": "Continuă gratuit",
     "restore": "Restaurează achiziția",
     "terms": "Condiții",
-    "privacy": "Confidențialitate"
+    "privacy": "Confidențialitate",
+    "priceMissing": "Prețul nu s-a încărcat",
+    "connecting": "Se conectează…",
+    "purchasing": "Se cumpără…",
+    "restoring": "Se restaurează…",
+    "pendingTitle": "Achiziție în așteptare",
+    "pendingText": "Mai lipsește o aprobare sau confirmarea plății. Aplicația se deblochează singură imediat ce sosește.",
+    "doneTitle": "Deblocată",
+    "doneText": "Mulțumim! Acum poți adăuga câte documente și carduri vrei.",
+    "restored": "Achiziție restaurată: aplicația este deblocată.",
+    "restoreNone": "Nu există nicio achiziție de restaurat pentru acest cont.",
+    "unavailable": "Achizițiile nu sunt disponibile acum pe acest dispozitiv.",
+    "errorNetwork": "Nicio conexiune. Reîncearcă atunci când ești online.",
+    "errorOther": "Achiziția nu a reușit. Reîncearcă."
   },
   "deleteActions": {
     "otherCategoryTitle": "Categoria „Altele”",
@@ -1510,7 +1521,9 @@
       "emptyHome": "Previzualizare Acasă goală",
       "emptyHomeSubtitle": "Doar pentru test: ecranul Acasă ca și cum nu ar exista documente (datele tale rămân)",
       "onboarding": "Revezi bun venitul",
-      "onboardingSubtitle": "Doar pentru test: paginile de bun venit 1–4"
+      "onboardingSubtitle": "Doar pentru test: paginile de bun venit 1–4",
+      "simulatePurchase": "Simulează achiziția",
+      "simulatePurchaseSubtitle": "Încearcă achiziția și restaurarea fără plată"
     },
     "version": "Sottomano · versiunea {{version}}",
     "theme": {
@@ -1519,7 +1532,10 @@
       "auto": "Automat",
       "light": "Luminoasă",
       "dark": "Întunecată"
-    }
+    },
+    "restorePurchaseSubtitle": "Pe un telefon nou sau după reinstalare",
+    "fullVersion": "Versiunea completă",
+    "fullVersionValue": "Deblocată"
   },
   "backup": {
     "title": "Backup",
@@ -1680,7 +1696,8 @@
       "reminders": "Primește mementouri"
     },
     "blocked": "Adaugă alte documente sau carduri",
-    "unlock": "Deblochează fără limite pentru {{price}}"
+    "unlock": "Deblochează fără limite pentru {{price}}",
+    "unlockNoPrice": "Deblochează fără limite"
   },
   "limitCard": {
     "title_one": "{{used}} din {{count}} loc gratuit folosit",

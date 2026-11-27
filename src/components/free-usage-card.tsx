@@ -9,7 +9,8 @@ import { Text } from '@/components/text';
 import { GRADIENT_END, GRADIENT_START } from '@/constants/brand';
 import { FONTS } from '@/constants/typography';
 import { useDbQuery } from '@/hooks/use-db-query';
-import { getFreeUsage, unlockPrice } from '@/settings/free-limit';
+import { usePurchase } from '@/purchase/purchase-service';
+import { getFreeUsage } from '@/settings/free-limit';
 import { type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
@@ -28,15 +29,16 @@ export function FreeUsageCard({ variant, onOpen = () => router.push('/unlock') }
   // the left, the chevron stays on the right of the texts
   const iconRow = useIconRow();
   const { data: usage } = useDbQuery(getFreeUsage, []);
-  if (!usage || usage.unlocked) return null;
+  const { state, unlocked } = usePurchase(); // gone as soon as the purchase or a restore arrives
+  if (!usage || unlocked) return null;
   const settings = variant === 'settings';
   const counts = { used: usage.shown, limit: usage.limit };
   const title = settings ? t('freeUsageCard.titleSettings', counts) : t('freeUsageCard.titleMenu', counts);
-  const price = unlockPrice();
+  const price = state.price; // the store's localized price; none until loaded
   const texts = (
     <View style={[styles.texts, settings && iconRow.texts]}>
       <Text style={[styles.title, settings && styles.titleSettings]}>{title}</Text>
-      <Text style={styles.subtitle}>{t('freeUsageCard.subtitle', { price })}</Text>
+      <Text style={styles.subtitle}>{price ? t('freeUsageCard.subtitle', { price }) : t('limit.unlockNoPrice')}</Text>
       <View style={styles.bar}>
         <ProgressBar share={usage.share} onGradient />
       </View>
@@ -48,7 +50,7 @@ export function FreeUsageCard({ variant, onOpen = () => router.push('/unlock') }
     <Pressable
       onPress={onOpen}
       accessibilityRole="button"
-      accessibilityLabel={t('freeUsageCard.accessibility', { title, price })}
+      accessibilityLabel={price ? t('freeUsageCard.accessibility', { title, price }) : `${title}. ${t('limit.unlockNoPrice')}`}
       style={({ pressed }) => [settings ? styles.cardSettings : styles.cardMenu, pressed && styles.pressed]}>
       <LinearGradient
         colors={theme.gradient}

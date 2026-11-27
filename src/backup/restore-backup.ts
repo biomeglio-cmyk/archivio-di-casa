@@ -15,6 +15,7 @@ import { extractEntry, listEntries } from '@/backup/zip-reader';
 import { LATEST_SCHEMA_VERSION, migrateDbIfNeeded } from '@/db/migrations';
 import { t } from '@/i18n';
 import { deletePassword, passwordDocumentIds, savePassword } from '@/security/password-vault';
+import { keepOutOfBackups } from '@/storage/backup-exclusion';
 
 export type RestoreProgress = { phase: 'key' | 'decrypt' | 'extract'; done: number; total: number };
 
@@ -178,6 +179,7 @@ export async function applyRestore(db: SQLiteDatabase, prepared: PreparedRestore
   const old = oldDirectory();
   removeIfExists(old);
   old.create({ intermediates: true });
+  keepOutOfBackups(); // iOS: restore-old/ and restore-work/ hold documents too
 
   const movedAway: string[] = [];
   const movedIn: string[] = [];
@@ -216,4 +218,6 @@ export async function applyRestore(db: SQLiteDatabase, prepared: PreparedRestore
   for (const [id, password] of Object.entries(prepared.secrets)) await savePassword(Number(id), password);
   removeIfExists(old);
   discardPreparedRestore();
+  // iOS: documents/ and people/ were moved in from the backup's folders: the flag again
+  keepOutOfBackups();
 }

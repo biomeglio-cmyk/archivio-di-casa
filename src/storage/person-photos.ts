@@ -2,6 +2,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
 
 import { deleteStoredFile } from '@/storage/document-files';
+import { keepOutOfBackups } from '@/storage/backup-exclusion';
 
 // Person photos live in <app documents>/people/, next to documents/
 const FOLDER = 'people';
@@ -14,7 +15,10 @@ export async function storePersonPhoto(uri: string): Promise<string> {
   const resized = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
 
   const directory = new Directory(Paths.document, FOLDER);
-  if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
+  if (!directory.exists) {
+    directory.create({ intermediates: true, idempotent: true });
+    keepOutOfBackups(); // iOS: a new top-level folder carries the flag too
+  }
 
   const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   await new File(resized.uri).copy(new File(directory, fileName));

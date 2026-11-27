@@ -52,6 +52,7 @@ import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { t, useI18n } from '@/i18n';
 import { intlLocale } from '@/i18n/format';
 import { systemScreen } from '@/security/system-screen';
+import { keepOutOfBackups } from '@/storage/backup-exclusion';
 
 const MIN_PASSWORD = 8;
 // While the key is derived from the password (PBKDF2, slow in pure JS): create and restore
@@ -179,7 +180,10 @@ export default function BackupScreen() {
       // Kept on the phone in Sottomano › Backup: the new one replaces the previous, which is
       // deleted only once the new one is in place (move() is asynchronous: awaited, and checked)
       const folder = new Directory(Paths.document, BACKUP_FOLDER);
-      if (!folder.exists) folder.create({ intermediates: true, idempotent: true });
+      if (!folder.exists) {
+        folder.create({ intermediates: true, idempotent: true });
+        keepOutOfBackups(); // iOS: the kept backup stays out of iCloud backups like the rest
+      }
       const target = new File(folder, `${backupName(now)}.sottomano`);
       if (target.exists) target.delete();
       const expected = file.size;

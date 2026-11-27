@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
 import type { PendingFile } from '@/storage/pending-files';
+import { keepOutOfBackups } from '@/storage/backup-exclusion';
 
 // Photos and PDFs live in <app documents>/documents/.
 // Paths.document is backed up and never cleared by iOS, unlike Paths.cache.
@@ -15,6 +16,7 @@ export function ensureDocumentsDirectory(): void {
   const directory = getDocumentsDirectory();
   if (!directory.exists) {
     directory.create({ intermediates: true, idempotent: true });
+    keepOutOfBackups(); // iOS: a new top-level folder carries the flag too
   }
 }
 

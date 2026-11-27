@@ -6,6 +6,7 @@ import { purgeOldTrash } from '@/db/trash';
 import { adoptDefaultPaletteOnce } from '@/settings/palette';
 import { ensureDocumentsDirectory, removeCardFrontCopies } from '@/storage/document-files';
 import { sweepOrphanFiles } from '@/storage/orphan-files';
+import { keepOutOfBackups } from '@/storage/backup-exclusion';
 
 export const DATABASE_NAME = 'sottomano.db';
 
@@ -15,6 +16,7 @@ export async function initDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   await migrateDbIfNeeded(db);
   ensureDocumentsDirectory();
+  keepOutOfBackups(); // iOS: the database and every folder of the app stay out of iCloud backups
   cleanupBackupLeftovers();
   removeCardFrontCopies();
   await purgeOldTrash(db); // more than 30 days in the Cestino: deleted for good

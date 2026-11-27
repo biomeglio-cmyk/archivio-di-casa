@@ -1801,5 +1801,10 @@
     "message": "Ændringer, der ikke er gemt, går tabt.",
     "keepEditing": "Fortsæt redigering",
     "discard": "Kassér"
+  },
+  "databaseError": {
+    "title": "Sottomano kan ikke åbne dine data",
+    "message": "Det sker typisk, når telefonens lager er fuldt. Frigør lidt plads, og prøv igen: dine dokumenter er ikke blevet rørt.",
+    "retry": "Prøv igen"
   }
 }

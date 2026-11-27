@@ -1801,5 +1801,10 @@
     "message": "Ändringar som inte har sparats går förlorade.",
     "keepEditing": "Fortsätt redigera",
     "discard": "Släng"
+  },
+  "databaseError": {
+    "title": "Sottomano kan inte öppna dina data",
+    "message": "Det händer oftast när telefonens lagring är full. Frigör lite utrymme och försök igen: dina dokument har inte rörts.",
+    "retry": "Försök igen"
   }
 }

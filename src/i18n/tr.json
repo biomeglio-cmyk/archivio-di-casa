@@ -1801,5 +1801,10 @@
     "message": "Kaydedilmemiş değişiklikler kaybolacak.",
     "keepEditing": "Düzenlemeye devam et",
     "discard": "Kaydetmeden çık"
+  },
+  "databaseError": {
+    "title": "Sottomano verilerini açamıyor",
+    "message": "Bu genellikle telefonun depolama alanı dolduğunda olur. Biraz yer aç ve tekrar dene: belgelerine dokunulmadı.",
+    "retry": "Tekrar dene"
   }
 }

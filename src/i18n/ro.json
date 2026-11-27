@@ -1878,5 +1878,10 @@
     "message": "Modificările nesalvate se vor pierde.",
     "keepEditing": "Continuă editarea",
     "discard": "Renunță"
+  },
+  "databaseError": {
+    "title": "Sottomano nu poate deschide datele tale",
+    "message": "Se întâmplă de obicei când spațiul telefonului e plin. Eliberează puțin spațiu și încearcă din nou: documentele tale nu au fost atinse.",
+    "retry": "Încearcă din nou"
   }
 }

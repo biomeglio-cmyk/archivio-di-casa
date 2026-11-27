@@ -1801,5 +1801,10 @@
     "message": "Tallentamattomat muutokset menetetään.",
     "keepEditing": "Jatka muokkausta",
     "discard": "Hylkää"
+  },
+  "databaseError": {
+    "title": "Sottomano ei pysty avaamaan tietojasi",
+    "message": "Näin käy yleensä, kun puhelimen tallennustila on täynnä. Vapauta tilaa ja yritä uudelleen: asiakirjoihisi ei ole koskettu.",
+    "retry": "Yritä uudelleen"
   }
 }

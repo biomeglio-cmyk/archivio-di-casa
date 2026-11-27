@@ -1801,5 +1801,10 @@
     "message": "A nem mentett módosítások elvesznek.",
     "keepEditing": "Szerkesztés folytatása",
     "discard": "Elvetés"
+  },
+  "databaseError": {
+    "title": "A Sottomano nem tudja megnyitni az adataidat",
+    "message": "Ez általában akkor történik, ha megtelt a telefon tárhelye. Szabadíts fel egy kis helyet, és próbáld újra: a dokumentumaidhoz nem nyúltunk.",
+    "retry": "Újra"
   }
 }

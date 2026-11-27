@@ -1819,5 +1819,10 @@
     "message": "Nicht gespeicherte Änderungen gehen verloren.",
     "keepEditing": "Weiter bearbeiten",
     "discard": "Verwerfen"
+  },
+  "databaseError": {
+    "title": "Sottomano kann deine Daten nicht öffnen",
+    "message": "Das passiert meist, wenn der Speicher des Telefons voll ist. Gib etwas Speicher frei und versuche es erneut: Deine Dokumente wurden nicht verändert.",
+    "retry": "Erneut versuchen"
   }
 }

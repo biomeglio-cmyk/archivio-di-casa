@@ -1801,5 +1801,10 @@
     "message": "As alterações não guardadas serão perdidas.",
     "keepEditing": "Continuar a editar",
     "discard": "Descartar"
+  },
+  "databaseError": {
+    "title": "O Sottomano não consegue abrir os seus dados",
+    "message": "Costuma acontecer quando o armazenamento do telemóvel está cheio. Liberte algum espaço e tente novamente: os seus documentos não foram alterados.",
+    "retry": "Tentar novamente"
   }
 }

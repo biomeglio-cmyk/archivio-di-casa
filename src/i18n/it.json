@@ -1801,5 +1801,10 @@
     "message": "Le modifiche non salvate andranno perse.",
     "keepEditing": "Continua a modificare",
     "discard": "Esci senza salvare"
+  },
+  "databaseError": {
+    "title": "Sottomano non riesce ad aprire i tuoi dati",
+    "message": "Succede di solito quando lo spazio sul telefono è finito. Libera un po’ di spazio e riprova: i tuoi documenti non sono stati toccati.",
+    "retry": "Riprova"
   }
 }

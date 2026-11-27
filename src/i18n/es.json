@@ -1801,5 +1801,10 @@
     "message": "Los cambios que no has guardado se perderán.",
     "keepEditing": "Seguir editando",
     "discard": "Descartar"
+  },
+  "databaseError": {
+    "title": "Sottomano no puede abrir tus datos",
+    "message": "Suele pasar cuando el almacenamiento del teléfono está lleno. Libera algo de espacio y vuelve a intentarlo: tus documentos no se han tocado.",
+    "retry": "Reintentar"
   }
 }

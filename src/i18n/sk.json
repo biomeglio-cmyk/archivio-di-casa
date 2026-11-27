@@ -1878,5 +1878,10 @@
     "message": "Neuložené zmeny sa stratia.",
     "keepEditing": "Pokračovať v úpravách",
     "discard": "Zahodiť"
+  },
+  "databaseError": {
+    "title": "Sottomano nemôže otvoriť tvoje dáta",
+    "message": "Zvyčajne sa to stane, keď je úložisko telefónu plné. Uvoľni trochu miesta a skús to znova: tvoje dokumenty zostali nedotknuté.",
+    "retry": "Skúsiť znova"
   }
 }

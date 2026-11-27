@@ -1955,5 +1955,10 @@
     "message": "Neshranjene spremembe bodo izgubljene.",
     "keepEditing": "Nadaljuj z urejanjem",
     "discard": "Zavrzi"
+  },
+  "databaseError": {
+    "title": "Sottomano ne more odpreti tvojih podatkov",
+    "message": "Običajno se to zgodi, ko je shramba telefona polna. Sprosti nekaj prostora in poskusi znova: tvoji dokumenti niso bili spremenjeni.",
+    "retry": "Poskusi znova"
   }
 }

@@ -13,13 +13,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider } from 'expo-sqlite';
-import { Fragment, Profiler } from 'react';
+import { Fragment, Profiler, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useAppGeneration } from '@/backup/app-reload';
 import { AccessibilityProvider, useReduceMotion } from '@/a11y/accessibility';
 import { ThemeProvider as AppThemeProvider } from '@/theme/theme-provider';
 import { AppLock } from '@/components/app-lock';
+import { DatabaseError } from '@/components/database-error';
 import { DialogHost, ScreenDialogs } from '@/components/dialog-host';
 import { ICON_FONTS } from '@/components/icon';
 import { ToastHost } from '@/components/toast';
@@ -95,11 +96,29 @@ function RootContent() {
   const generation = useAppGeneration();
   // Riduci movimento: the full-screen sheets fade in instead of sliding up
   const slideUp = useReduceMotion() ? 'fade' : 'slide_from_bottom';
+  // The database can't be opened (storage full, a failed migration): a screen that says so and
+  // "Riprova" (a new provider) instead of a crash at every launch. SQLiteProvider reports the
+  // error while rendering, so it is kept a moment later.
+  const [databaseError, setDatabaseError] = useState<Error | null>(null);
+  const [databaseAttempt, setDatabaseAttempt] = useState(0);
+  if (databaseError) {
+    return (
+      <DatabaseError
+        error={databaseError}
+        onRetry={() => {
+          setDatabaseError(null);
+          setDatabaseAttempt((n) => n + 1);
+        }}
+      />
+    );
+  }
 
   // SQLiteProvider opens the database, runs initDatabase (pragmas, migrations, files folder)
   // and only then renders its children, so every screen finds the database ready.
   return (
     <SQLiteProvider
+      key={databaseAttempt}
+      onError={(error) => setTimeout(() => setDatabaseError(error), 0)}
       databaseName={DATABASE_NAME}
       onInit={initDatabase}
       options={{ enableChangeListener: true }}>

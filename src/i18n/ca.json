@@ -1801,5 +1801,10 @@
     "message": "Els canvis que no has desat es perdran.",
     "keepEditing": "Continua editant",
     "discard": "Descarta"
+  },
+  "databaseError": {
+    "title": "Sottomano no pot obrir les teves dades",
+    "message": "Sol passar quan l’emmagatzematge del telèfon és ple. Allibera una mica d’espai i torna-ho a provar: els teus documents no s’han tocat.",
+    "retry": "Torna-ho a provar"
   }
 }

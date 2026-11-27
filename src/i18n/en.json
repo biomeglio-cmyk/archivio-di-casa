@@ -1801,5 +1801,10 @@
     "message": "The changes you haven't saved will be lost.",
     "keepEditing": "Keep editing",
     "discard": "Discard"
+  },
+  "databaseError": {
+    "title": "Sottomano can’t open your data",
+    "message": "This usually happens when the phone’s storage is full. Free up some space and try again: your documents have not been touched.",
+    "retry": "Try again"
   }
 }

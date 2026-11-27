@@ -1955,5 +1955,10 @@
     "message": "Niezapisane zmiany zostaną utracone.",
     "keepEditing": "Kontynuuj edycję",
     "discard": "Odrzuć"
+  },
+  "databaseError": {
+    "title": "Sottomano nie może otworzyć Twoich danych",
+    "message": "Zwykle dzieje się tak, gdy pamięć telefonu jest pełna. Zwolnij trochę miejsca i spróbuj ponownie: Twoje dokumenty nie zostały zmienione.",
+    "retry": "Spróbuj ponownie"
   }
 }

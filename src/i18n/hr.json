@@ -1878,5 +1878,10 @@
     "message": "Nespremljene promjene bit će izgubljene.",
     "keepEditing": "Nastavi uređivati",
     "discard": "Odbaci"
+  },
+  "databaseError": {
+    "title": "Sottomano ne može otvoriti tvoje podatke",
+    "message": "To se obično dogodi kad je pohrana telefona puna. Oslobodi malo prostora i pokušaj ponovno: tvoji dokumenti nisu dirani.",
+    "retry": "Pokušaj ponovno"
   }
 }

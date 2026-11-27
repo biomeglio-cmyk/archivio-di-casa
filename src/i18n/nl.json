@@ -1801,5 +1801,10 @@
     "message": "Niet-opgeslagen wijzigingen gaan verloren.",
     "keepEditing": "Verder bewerken",
     "discard": "Weggooien"
+  },
+  "databaseError": {
+    "title": "Sottomano kan je gegevens niet openen",
+    "message": "Dit gebeurt meestal als de opslag van de telefoon vol is. Maak wat ruimte vrij en probeer het opnieuw: je documenten zijn niet aangeraakt.",
+    "retry": "Opnieuw proberen"
   }
 }

@@ -1801,5 +1801,10 @@
     "message": "Les modifications non enregistrées seront perdues.",
     "keepEditing": "Continuer à modifier",
     "discard": "Abandonner"
+  },
+  "databaseError": {
+    "title": "Sottomano n’arrive pas à ouvrir vos données",
+    "message": "Cela arrive en général quand le stockage du téléphone est plein. Libérez un peu d’espace et réessayez : vos documents n’ont pas été modifiés.",
+    "retry": "Réessayer"
   }
 }

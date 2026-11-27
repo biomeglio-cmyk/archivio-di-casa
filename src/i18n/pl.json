@@ -384,7 +384,13 @@
     "finishWithPages_few": "Gotowe, {{count}} strony",
     "finishWithPages_many": "Gotowe, {{count}} stron",
     "finishWithPages_other": "Gotowe, {{count}} strony",
-    "shootFailed": "Nie zrobiono zdjęcia. Spróbuj ponownie."
+    "shootFailed": "Nie zrobiono zdjęcia. Spróbuj ponownie.",
+    "discardShots": {
+      "title": "Odrzucić zrobione zdjęcia?",
+      "message": "Niezapisane jeszcze zdjęcia zostaną utracone.",
+      "keep": "Kontynuuj",
+      "discard": "Odrzuć"
+    }
   },
   "coverField": {
     "label": "Okładka",

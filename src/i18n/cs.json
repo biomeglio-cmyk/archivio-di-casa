@@ -363,7 +363,13 @@
     "finishWithPages_one": "Hotovo, {{count}} stránka",
     "finishWithPages_few": "Hotovo, {{count}} stránky",
     "finishWithPages_other": "Hotovo, {{count}} stránek",
-    "shootFailed": "Fotka se nepořídila. Zkus to znovu."
+    "shootFailed": "Fotka se nepořídila. Zkus to znovu.",
+    "discardShots": {
+      "title": "Zahodit pořízené fotky?",
+      "message": "Fotky, které ještě nejsou uložené, se ztratí.",
+      "keep": "Pokračovat",
+      "discard": "Zahodit"
+    }
   },
   "coverField": {
     "label": "Obálka",

@@ -363,7 +363,13 @@
     "finishWithPages_one": "Gotovo, {{count}} stranica",
     "finishWithPages_few": "Gotovo, {{count}} stranice",
     "finishWithPages_other": "Gotovo, {{count}} stranica",
-    "shootFailed": "Fotografija nije snimljena. Pokušaj ponovno."
+    "shootFailed": "Fotografija nije snimljena. Pokušaj ponovno.",
+    "discardShots": {
+      "title": "Odbaciti snimljene fotografije?",
+      "message": "Fotografije koje još nisu spremljene bit će izgubljene.",
+      "keep": "Nastavi",
+      "discard": "Odbaci"
+    }
   },
   "coverField": {
     "label": "Naslovnica",

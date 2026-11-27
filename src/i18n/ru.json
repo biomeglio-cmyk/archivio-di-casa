@@ -363,7 +363,13 @@
     "finishWithPages_one": "Готово, {{count}} страница",
     "finishWithPages_few": "Готово, {{count}} страницы",
     "finishWithPages_many": "Готово, {{count}} страниц",
-    "shootFailed": "Снимок не сделан. Попробуйте ещё раз."
+    "shootFailed": "Снимок не сделан. Попробуйте ещё раз.",
+    "discardShots": {
+      "title": "Удалить сделанные фото?",
+      "message": "Ещё не сохранённые фото будут потеряны.",
+      "keep": "Продолжить",
+      "discard": "Удалить"
+    }
   },
   "coverField": {
     "label": "Обложка",

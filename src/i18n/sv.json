@@ -342,7 +342,13 @@
     "shoot": "Ta bild",
     "finishWithPages_one": "Klar, {{count}} sida",
     "finishWithPages_other": "Klar, {{count}} sidor",
-    "shootFailed": "Bilden togs inte. Försök igen."
+    "shootFailed": "Bilden togs inte. Försök igen.",
+    "discardShots": {
+      "title": "Slänga bilderna du tagit?",
+      "message": "Bilder som inte sparats än går förlorade.",
+      "keep": "Fortsätt",
+      "discard": "Släng"
+    }
   },
   "coverField": {
     "label": "Omslag",

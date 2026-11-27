@@ -33,6 +33,7 @@ import { generateBarcode } from '@/utils/barcode';
 import { categoryTint } from '@/utils/colors';
 import { whenBelowLimit } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
+import { useAndroidBack } from '@/hooks/use-android-back';
 
 const detailHref = (id: number) => ({ pathname: '/(tabs)/(archive)/document/[id]', params: { id: String(id) } }) as const;
 
@@ -64,6 +65,12 @@ export function CardsScreen({ category, cards }: Props) {
   const reduceMotion = useReduceMotion();
 
   useMaxBrightness(openId !== null);
+  // Android back closes the open card or ends the reorder mode before leaving the screen
+  useAndroidBack(reordering || openId !== null, () => {
+    if (reordering) setReordering(false);
+    else setOpenId(null);
+    return true;
+  });
 
   function toggle(id: number) {
     if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);

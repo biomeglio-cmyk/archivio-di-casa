@@ -342,7 +342,13 @@
     "shoot": "Fer una foto",
     "finishWithPages_one": "Fet, {{count}} pàgina",
     "finishWithPages_other": "Fet, {{count}} pàgines",
-    "shootFailed": "No s’ha fet la foto. Torna-ho a provar."
+    "shootFailed": "No s’ha fet la foto. Torna-ho a provar.",
+    "discardShots": {
+      "title": "Vols descartar les fotos fetes?",
+      "message": "Les fotos que encara no s’han desat es perdran.",
+      "keep": "Continua",
+      "discard": "Descarta"
+    }
   },
   "coverField": {
     "label": "Portada",

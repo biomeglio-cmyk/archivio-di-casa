@@ -342,7 +342,13 @@
     "shoot": "Tirar fotografia",
     "finishWithPages_one": "Concluído, {{count}} página",
     "finishWithPages_other": "Concluído, {{count}} páginas",
-    "shootFailed": "A foto não foi tirada. Tente novamente."
+    "shootFailed": "A foto não foi tirada. Tente novamente.",
+    "discardShots": {
+      "title": "Descartar as fotografias tiradas?",
+      "message": "As fotografias ainda não guardadas serão perdidas.",
+      "keep": "Continuar",
+      "discard": "Descartar"
+    }
   },
   "coverField": {
     "label": "Capa",

@@ -342,7 +342,13 @@
     "shoot": "Take photo",
     "finishWithPages_one": "Done, {{count}} page",
     "finishWithPages_other": "Done, {{count}} pages",
-    "shootFailed": "Photo not taken. Try again."
+    "shootFailed": "Photo not taken. Try again.",
+    "discardShots": {
+      "title": "Discard the photos taken?",
+      "message": "Photos not saved yet will be lost.",
+      "keep": "Continue",
+      "discard": "Discard"
+    }
   },
   "coverField": {
     "label": "Cover",

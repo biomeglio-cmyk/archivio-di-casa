@@ -1,9 +1,17 @@
 import { useState } from 'react';
 
-// "Seleziona" mode of a document list: which documents are ticked
+import { useAndroidBack } from '@/hooks/use-android-back';
+
+// "Seleziona" mode of a document list: which documents are ticked. Android back leaves the mode
+// first (like Annulla), and only then the screen.
 export function useDocumentSelection() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
+  useAndroidBack(selecting, () => {
+    setSelecting(false);
+    setSelected(new Set());
+    return true;
+  });
 
   return {
     selecting,

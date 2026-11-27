@@ -20,6 +20,7 @@ import { useLargestPictureSize } from '@/capture/picture-size';
 import { type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
+import { useAndroidBackDiscardShots } from '@/hooks/use-android-back-discard-shots';
 
 type Props = {
   onDone: (uris: string[]) => void; // the photos in the order they were taken
@@ -55,6 +56,8 @@ function CameraCaptureContent({ onDone, onCancel }: Props) {
   const [previewUri, setPreviewUri] = useState<string | null>(null); // photo waiting for a choice
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Android back with shots not saved yet: ask before discarding them
+  useAndroidBackDiscardShots(pages.length > 0 || previewUri !== null, onCancel);
 
   async function shoot() {
     if (!cameraRef.current || !ready || busy) return;

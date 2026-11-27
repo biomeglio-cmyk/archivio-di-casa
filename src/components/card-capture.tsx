@@ -22,6 +22,7 @@ import { useLargestPictureSize } from '@/capture/picture-size';
 import { type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
+import { useAndroidBackDiscardShots } from '@/hooks/use-android-back-discard-shots';
 
 export type CardStep = 'front' | 'barcode';
 
@@ -76,6 +77,8 @@ function CardCaptureContent({ steps, onDone, onCancel }: Props) {
   const [previewUri, setPreviewUri] = useState<string | null>(null); // photo waiting for Rifai/Usa
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Android back with shots not saved yet: ask before discarding them
+  useAndroidBackDiscardShots(previewUri !== null || result.frontUri !== null || result.barcodeUri !== null, onCancel);
   // Tap to focus: expo-camera has no "focus here", so a tap asks a new autofocus ('on' focuses
   // once, then back to continuous 'off') and shows a ring where the finger was
   const [focusMode, setFocusMode] = useState<'on' | 'off'>('off');

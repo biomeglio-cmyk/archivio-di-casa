@@ -343,7 +343,13 @@
     "shoot": "Foto aufnehmen",
     "finishWithPages_one": "Fertig, {{count}} Seite",
     "finishWithPages_other": "Fertig, {{count}} Seiten",
-    "shootFailed": "Kein Foto aufgenommen. Versuche es erneut."
+    "shootFailed": "Kein Foto aufgenommen. Versuche es erneut.",
+    "discardShots": {
+      "title": "Aufgenommene Fotos verwerfen?",
+      "message": "Noch nicht gespeicherte Fotos gehen verloren.",
+      "keep": "Weiter",
+      "discard": "Verwerfen"
+    }
   },
   "coverField": {
     "label": "Titelbild",

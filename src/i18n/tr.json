@@ -342,7 +342,13 @@
     "shoot": "Fotoğraf çek",
     "finishWithPages_one": "Bitti, {{count}} sayfa",
     "finishWithPages_other": "Bitti, {{count}} sayfa",
-    "shootFailed": "Fotoğraf çekilemedi. Tekrar dene."
+    "shootFailed": "Fotoğraf çekilemedi. Tekrar dene.",
+    "discardShots": {
+      "title": "Çekilen fotoğraflar silinsin mi?",
+      "message": "Henüz kaydedilmemiş fotoğraflar kaybolacak.",
+      "keep": "Devam et",
+      "discard": "Sil"
+    }
   },
   "coverField": {
     "label": "Kapak",

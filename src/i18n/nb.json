@@ -342,7 +342,13 @@
     "shoot": "Ta bilde",
     "finishWithPages_one": "Ferdig, {{count}} side",
     "finishWithPages_other": "Ferdig, {{count}} sider",
-    "shootFailed": "Bildet ble ikke tatt. Prøv igjen."
+    "shootFailed": "Bildet ble ikke tatt. Prøv igjen.",
+    "discardShots": {
+      "title": "Forkaste bildene du har tatt?",
+      "message": "Bilder som ikke er lagret ennå, går tapt.",
+      "keep": "Fortsett",
+      "discard": "Forkast"
+    }
   },
   "coverField": {
     "label": "Omslag",

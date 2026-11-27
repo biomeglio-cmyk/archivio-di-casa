@@ -40,6 +40,7 @@ import { categoryShadowRgb, categoryTint, readableGradient } from '@/utils/color
 import { folderRowSubtitle, groupByMonth, newItemLabel } from '@/utils/folder';
 import { whenBelowLimit } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
+import { useAndroidBack } from '@/hooks/use-android-back';
 
 type Props = {
   category: Category;
@@ -147,6 +148,11 @@ export function FolderScreen({ category, documents }: Props) {
       announce(t('a11y.browse.selectionOff'));
     }
   }
+  // Android back ends the reorder mode first, like Fine (the selection handles its own)
+  useAndroidBack(reordering, () => {
+    endMode();
+    return true;
+  });
 
   async function saveOrder(items: DocumentListItem[]) {
     try {

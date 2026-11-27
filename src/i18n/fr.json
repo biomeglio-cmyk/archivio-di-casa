@@ -342,7 +342,13 @@
     "shoot": "Prendre la photo",
     "finishWithPages_one": "Terminer, {{count}} page",
     "finishWithPages_other": "Terminer, {{count}} pages",
-    "shootFailed": "Photo non prise. Réessayez."
+    "shootFailed": "Photo non prise. Réessayez.",
+    "discardShots": {
+      "title": "Supprimer les photos prises ?",
+      "message": "Les photos pas encore enregistrées seront perdues.",
+      "keep": "Continuer",
+      "discard": "Supprimer"
+    }
   },
   "coverField": {
     "label": "Couverture",

@@ -342,7 +342,13 @@
     "shoot": "Scatta",
     "finishWithPages_one": "Fine, {{count}} pagina",
     "finishWithPages_other": "Fine, {{count}} pagine",
-    "shootFailed": "Foto non scattata. Riprova."
+    "shootFailed": "Foto non scattata. Riprova.",
+    "discardShots": {
+      "title": "Scartare le foto scattate?",
+      "message": "Le foto non ancora salvate andranno perse.",
+      "keep": "Continua",
+      "discard": "Scarta"
+    }
   },
   "coverField": {
     "label": "Copertina",

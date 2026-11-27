@@ -384,7 +384,13 @@
     "finishWithPages_two": "Končano, {{count}} strani",
     "finishWithPages_few": "Končano, {{count}} strani",
     "finishWithPages_other": "Končano, {{count}} strani",
-    "shootFailed": "Fotografija ni bila posneta. Poskusi znova."
+    "shootFailed": "Fotografija ni bila posneta. Poskusi znova.",
+    "discardShots": {
+      "title": "Zavržem posnete fotografije?",
+      "message": "Fotografije, ki še niso shranjene, bodo izgubljene.",
+      "keep": "Nadaljuj",
+      "discard": "Zavrzi"
+    }
   },
   "coverField": {
     "label": "Naslovnica",

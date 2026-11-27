@@ -5,6 +5,7 @@ import { migrateDbIfNeeded } from '@/db/migrations';
 import { purgeOldTrash } from '@/db/trash';
 import { adoptDefaultPaletteOnce } from '@/settings/palette';
 import { ensureDocumentsDirectory, removeCardFrontCopies } from '@/storage/document-files';
+import { sweepOrphanFiles } from '@/storage/orphan-files';
 
 export const DATABASE_NAME = 'sottomano.db';
 
@@ -18,4 +19,6 @@ export async function initDatabase(db: SQLiteDatabase): Promise<void> {
   removeCardFrontCopies();
   await purgeOldTrash(db); // more than 30 days in the Cestino: deleted for good
   await adoptDefaultPaletteOnce(db); // once: Sottomano (the old default) → Pastello; other choices kept
+  // Files no row points at (app killed between a copy and its save): in the background, carefully
+  void sweepOrphanFiles(db);
 }

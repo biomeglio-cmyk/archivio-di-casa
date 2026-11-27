@@ -56,6 +56,7 @@ import { deletePassword, readPassword, savePassword } from '@/security/password-
 import { chooseAction } from '@/utils/action-sheet';
 import { generatePassword, passwordStrength, wheelHex } from '@/utils/password-tools';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
+import { systemScreen } from '@/security/system-screen';
 
 
 type ImageChange = { kind: 'keep' } | { kind: 'new'; uri: string; source: 'scan' | 'gallery' } | { kind: 'remove' };
@@ -189,12 +190,12 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
   }
 
   async function galleryImage() {
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await systemScreen(() => ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.85,
-    });
+    }));
     if (!result.canceled && result.assets[0]) setImage({ kind: 'new', uri: result.assets[0].uri, source: 'gallery' });
   }
 

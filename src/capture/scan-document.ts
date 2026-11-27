@@ -3,6 +3,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { Alert } from 'react-native';
 
 import { t } from '@/i18n';
+import { systemScreen } from '@/security/system-screen';
 
 // iOS document scanner (VisionKit, the same as Note and WhatsApp): finds the edges of the paper,
 // straightens it and lets the user shoot several pages. Pages arrive as JPEGs in the cache;
@@ -66,7 +67,7 @@ export async function scanDocument({
   scanning = true;
   try {
     if (tip) await showTipOnce(tip);
-    const result = await CameraView.scanDocumentAsync({ quality });
+    const result = await systemScreen(() => CameraView.scanDocumentAsync({ quality }));
     if (!result || result.pages.length === 0) return 'cancelled';
     return { pages: result.pages };
   } catch (error) {

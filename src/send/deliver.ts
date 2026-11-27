@@ -7,6 +7,7 @@ import { Alert, Platform, Share } from 'react-native';
 
 import { t } from '@/i18n';
 import type { PreparedFile } from '@/send/prepare';
+import { systemScreen } from '@/security/system-screen';
 
 function typeOf(file: PreparedFile) {
   return file.name.endsWith('.pdf')
@@ -23,15 +24,15 @@ export async function shareFiles(files: PreparedFile[], title: string, message: 
     return;
   }
   if (files.length === 1 && message) {
-    await Share.share({ url: files[0].uri, message, title });
+    await systemScreen(() => Share.share({ url: files[0].uri, message, title }));
     return;
   }
   if (files.length === 1) {
-    await Sharing.shareAsync(files[0].uri, { ...typeOf(files[0]), dialogTitle: title });
+    await systemScreen(() => Sharing.shareAsync(files[0].uri, { ...typeOf(files[0]), dialogTitle: title }));
     return;
   }
   for (const file of files) {
-    const result = await Share.share({ url: file.uri, title: file.name });
+    const result = await systemScreen(() => Share.share({ url: file.uri, title: file.name }));
     if (result.action === Share.dismissedAction) return;
   }
 }
@@ -66,7 +67,9 @@ async function shareFilesAndroid(files: PreparedFile[], title: string, message: 
       );
       if (!next) return;
     }
-    await Sharing.shareAsync(file.uri, { mimeType: typeOf(file).mimeType, dialogTitle: files.length === 1 ? title : file.name });
+    await systemScreen(() =>
+      Sharing.shareAsync(file.uri, { mimeType: typeOf(file).mimeType, dialogTitle: files.length === 1 ? title : file.name }),
+    );
   }
 }
 
@@ -91,7 +94,7 @@ async function saveToFilesAndroid(directory: Directory, files: PreparedFile[]): 
 export async function saveToFiles(files: PreparedFile[]): Promise<boolean> {
   let directory: Directory;
   try {
-    directory = await Directory.pickDirectoryAsync();
+    directory = await systemScreen(() => Directory.pickDirectoryAsync());
   } catch {
     return false; // picker closed
   }
@@ -114,7 +117,7 @@ export async function saveToFiles(files: PreparedFile[]): Promise<boolean> {
 // Returns false when Mail has no account on this phone (the caller falls back to the share sheet).
 export async function emailFiles(files: PreparedFile[], subject: string, body: string | null): Promise<boolean> {
   if (!(await MailComposer.isAvailableAsync())) return false;
-  await MailComposer.composeAsync({ subject, body: body ?? '', attachments: files.map((f) => f.uri) });
+  await systemScreen(() => MailComposer.composeAsync({ subject, body: body ?? '', attachments: files.map((f) => f.uri) }));
   return true;
 }
 
@@ -122,7 +125,7 @@ export async function emailFiles(files: PreparedFile[], subject: string, body: s
 export async function printFiles(files: PreparedFile[]): Promise<void> {
   const pdf = files.find((f) => f.name.endsWith('.pdf'));
   if (pdf) {
-    await Print.printAsync({ uri: pdf.uri });
+    await systemScreen(() => Print.printAsync({ uri: pdf.uri }));
     return;
   }
   // Android prints the HTML with no access to local files (file:// images come out blank): there
@@ -133,7 +136,7 @@ export async function printFiles(files: PreparedFile[]): Promise<void> {
   const pages = sources
     .map((src) => `<div style="page-break-after: always; text-align: center"><img src="${src}" style="max-width: 100%; max-height: 100vh" /></div>`)
     .join('');
-  await Print.printAsync({ html: `<html><body style="margin: 0">${pages}</body></html>` });
+  await systemScreen(() => Print.printAsync({ html: `<html><body style="margin: 0">${pages}</body></html>` }));
 }
 
 // "Copia": a photo goes to the clipboard as an image (the first one); a PDF can't, so its name,

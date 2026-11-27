@@ -9,6 +9,11 @@ import { BRAND_COLOR } from '@/constants/brand';
 import { FONTS } from '@/constants/typography';
 import { t as translate, useI18n } from '@/i18n';
 import { LOCK_AFTER_MS, authenticate, isAppLockEnabled, unlockMethod, useAppLockEnabled, type UnlockMethod } from '@/security/app-lock';
+import { systemScreenOpenSince } from '@/security/system-screen';
+
+// Android: a return from a system screen the app opened locks anyway after this long (several
+// scanned pages or a long mail fit; Home pressed from that screen and a later return do not)
+const SYSTEM_SCREEN_MAX_MS = 10 * 60_000;
 import { type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
 
@@ -34,6 +39,8 @@ export function AppLock() {
   const lockedRef = useRef(locked); // the latest value, for the AppState listener
   const authenticating = useRef(false);
   const backgroundAt = useRef<number | null>(null);
+  // Android: paused by a system screen the app opened (scanner, picker, share…), since then
+  const systemScreenAt = useRef<number | null>(null);
 
   const setLockedBoth = useCallback((value: boolean) => {
     lockedRef.current = value;
@@ -63,6 +70,15 @@ export function AppLock() {
         return;
       }
       if (state === 'background') {
+        // Android: a system screen opened by the app itself is not leaving the app (no cover
+        // flashing behind it, no unlock on return); the recent apps screen is still hidden by
+        // FLAG_SECURE. Pressing Home from such a screen can't be told apart, so a return after
+        // SYSTEM_SCREEN_MAX_MS from its opening locks anyway.
+        const systemSince = Platform.OS === 'android' ? systemScreenOpenSince() : null;
+        if (systemSince !== null && backgroundAt.current === null) {
+          systemScreenAt.current ??= systemSince;
+          return;
+        }
         backgroundAt.current ??= Date.now();
         setCovered(true);
       } else if (state === 'inactive') {
@@ -70,8 +86,11 @@ export function AppLock() {
         if (!authenticating.current) setCovered(true);
       } else if (state === 'active') {
         const away = backgroundAt.current;
+        const systemSince = systemScreenAt.current;
         backgroundAt.current = null;
+        systemScreenAt.current = null;
         if (away !== null && Date.now() - away > LOCK_AFTER_MS) setLockedBoth(true);
+        if (systemSince !== null && Date.now() - systemSince > SYSTEM_SCREEN_MAX_MS) setLockedBoth(true);
         setCovered(false);
         if (lockedRef.current) unlock();
       }

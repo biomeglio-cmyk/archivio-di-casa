@@ -51,6 +51,7 @@ import { useAndroidBack } from '@/hooks/use-android-back';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { t, useI18n } from '@/i18n';
 import { intlLocale } from '@/i18n/format';
+import { systemScreen } from '@/security/system-screen';
 
 const MIN_PASSWORD = 8;
 // While the key is derived from the password (PBKDF2, slow in pure JS): create and restore
@@ -210,11 +211,11 @@ export default function BackupScreen() {
   async function copyElsewhere() {
     if (!saved) return;
     try {
-      await Sharing.shareAsync(saved.uri, {
+      await systemScreen(() => Sharing.shareAsync(saved.uri, {
         mimeType: 'application/octet-stream',
         UTI: 'public.data',
         dialogTitle: t('backup.copyDialogTitle'),
-      });
+      }));
     } catch (e) {
       Alert.alert(t('backup.alerts.copyFailed'), e instanceof Error ? e.message : String(e));
     }
@@ -228,7 +229,9 @@ export default function BackupScreen() {
   // ——— Ripristina backup ———
 
   async function pickBackup() {
-    const result = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true, multiple: false });
+    const result = await systemScreen(() =>
+      DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true, multiple: false }),
+    );
     if (result.canceled || result.assets.length === 0) return;
     const asset = result.assets[0];
     setError(null);

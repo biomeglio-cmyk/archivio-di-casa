@@ -37,6 +37,7 @@ import { getDocumentsDirectory, resolveDocumentFile } from '@/storage/document-f
 import { type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
+import { systemScreen } from '@/security/system-screen';
 
 const BACKGROUND = '#1A1C30';
 const SIDE_MARGIN = 30; // equal margins left and right of a page at 100% (design: 330 of 390)
@@ -160,11 +161,11 @@ export default function ViewDocumentScreen() {
   async function openWith() {
     if (!pdf) return;
     try {
-      await Sharing.shareAsync(resolveDocumentFile(pdf.path).uri, {
+      await systemScreen(() => Sharing.shareAsync(resolveDocumentFile(pdf.path).uri, {
         mimeType: 'application/pdf',
         UTI: 'com.adobe.pdf',
         dialogTitle: document?.title,
-      });
+      }));
     } catch {
       // closed or not available: nothing to do
     }

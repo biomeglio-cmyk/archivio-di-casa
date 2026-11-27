@@ -7,6 +7,7 @@ import { Alert, Linking, Platform } from 'react-native';
 import { showToast } from '@/components/toast';
 import { currentLanguage, t } from '@/i18n';
 import { languageInfo } from '@/settings/language';
+import { systemScreen } from '@/security/system-screen';
 
 // The support address of Sottomano (never translated)
 export const SUPPORT_EMAIL = 'info@wknstudio.com';
@@ -36,7 +37,7 @@ export async function writeToSupport(): Promise<void> {
   const body = supportFooter();
   try {
     if (await MailComposer.isAvailableAsync()) {
-      await MailComposer.composeAsync({ recipients: [SUPPORT_EMAIL], subject, body });
+      await systemScreen(() => MailComposer.composeAsync({ recipients: [SUPPORT_EMAIL], subject, body }));
       return;
     }
     const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

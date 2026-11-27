@@ -4,6 +4,7 @@ import { Alert, Linking, Share } from 'react-native';
 import { STORE_URL } from '@/constants/links';
 import { enableAppLock } from '@/security/app-lock';
 import { t } from '@/i18n';
+import { systemScreen } from '@/security/system-screen';
 
 // Actions shared by the side menu and Impostazioni
 
@@ -32,7 +33,7 @@ export async function rateApp(): Promise<void> {
 
 // "Consiglialo a un amico": the iOS share sheet with a short text (the store link comes later)
 export function recommendApp(): void {
-  Share.share({ message: t('appActions.shareText') }).catch(() => undefined);
+  systemScreen(() => Share.share({ message: t('appActions.shareText') })).catch(() => undefined);
 }
 
 // "Blocca con Face ID" turned on: it needs a passcode on the iPhone

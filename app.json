@@ -125,7 +125,8 @@
           "enforceContrast": false
         }
       ],
-      "./plugins/with-no-data-transfer.js"
+      "./plugins/with-no-data-transfer.js",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

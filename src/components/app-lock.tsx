@@ -52,6 +52,9 @@ export function AppLock() {
     authenticating.current = true;
     try {
       if (await authenticate(translate('appLock.prompt'))) setLockedBoth(false);
+    } catch (error) {
+      // The prompt could not start: the button stays, to try again
+      console.warn(`[lock] unlock prompt failed: ${String(error)}`);
     } finally {
       authenticating.current = false;
     }
@@ -92,7 +95,9 @@ export function AppLock() {
         if (away !== null && Date.now() - away > LOCK_AFTER_MS) setLockedBoth(true);
         if (systemSince !== null && Date.now() - systemSince > SYSTEM_SCREEN_MAX_MS) setLockedBoth(true);
         setCovered(false);
-        if (lockedRef.current) unlock();
+        // Ask by itself only when coming back to the app: the prompt closing (Annulla) also makes
+        // the app active again, and asking then opened it again and again
+        if (lockedRef.current && (away !== null || systemSince !== null)) unlock();
       }
     });
     return () => subscription.remove();

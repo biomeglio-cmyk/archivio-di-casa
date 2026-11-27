@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "com.wknstudio.sottomano",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#4A5CF0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -81,7 +82,12 @@
           "faceIDPermission": "Sottomano usa Face ID per proteggere i tuoi documenti."
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false
+        }
+      ],
       "expo-mail-composer",
       "expo-status-bar",
       "expo-web-browser",
@@ -91,7 +97,8 @@
         {
           "enforceContrast": false
         }
-      ]
+      ],
+      "./plugins/with-no-data-transfer.js"
     ],
     "experiments": {
       "typedRoutes": true,

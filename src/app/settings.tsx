@@ -29,6 +29,7 @@ import { usePaletteId } from '@/settings/palette';
 import { paletteName } from '@/constants/palettes';
 import { getPreferences, savePreferences, type Preferences } from '@/settings/preferences';
 import { setEmptyHomePreview, useEmptyHomePreview } from '@/settings/debug-previews';
+import { DEBUG_TOOLS } from '@/settings/debug-tools';
 import { FREE_LIMIT_ENFORCED, setLimitPreview, useLimitPreview } from '@/settings/free-limit';
 import { chooseAction } from '@/utils/action-sheet';
 import { daysBefore } from '@/constants/deadline-options';
@@ -91,7 +92,8 @@ export default function SettingsScreen() {
   const limitPreview = useLimitPreview();
   const [versionTaps, setVersionTaps] = useState(0);
   const emptyHomePreview = useEmptyHomePreview();
-  const showDebug = versionTaps >= 5 || limitPreview || emptyHomePreview;
+  // Never in production builds (settings/debug-tools.ts)
+  const showDebug = DEBUG_TOOLS && (versionTaps >= 5 || limitPreview || emptyHomePreview);
   // The calendar title while sync is on, null when it is off ("Spento", translated at render)
   const [calendarTitle, setCalendarTitle] = useState<string | null>(null);
 

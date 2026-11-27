@@ -1,6 +1,8 @@
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
 
+import { DEBUG_TOOLS } from '@/settings/debug-tools';
+
 // Test switches of the hidden panel (Impostazioni › tap the version 5 times). They only change
 // what is shown, never the data.
 
@@ -9,6 +11,7 @@ let emptyHome: boolean | null = null;
 const listeners = new Set<() => void>();
 
 function readEmptyHome(): boolean {
+  if (!DEBUG_TOOLS) return false; // a production build never shows a preview left by a test build
   if (emptyHome === null) {
     try {
       emptyHome = Storage.getItemSync(EMPTY_HOME_KEY) === '1';

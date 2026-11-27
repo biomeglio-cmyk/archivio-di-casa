@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import { useDbQuery } from '@/hooks/use-db-query';
 import { formatEuro } from '@/utils/money';
+import { DEBUG_TOOLS } from '@/settings/debug-tools';
 
 // Free version (docs/design-guide.md, "Limite gratuito"): up to 7 elements in all, where an
 // element is a document or a card ("Tessere e card" items are documents too). Categories,
@@ -68,6 +69,7 @@ let preview: boolean | null = null;
 const listeners = new Set<() => void>();
 
 function readPreview(): boolean {
+  if (!DEBUG_TOOLS) return false; // a production build never shows a preview left by a test build
   if (preview === null) {
     try {
       preview = Storage.getItemSync(PREVIEW_KEY) === '1';

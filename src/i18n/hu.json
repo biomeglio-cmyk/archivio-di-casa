@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Az appban semmi sem változott.\n\n{{reason}}",
       "restored": "Mentés visszaállítva",
       "restoredMessage": "A dokumentumaid visszakerültek.",
-      "notSaved": "A biztonsági mentés nem lett elmentve a telefonra. Az előző még megvan."
+      "notSaved": "A biztonsági mentés nem lett elmentve a telefonra. Az előző még megvan.",
+      "tooLarge": "A mentés {{size}} lenne, több egy mentésfájl legfeljebb 4 GB-os méreténél. Ürítsd ki a kukát, vagy törölj nem szükséges dokumentumokat, aztán próbáld újra."
     }
   },
   "backupLayout": {

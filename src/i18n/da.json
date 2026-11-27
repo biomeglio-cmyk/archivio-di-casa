@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Intet i appen er ændret.\n\n{{reason}}",
       "restored": "Sikkerhedskopi gendannet",
       "restoredMessage": "Dine dokumenter er tilbage.",
-      "notSaved": "Sikkerhedskopien blev ikke gemt på telefonen. Den forrige er der stadig."
+      "notSaved": "Sikkerhedskopien blev ikke gemt på telefonen. Den forrige er der stadig.",
+      "tooLarge": "Sikkerhedskopien ville fylde {{size}}, mere end de højst 4 GB for én sikkerhedskopifil. Tøm papirkurven eller slet dokumenter, du ikke længere har brug for, og prøv igen."
     }
   },
   "backupLayout": {

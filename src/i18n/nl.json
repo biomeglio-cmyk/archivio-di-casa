@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Er is niets veranderd in de app.\n\n{{reason}}",
       "restored": "Reservekopie teruggezet",
       "restoredMessage": "Je documenten zijn terug.",
-      "notSaved": "De back-up is niet op de telefoon opgeslagen. De vorige is er nog."
+      "notSaved": "De back-up is niet op de telefoon opgeslagen. De vorige is er nog.",
+      "tooLarge": "De back-up zou {{size}} zijn, meer dan het maximum van 4 GB voor één back-upbestand. Leeg de prullenbak of verwijder documenten die je niet meer nodig hebt en probeer het opnieuw."
     }
   },
   "backupLayout": {

@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Rien n’a changé dans l’app.\n\n{{reason}}",
       "restored": "Sauvegarde restaurée",
       "restoredMessage": "Tes documents sont de retour.",
-      "notSaved": "La sauvegarde n’a pas été enregistrée sur le téléphone. La précédente est toujours là."
+      "notSaved": "La sauvegarde n’a pas été enregistrée sur le téléphone. La précédente est toujours là.",
+      "tooLarge": "La sauvegarde ferait {{size}}, au-delà du maximum de 4 Go pour un fichier de sauvegarde. Videz la corbeille ou supprimez les documents dont vous n’avez plus besoin, puis réessayez."
     }
   },
   "backupLayout": {

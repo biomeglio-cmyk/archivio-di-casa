@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Nada mudou na app.\n\n{{reason}}",
       "restored": "Cópia restaurada",
       "restoredMessage": "Os teus documentos estão de volta.",
-      "notSaved": "A cópia não foi guardada no telemóvel. A anterior ainda lá está."
+      "notSaved": "A cópia não foi guardada no telemóvel. A anterior ainda lá está.",
+      "tooLarge": "A cópia teria {{size}}, acima do máximo de 4 GB para um ficheiro de cópia. Esvazie o lixo ou elimine os documentos de que já não precisa e tente novamente."
     }
   },
   "backupLayout": {

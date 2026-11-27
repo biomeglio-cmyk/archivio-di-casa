@@ -1558,7 +1558,8 @@
       "restoreFailedMessage": "Ništa se u aplikaciji nije promijenilo.\n\n{{reason}}",
       "restored": "Sigurnosna kopija vraćena",
       "restoredMessage": "Tvoji su dokumenti vraćeni.",
-      "notSaved": "Sigurnosna kopija nije spremljena na telefon. Prethodna je još tamo."
+      "notSaved": "Sigurnosna kopija nije spremljena na telefon. Prethodna je još tamo.",
+      "tooLarge": "Sigurnosna kopija imala bi {{size}}, više od najviše 4 GB za jednu datoteku. Isprazni koš ili izbriši dokumente koji ti više ne trebaju pa pokušaj ponovno."
     }
   },
   "backupLayout": {

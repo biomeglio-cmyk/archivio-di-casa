@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "No ha canviat res a l’app.\n\n{{reason}}",
       "restored": "Còpia restaurada",
       "restoredMessage": "Els teus documents han tornat.",
-      "notSaved": "La còpia no s’ha desat al telèfon. L’anterior encara hi és."
+      "notSaved": "La còpia no s’ha desat al telèfon. L’anterior encara hi és.",
+      "tooLarge": "La còpia ocuparia {{size}}, més del màxim de 4 GB per a un fitxer de còpia. Buida la paperera o elimina els documents que ja no necessitis i torna-ho a provar."
     }
   },
   "backupLayout": {

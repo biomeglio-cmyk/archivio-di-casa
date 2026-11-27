@@ -13,11 +13,14 @@ import {
 } from '@/backup/backup-layout';
 import { LATEST_SCHEMA_VERSION } from '@/db/migrations';
 import { t } from '@/i18n';
+import { formatBytes } from '@/send/bytes';
 import { passwordDocumentIds, readPassword } from '@/security/password-vault';
 import { isRemovedCardFrontCopy } from '@/storage/document-files';
 
 export type BackupProgress = { phase: 'key' | 'archive'; done: number; total: number };
 
+const MAX_ARCHIVE_BYTES = 4_000_000_000; // a margin under 2^32, the most a 32-bit zip can address
+const ZIP_ENTRY_OVERHEAD = 512; // headers and name of one entry, generously
 const SLICE = 1024 * 1024; // files are read 1 MB at a time: big photos never sit whole in memory
 
 // Today as 2026-11-11, for the file name
@@ -92,6 +95,11 @@ export async function createBackup(
     };
     const sources = [{ file: dbFile, name: BACKUP_DB_ENTRY }, ...files];
     const total = sources.reduce((sum, source) => sum + (source.file.size ?? 0), 0);
+    // fflate writes 32-bit zips (no ZIP64): over 4 GB the offsets wrap around silently and the
+    // backup could never be restored. Refused before anything is written.
+    if (total + sources.length * ZIP_ENTRY_OVERHEAD > MAX_ARCHIVE_BYTES) {
+      throw new Error(t('backup.alerts.tooLarge', { size: formatBytes(total) }));
+    }
     let done = 0;
     onProgress({ phase: 'archive', done, total });
 

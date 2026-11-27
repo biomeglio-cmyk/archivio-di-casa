@@ -1625,7 +1625,8 @@
       "restoreFailedMessage": "V aplikaciji se ni nič spremenilo.\n\n{{reason}}",
       "restored": "Varnostna kopija obnovljena",
       "restoredMessage": "Tvoji dokumenti so spet tu.",
-      "notSaved": "Varnostna kopija ni bila shranjena v telefon. Prejšnja je še vedno tam."
+      "notSaved": "Varnostna kopija ni bila shranjena v telefon. Prejšnja je še vedno tam.",
+      "tooLarge": "Varnostna kopija bi imela {{size}}, več od največ 4 GB za eno datoteko. Izprazni koš ali izbriši dokumente, ki jih ne potrebuješ več, in poskusi znova."
     }
   },
   "backupLayout": {

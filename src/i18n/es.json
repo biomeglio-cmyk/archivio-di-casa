@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "No ha cambiado nada en la app.\n\n{{reason}}",
       "restored": "Copia restaurada",
       "restoredMessage": "Tus documentos han vuelto.",
-      "notSaved": "La copia no se ha guardado en el teléfono. La anterior sigue ahí."
+      "notSaved": "La copia no se ha guardado en el teléfono. La anterior sigue ahí.",
+      "tooLarge": "La copia ocuparía {{size}}, más del máximo de 4 GB para un archivo de copia. Vacía la papelera o elimina los documentos que ya no necesites y vuelve a intentarlo."
     }
   },
   "backupLayout": {

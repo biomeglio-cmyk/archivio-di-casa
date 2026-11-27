@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Inget i appen har ändrats.\n\n{{reason}}",
       "restored": "Säkerhetskopian återställd",
       "restoredMessage": "Dina dokument är tillbaka.",
-      "notSaved": "Säkerhetskopian sparades inte på telefonen. Den förra finns kvar."
+      "notSaved": "Säkerhetskopian sparades inte på telefonen. Den förra finns kvar.",
+      "tooLarge": "Säkerhetskopian skulle bli {{size}}, mer än max 4 GB för en säkerhetskopia. Töm papperskorgen eller radera dokument du inte längre behöver och försök igen."
     }
   },
   "backupLayout": {

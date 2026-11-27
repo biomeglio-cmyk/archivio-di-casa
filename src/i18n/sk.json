@@ -1558,7 +1558,8 @@
       "restoreFailedMessage": "V aplikácii sa nič nezmenilo.\n\n{{reason}}",
       "restored": "Záloha obnovená",
       "restoredMessage": "Tvoje dokumenty sú späť.",
-      "notSaved": "Záloha sa do telefónu neuložila. Predchádzajúca tam stále je."
+      "notSaved": "Záloha sa do telefónu neuložila. Predchádzajúca tam stále je.",
+      "tooLarge": "Záloha by mala {{size}}, viac ako maximum 4 GB pre jeden súbor zálohy. Vyprázdni kôš alebo vymaž dokumenty, ktoré už nepotrebuješ, a skús to znova."
     }
   },
   "backupLayout": {

@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Uygulamada hiçbir şey değişmedi.\n\n{{reason}}",
       "restored": "Yedek geri yüklendi",
       "restoredMessage": "Belgelerin geri geldi.",
-      "notSaved": "Yedek telefona kaydedilmedi. Önceki yedek hâlâ orada."
+      "notSaved": "Yedek telefona kaydedilmedi. Önceki yedek hâlâ orada.",
+      "tooLarge": "Yedek {{size}} olurdu; tek bir yedek dosyası için en fazla 4 GB. Çöp kutusunu boşalt veya artık gerekmeyen belgeleri sil, sonra tekrar dene."
     }
   },
   "backupLayout": {

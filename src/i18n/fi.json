@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Apissa ei muuttunut mitään.\n\n{{reason}}",
       "restored": "Varmuuskopio palautettu",
       "restoredMessage": "Asiakirjasi ovat palanneet.",
-      "notSaved": "Varmuuskopiota ei tallennettu puhelimeen. Edellinen on yhä tallella."
+      "notSaved": "Varmuuskopiota ei tallennettu puhelimeen. Edellinen on yhä tallella.",
+      "tooLarge": "Varmuuskopio olisi {{size}}, yli varmuuskopiotiedoston 4 Gt:n enimmäiskoon. Tyhjennä roskakori tai poista asiakirjat, joita et enää tarvitse, ja yritä uudelleen."
     }
   },
   "backupLayout": {

@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Il contenuto attuale è rimasto com'era.\n\n{{reason}}",
       "restored": "Backup ripristinato",
       "restoredMessage": "I tuoi documenti sono tornati.",
-      "notSaved": "Il backup non è stato salvato sul telefono. Quello precedente è ancora lì."
+      "notSaved": "Il backup non è stato salvato sul telefono. Quello precedente è ancora lì.",
+      "tooLarge": "Il backup sarebbe di {{size}}, oltre il massimo di 4 GB per un file di backup. Svuota il Cestino o elimina i documenti che non ti servono più, poi riprova."
     }
   },
   "backupLayout": {

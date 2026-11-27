@@ -1504,7 +1504,8 @@
       "restoreFailedMessage": "In der App hat sich nichts geändert.\n\n{{reason}}",
       "restored": "Backup wiederhergestellt",
       "restoredMessage": "Deine Dokumente sind wieder da.",
-      "notSaved": "Das Backup wurde nicht auf dem Telefon gespeichert. Das vorherige ist noch da."
+      "notSaved": "Das Backup wurde nicht auf dem Telefon gespeichert. Das vorherige ist noch da.",
+      "tooLarge": "Das Backup hätte {{size}}, mehr als die maximal 4 GB für eine Backup-Datei. Leere den Papierkorb oder lösche Dokumente, die du nicht mehr brauchst, und versuche es erneut."
     }
   },
   "backupLayout": {

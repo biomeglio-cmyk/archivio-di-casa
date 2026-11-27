@@ -1491,7 +1491,8 @@
       "restoreFailedMessage": "Ingenting i appen er endret.\n\n{{reason}}",
       "restored": "Sikkerhetskopien er gjenopprettet",
       "restoredMessage": "Dokumentene dine er tilbake.",
-      "notSaved": "Sikkerhetskopien ble ikke lagret på telefonen. Den forrige er der fortsatt."
+      "notSaved": "Sikkerhetskopien ble ikke lagret på telefonen. Den forrige er der fortsatt.",
+      "tooLarge": "Sikkerhetskopien ville bli {{size}}, mer enn maksimalt 4 GB for én sikkerhetskopifil. Tøm papirkurven eller slett dokumenter du ikke lenger trenger, og prøv igjen."
     }
   },
   "backupLayout": {

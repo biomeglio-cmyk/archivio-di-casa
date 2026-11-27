@@ -1625,7 +1625,8 @@
       "restoreFailedMessage": "Nic w aplikacji się nie zmieniło.\n\n{{reason}}",
       "restored": "Przywrócono kopię zapasową",
       "restoredMessage": "Twoje dokumenty wróciły.",
-      "notSaved": "Kopia zapasowa nie została zapisana w telefonie. Poprzednia nadal tam jest."
+      "notSaved": "Kopia zapasowa nie została zapisana w telefonie. Poprzednia nadal tam jest.",
+      "tooLarge": "Kopia zajęłaby {{size}}, więcej niż maksymalne 4 GB dla jednego pliku kopii. Opróżnij kosz lub usuń niepotrzebne dokumenty i spróbuj ponownie."
     }
   },
   "backupLayout": {

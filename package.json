@@ -85,7 +85,8 @@
     "pdfjs:copy": "node ./scripts/copy-pdfjs.js",
     "check:icons": "node ./scripts/check-icons.js",
     "test:pdf": "node ./scripts/test-pdf-optimize.js",
-    "test:won": "node ./scripts/pdf-reference.js"
+    "test:won": "node ./scripts/pdf-reference.js",
+    "test:purchase": "node ./scripts/test-purchase.js"
   },
   "private": true
 }

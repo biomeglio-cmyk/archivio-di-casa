@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { router, type Href } from 'expo-router';
+import { router, useSegments, type Href } from 'expo-router';
 import { addDatabaseChangeListener, useSQLiteContext } from 'expo-sqlite';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
@@ -7,11 +7,17 @@ import { AppState } from 'react-native';
 import { migrateLegacyCalendar } from '@/calendar/calendar-sync';
 import { configureNotificationHandler, rescheduleReminders, updateAppBadge } from '@/notifications/reminders';
 
+// A reminder opens its document in the tabs. While a form or another screen is open over them
+// (Nuovo documento, Modifica, Invia…) it waits until that closes: pushing then lost the unsaved
+// form or stacked a second copy of the tabs above it. (Module state: mounted once.)
+let currentTop: string | undefined;
+let pendingUrl: string | null = null;
+
 function openFrom(response: Notifications.NotificationResponse | null) {
   const url = response?.notification.request.content.data?.url;
-  if (typeof url === 'string') {
-    router.push(url as Href);
-  }
+  if (typeof url !== 'string') return;
+  if (currentTop === '(tabs)') router.push(url as Href);
+  else pendingUrl = url;
 }
 
 // Mounted once inside SQLiteProvider: sets up notifications at app start, keeps the number on
@@ -19,6 +25,15 @@ function openFrom(response: Notifications.NotificationResponse | null) {
 // launched the app).
 export function AppNotifications() {
   const db = useSQLiteContext();
+  const top = useSegments()[0];
+  useEffect(() => {
+    currentTop = top;
+    if (top === '(tabs)' && pendingUrl) {
+      const url = pendingUrl;
+      pendingUrl = null;
+      router.push(url as Href);
+    }
+  }, [top]);
 
   useEffect(() => {
     configureNotificationHandler();

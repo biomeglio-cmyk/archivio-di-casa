@@ -86,10 +86,14 @@ function whenText(iso: string): string {
     : t('backup.whenDate', { date: formatBackupDate(date), time });
 }
 
-// The kept backup, if its file is still on the phone
+// The kept backup, if its file is still on the phone. Found by its name in Sottomano › Backup, not
+// by the absolute uri stored with it: the app's container path can change after an iOS update,
+// and the backup then looked gone while it was still there.
 function existingBackup(): SavedBackup | null {
   const saved = getSavedBackup();
-  return saved && new File(saved.uri).exists ? saved : null;
+  if (!saved) return null;
+  const file = new File(Paths.document, BACKUP_FOLDER, `${saved.name}.sottomano`);
+  return file.exists ? { ...saved, uri: file.uri } : null;
 }
 
 // "Backup" (docs/design/Backup.dc.html): back, title and "Una copia di tutti i tuoi documenti,

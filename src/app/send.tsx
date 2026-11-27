@@ -43,7 +43,6 @@ import { setDocumentPrintFormat } from '@/db/documents';
 import { useImageAspects } from '@/hooks/use-image-aspects';
 import { canChoosePrintFormat, effectivePrintFormat, type PrintFormat } from '@/send/physical-size';
 import { useBottomInset } from '@/hooks/use-bottom-inset';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { useSQLiteContext } from 'expo-sqlite';
 
 // Warnings: soft orange box, dark orange text
@@ -299,188 +298,185 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const { tint, onTint } = single ? categoryTint(single.category.colors, theme) : { tint: theme.lilac, onTint: theme.indigo };
 
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={[styles.container, { paddingBottom: bottomInset + 24 }]}>
-        <View style={[styles.head, largeText && styles.stackLarge]}>
-          <View
-            style={[styles.thumb, { backgroundColor: tint }]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants">
-            {firstPhoto ? (
-              <Image source={{ uri: resolveDocumentFile(firstPhoto.path).uri }} style={styles.thumbPhoto} contentFit="cover" />
+    <ScrollView contentContainerStyle={[styles.container, { paddingBottom: bottomInset + 24 }]}>
+      <View style={[styles.head, largeText && styles.stackLarge]}>
+        <View
+          style={[styles.thumb, { backgroundColor: tint }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants">
+          {firstPhoto ? (
+            <Image source={{ uri: resolveDocumentFile(firstPhoto.path).uri }} style={styles.thumbPhoto} contentFit="cover" />
+          ) : (
+            <View style={styles.miniPage}>
+              <View style={[styles.miniTitle, { backgroundColor: onTint }]} />
+              <View style={styles.miniLine} />
+              <View style={[styles.miniLine, styles.miniShort]} />
+            </View>
+          )}
+        </View>
+        <View style={[styles.flex, largeText && styles.fillLarge]}>
+          <Text style={styles.title} numberOfLines={large ? undefined : 2} accessibilityRole="header">
+            {t('send.title', { title })}
+          </Text>
+          <View style={styles.metaRow} accessible accessibilityLabel={meta} accessibilityState={{ busy }}>
+            {busy && <ActivityIndicator size="small" />}
+            <Text style={styles.meta} numberOfLines={large ? undefined : 1}>
+              {meta}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.format}>
+        <Segmented
+          accessibilityLabel={t('a11y.segmented.format')}
+          values={['PDF', t('send.formatPhotos')]}
+          selectedIndex={format === 'pdf' ? 0 : 1}
+          enabled={!multi && !importedPdf}
+          onChange={(index) => update({ format: index === 0 ? 'pdf' : 'jpeg' })}
+        />
+      </View>
+
+      <View style={styles.actions}>
+        {ACTIONS.map((action) => (
+          <Pressable
+            key={action.key}
+            onPress={() => deliver(action.key)}
+            disabled={!ready}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !ready }}
+            style={({ pressed }) => [styles.action, large && styles.actionLarge, (pressed || !ready) && styles.dimmed]}>
+            {action.gradient ? (
+              <LinearGradient
+                colors={action.key === 'email' ? theme.gradient : action.gradient}
+                start={GRADIENT_START}
+                end={GRADIENT_END}
+                style={[styles.actionIcon, { boxShadow: `0 8px 16px rgba(${action.shadow}, 0.30)` }]}>
+                <Icon name={action.symbol} tintColor="#FFFFFF" size={26} />
+              </LinearGradient>
             ) : (
-              <View style={styles.miniPage}>
-                <View style={[styles.miniTitle, { backgroundColor: onTint }]} />
-                <View style={styles.miniLine} />
-                <View style={[styles.miniLine, styles.miniShort]} />
+              <View style={[styles.actionIcon, { backgroundColor: theme.lilac }]}>
+                <Icon name={action.symbol} tintColor={theme.indigo} size={26} />
               </View>
             )}
-          </View>
-          <View style={[styles.flex, largeText && styles.fillLarge]}>
-            <Text style={styles.title} numberOfLines={large ? undefined : 2} accessibilityRole="header">
-              {t('send.title', { title })}
+            <Text
+              style={styles.actionLabel}
+              numberOfLines={large ? 2 : 1}
+              adjustsFontSizeToFit={!large}
+              minimumFontScale={0.8}>
+              {t(`send.actions.${action.key}`)}
             </Text>
-            <View style={styles.metaRow} accessible accessibilityLabel={meta} accessibilityState={{ busy }}>
-              {busy && <ActivityIndicator size="small" />}
-              <Text style={styles.meta} numberOfLines={large ? undefined : 1}>
-                {meta}
-              </Text>
-            </View>
-          </View>
-        </View>
+          </Pressable>
+        ))}
+      </View>
 
-        <View style={styles.format}>
+      <SwitchRow
+        label={t('send.includeNote')}
+        value={includeNote}
+        onValueChange={setIncludeNote}
+        disabled={!single?.notes}
+      />
+      {single && !single.notes && <Text style={styles.small}>{t('send.noNote')}</Text>}
+
+      {/* Our extras: front and back together, the weight limit, the files that will go */}
+      {single && twoFaces && (
+        <SwitchRow
+          label={format === 'pdf' ? t('send.frontBackPage') : t('send.frontBackImage')}
+          value={together}
+          onValueChange={(value) => update({ together: value })}
+        />
+      )}
+
+      {showPrintFormat && single && (
+        <>
+          <Text style={styles.section} accessibilityRole="header">
+            {t('send.printFormat.title')}
+          </Text>
           <Segmented
-            accessibilityLabel={t('a11y.segmented.format')}
-            values={['PDF', t('send.formatPhotos')]}
-            selectedIndex={format === 'pdf' ? 0 : 1}
-            enabled={!multi && !importedPdf}
-            onChange={(index) => update({ format: index === 0 ? 'pdf' : 'jpeg' })}
+            accessibilityLabel={t('send.printFormat.title')}
+            values={[t('send.printFormat.page'), t('send.printFormat.card')]}
+            selectedIndex={(printFormat ?? 'page') === 'card' ? 1 : 0}
+            onChange={(index) => {
+              const next: PrintFormat = index === 1 ? 'card' : 'page';
+              setFormatChoice(next);
+              // Remembered for this document (the next Invia, the tax package, the labels)
+              void setDocumentPrintFormat(db, single.id, next).catch(() => undefined);
+            }}
           />
-        </View>
+        </>
+      )}
 
-        <View style={styles.actions}>
-          {ACTIONS.map((action) => (
-            <Pressable
-              key={action.key}
-              onPress={() => deliver(action.key)}
-              disabled={!ready}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !ready }}
-              style={({ pressed }) => [styles.action, large && styles.actionLarge, (pressed || !ready) && styles.dimmed]}>
-              {action.gradient ? (
-                <LinearGradient
-                  colors={action.key === 'email' ? theme.gradient : action.gradient}
-                  start={GRADIENT_START}
-                  end={GRADIENT_END}
-                  style={[styles.actionIcon, { boxShadow: `0 8px 16px rgba(${action.shadow}, 0.30)` }]}>
-                  <Icon name={action.symbol} tintColor="#FFFFFF" size={26} />
-                </LinearGradient>
-              ) : (
-                <View style={[styles.actionIcon, { backgroundColor: theme.lilac }]}>
-                  <Icon name={action.symbol} tintColor={theme.indigo} size={26} />
-                </View>
-              )}
-              <Text
-                style={styles.actionLabel}
-                numberOfLines={large ? 2 : 1}
-                adjustsFontSizeToFit={!large}
-                minimumFontScale={0.8}>
-                {t(`send.actions.${action.key}`)}
+      <Text style={styles.section} accessibilityRole="header">
+        {t('send.maxSize')}
+      </Text>
+      <Segmented
+        accessibilityLabel={t('send.maxSize')}
+        values={SIZE_LIMITS.map(sizeLimitLabel)}
+        selectedIndex={SIZE_LIMITS.indexOf(limit)}
+        onChange={(index) => chooseLimit(SIZE_LIMITS[index].key)}
+      />
+      {prepared?.minBytes !== undefined && limit.bytes !== null && (
+        <Text style={styles.small}>{t('send.limit.minimum', { size: formatBytes(prepared.minBytes) })}</Text>
+      )}
+      {unreachable ? (
+        <Unreachable
+          title={unreachableTitle}
+          text={unreachableText}
+          sendLabel={t('send.limit.sendAt', { size: formatBytes(unreachable.minBytes) })}
+          onSend={() => setAcceptedFor(choice)}
+          onCancel={cancelLimit}
+        />
+      ) : (
+        prepared && limit.bytes !== null && <QualityRow quality={prepared.quality} />
+      )}
+      {reducing && <ReduceProgressBox progress={reducing} onStop={cancelLimit} />}
+      {importedPdf && !unreachable && !reducing && <ImportedPdfInfo prepared={prepared} limitLabel={sizeLimitLabel(limit)} />}
+      {multi && (
+        <Text style={styles.small}>{t('send.severalInfo')}</Text>
+      )}
+
+      {prepared && (
+        <View style={styles.files}>
+          {prepared.files.map((file) => (
+            // One element for VoiceOver: "Bolletta.pdf, 1,2 MB"
+            <View
+              key={file.name}
+              style={[styles.fileRow, largeText && styles.fileRowLarge]}
+              accessible
+              accessibilityLabel={`${file.name}, ${formatBytes(file.bytes)}`}>
+              <Icon name={format === 'pdf' ? 'doc.richtext' : 'photo'} tintColor={theme.indigo} size={20} />
+              <Text style={[styles.fileName, largeText && styles.fillLarge]} numberOfLines={large ? undefined : 1}>
+                {file.name}
               </Text>
-            </Pressable>
+              <Text style={styles.small}>{formatBytes(file.bytes)}</Text>
+            </View>
           ))}
         </View>
+      )}
 
-        <SwitchRow
-          label={t('send.includeNote')}
-          value={includeNote}
-          onValueChange={setIncludeNote}
-          disabled={!single?.notes}
+      {error && <Warning text={error} />}
+      {prepared?.warnings.map((warning) => <Warning key={warning} text={warning} />)}
+      {skipped > 0 && (
+        <Warning
+          text={t('send.skipped', { count: skipped })}
         />
-        {single && !single.notes && <Text style={styles.small}>{t('send.noNote')}</Text>}
+      )}
 
-        {/* Our extras: front and back together, the weight limit, the files that will go */}
-        {single && twoFaces && (
-          <SwitchRow
-            label={format === 'pdf' ? t('send.frontBackPage') : t('send.frontBackImage')}
-            value={together}
-            onValueChange={(value) => update({ together: value })}
-          />
-        )}
+      <Pressable onPress={() => router.back()} accessibilityRole="button" style={({ pressed }) => [styles.cancel, pressed && styles.dimmed]}>
+        <Text style={styles.cancelText}>{t('common.cancel')}</Text>
+      </Pressable>
 
-        {showPrintFormat && single && (
-          <>
-            <Text style={styles.section} accessibilityRole="header">
-              {t('send.printFormat.title')}
-            </Text>
-            <Segmented
-              accessibilityLabel={t('send.printFormat.title')}
-              values={[t('send.printFormat.page'), t('send.printFormat.card')]}
-              selectedIndex={(printFormat ?? 'page') === 'card' ? 1 : 0}
-              onChange={(index) => {
-                const next: PrintFormat = index === 1 ? 'card' : 'page';
-                setFormatChoice(next);
-                // Remembered for this document (the next Invia, the tax package, the labels)
-                void setDocumentPrintFormat(db, single.id, next).catch(() => undefined);
-              }}
-            />
-          </>
-        )}
-
-        <Text style={styles.section} accessibilityRole="header">
-          {t('send.maxSize')}
-        </Text>
-        <Segmented
-          accessibilityLabel={t('send.maxSize')}
-          values={SIZE_LIMITS.map(sizeLimitLabel)}
-          selectedIndex={SIZE_LIMITS.indexOf(limit)}
-          onChange={(index) => chooseLimit(SIZE_LIMITS[index].key)}
+      {/* Off screen: draws front and back into one JPEG when that option is chosen */}
+      {needsComposer && front && back && aspects && (
+        <FrontBackComposer
+          ref={composerRef}
+          frontUri={resolveDocumentFile(front.path).uri}
+          backUri={resolveDocumentFile(back.path).uri}
+          frontAspect={aspects.front}
+          backAspect={aspects.back}
         />
-        {prepared?.minBytes !== undefined && limit.bytes !== null && (
-          <Text style={styles.small}>{t('send.limit.minimum', { size: formatBytes(prepared.minBytes) })}</Text>
-        )}
-        {unreachable ? (
-          <Unreachable
-            title={unreachableTitle}
-            text={unreachableText}
-            sendLabel={t('send.limit.sendAt', { size: formatBytes(unreachable.minBytes) })}
-            onSend={() => setAcceptedFor(choice)}
-            onCancel={cancelLimit}
-          />
-        ) : (
-          prepared && limit.bytes !== null && <QualityRow quality={prepared.quality} />
-        )}
-        {reducing && <ReduceProgressBox progress={reducing} onStop={cancelLimit} />}
-        {importedPdf && !unreachable && !reducing && <ImportedPdfInfo prepared={prepared} limitLabel={sizeLimitLabel(limit)} />}
-        {multi && (
-          <Text style={styles.small}>{t('send.severalInfo')}</Text>
-        )}
-
-        {prepared && (
-          <View style={styles.files}>
-            {prepared.files.map((file) => (
-              // One element for VoiceOver: "Bolletta.pdf, 1,2 MB"
-              <View
-                key={file.name}
-                style={[styles.fileRow, largeText && styles.fileRowLarge]}
-                accessible
-                accessibilityLabel={`${file.name}, ${formatBytes(file.bytes)}`}>
-                <Icon name={format === 'pdf' ? 'doc.richtext' : 'photo'} tintColor={theme.indigo} size={20} />
-                <Text style={[styles.fileName, largeText && styles.fillLarge]} numberOfLines={large ? undefined : 1}>
-                  {file.name}
-                </Text>
-                <Text style={styles.small}>{formatBytes(file.bytes)}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {error && <Warning text={error} />}
-        {prepared?.warnings.map((warning) => <Warning key={warning} text={warning} />)}
-        {skipped > 0 && (
-          <Warning
-            text={t('send.skipped', { count: skipped })}
-          />
-        )}
-
-        <Pressable onPress={() => router.back()} accessibilityRole="button" style={({ pressed }) => [styles.cancel, pressed && styles.dimmed]}>
-          <Text style={styles.cancelText}>{t('common.cancel')}</Text>
-        </Pressable>
-
-        {/* Off screen: draws front and back into one JPEG when that option is chosen */}
-        {needsComposer && front && back && aspects && (
-          <FrontBackComposer
-            ref={composerRef}
-            frontUri={resolveDocumentFile(front.path).uri}
-            backUri={resolveDocumentFile(back.path).uri}
-            frontAspect={aspects.front}
-            backAspect={aspects.back}
-          />
-        )}
-      </ScrollView>
-      <AndroidNavBarBackdrop />
-    </View>
+      )}
+    </ScrollView>
   );
 }
 

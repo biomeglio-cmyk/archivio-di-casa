@@ -13,7 +13,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider } from 'expo-sqlite';
-import { Fragment, Profiler, useState } from 'react';
+import { Fragment, Profiler, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useAppGeneration } from '@/backup/app-reload';
@@ -32,6 +32,7 @@ import { FONTS } from '@/constants/typography';
 import { Radius, type Palette } from '@/constants/theme';
 import { DATABASE_NAME, initDatabase } from '@/db/init';
 import { AppNotifications } from '@/notifications/app-notifications';
+import { startPurchases } from '@/purchase/purchase-service';
 import { useTheme } from '@/hooks/use-theme';
 
 // Navigation theme with the app page color behind every screen (the active palette)
@@ -90,6 +91,11 @@ export default function RootLayout() {
 
 function RootContent() {
   const theme = useTheme();
+  // The unlock purchase: connect to the store, load the price, check what is owned (no store in
+  // Expo Go: nothing happens there)
+  useEffect(() => {
+    void startPurchases();
+  }, []);
   // Stack titles follow the language live
   const { t } = useI18n();
   // Changes after "Ripristina backup": every screen is rebuilt from the restored data

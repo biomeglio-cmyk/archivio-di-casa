@@ -83,6 +83,13 @@ test('one purchase at a time; none when unlocked or unavailable', () => {
   assert.strictEqual(run([{ type: 'unavailable' }, { type: 'buy' }]).status, 'unavailable');
 });
 
+test('no store in this build: a failed restore or purchase leaves it unavailable', () => {
+  const s = run([{ type: 'unavailable' }, { type: 'failed', kind: 'unavailable' }]);
+  assert.deepStrictEqual([s.status, s.error], ['unavailable', 'unavailable']);
+  assert.strictEqual(run([{ type: 'buy' }], s).status, 'unavailable', 'the button stays disabled');
+  assert.strictEqual(run([{ type: 'connected' }], s).status, 'ready', 'a later connection makes it usable');
+});
+
 test('restore: found, not found, and revocation', () => {
   let s = run([{ type: 'connected' }, { type: 'restore' }, { type: 'restoreDone', owned: false }]);
   assert.deepStrictEqual([s.status, s.restoreResult], ['ready', 'none']);

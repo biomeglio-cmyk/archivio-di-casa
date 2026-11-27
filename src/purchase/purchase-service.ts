@@ -81,6 +81,10 @@ export function usePurchase(): { state: PurchaseState; unlocked: boolean } {
   return useSyncExternalStore(subscribe, () => snapshot);
 }
 
+export function getPurchaseState(): PurchaseState {
+  return state;
+}
+
 export function isUnlockedNow(): boolean {
   return entitled;
 }
@@ -142,20 +146,30 @@ export function setSimulatePurchase(on: boolean): void {
     state = INITIAL_PURCHASE_STATE;
   }
   started = false;
+  if (on) state = INITIAL_PURCHASE_STATE;
   void startPurchases();
 }
 
 // ---- Connection, price, checks ----
 
 let started = false;
+let connecting: Promise<void> | null = null;
 let lastCheck = 0;
 
-// Once at launch (root layout): connect, listen, load the price, check what is owned
-export async function startPurchases(): Promise<void> {
-  if (started) return;
-  started = true;
+// At launch (root layout) and again from the Sblocca screen and "Ripristina acquisto" until it
+// succeeds: connect, listen, load the price, check what is owned
+export function startPurchases(): Promise<void> {
+  if (started) return Promise.resolve();
+  connecting ??= connect().finally(() => {
+    connecting = null;
+  });
+  return connecting;
+}
+
+async function connect(): Promise<void> {
 
   if (!iap) {
+    started = true; // nothing to retry: there is no store in this build
     if (isSimulating()) {
       dispatch({ type: 'connected' });
       dispatch({ type: 'priceLoaded', price: formatEuro(99) }); // the simulation's own price
@@ -177,6 +191,7 @@ export async function startPurchases(): Promise<void> {
     return;
   }
 
+  started = true; // connected: the listeners below are added once
   iap.purchaseUpdatedListener((purchase) => void onPurchase(purchase));
   iap.purchaseErrorListener((error) => {
     if (error.productId && error.productId !== UNLOCK_PRODUCT_ID) return;
@@ -305,17 +320,21 @@ export async function restorePurchase(): Promise<void> {
 }
 
 async function restoreFromStore(): Promise<void> {
+  if (!iap && !isSimulating()) {
+    dispatch({ type: 'failed', kind: 'unavailable' }); // stays "unavailable", with the message
+    return;
+  }
+  await startPurchases(); // not connected at launch (offline, store busy): try again now
   dispatch({ type: 'restore' });
   if (!iap) {
-    if (!isSimulating()) {
-      dispatch({ type: 'failed', kind: 'unavailable' });
-      return;
-    }
     const owned = readFlag(SIMULATED_OWNED_KEY);
-    setTimeout(() => {
-      if (owned) setEntitled(true);
-      dispatch({ type: 'restoreDone', owned });
-    }, 800);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    if (owned) setEntitled(true);
+    dispatch({ type: 'restoreDone', owned });
+    return;
+  }
+  if (!started) {
+    dispatch({ type: 'failed', kind: 'unavailable' });
     return;
   }
   try {

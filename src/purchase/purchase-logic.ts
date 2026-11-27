@@ -104,8 +104,9 @@ export function purchaseReducer(state: PurchaseState, event: PurchaseEvent): Pur
       if (state.status === 'unlocked') return state;
       if (event.kind === 'pending') return { ...state, status: 'pending', error: null };
       if (event.kind === 'alreadyOwned') return { ...state, status: 'restoring', error: null }; // the caller restores
-      // Cancelled: silently back; anything else: back with the message
-      const back: PurchaseStatus = state.status === 'pending' ? 'pending' : 'ready';
+      // Cancelled: silently back; anything else: back with the message. No store at all stays so.
+      const back: PurchaseStatus =
+        state.status === 'pending' ? 'pending' : state.status === 'unavailable' ? 'unavailable' : 'ready';
       return { ...state, status: back, error: event.kind === 'cancelled' ? null : event.kind };
     }
     case 'restore':

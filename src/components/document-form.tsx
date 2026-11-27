@@ -4,7 +4,6 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CoverField } from '@/components/cover-field';
 import { DateCalendar } from '@/components/date-calendar';
@@ -43,8 +42,8 @@ import { PIN_TINT } from '@/constants/brand';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { useFormat } from '@/i18n/use-format';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop, AndroidStatusBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const PIN_BACKGROUND = (p: Palette) => PIN_TINT(p);
@@ -100,7 +99,7 @@ export function DocumentForm({
   const fmt = useFormat();
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { data: categories } = useDbQuery(listCategories, []);
   const { data: people } = useDbQuery(listPeople, []);
@@ -237,7 +236,7 @@ export function DocumentForm({
         scrollEnabled={!wheelDragging}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: bottomInset + 36 }]}>
+        contentContainerStyle={[styles.content, { paddingTop: topInset + 8, paddingBottom: bottomInset + 36 }]}>
         <View style={styles.header}>
           <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} onPress={() => router.back()} />
           <Text style={styles.heading} accessibilityRole="header" numberOfLines={fontScale > 1.3 ? 3 : 1}>
@@ -576,6 +575,7 @@ export function DocumentForm({
         )}
       </ScrollView>
       <AndroidNavBarBackdrop />
+      <AndroidStatusBarBackdrop />
     </KeyboardAvoider>
   );
 }

@@ -10,7 +10,6 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { announce } from '@/a11y/accessibility';
 import { reloadApp } from '@/backup/app-reload';
@@ -53,8 +52,8 @@ import { t, useI18n } from '@/i18n';
 import { intlLocale } from '@/i18n/format';
 import { systemScreen } from '@/security/system-screen';
 import { keepOutOfBackups } from '@/storage/backup-exclusion';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop, AndroidStatusBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 
 const MIN_PASSWORD = 8;
 // While the key is derived from the password (PBKDF2, slow in pure JS): create and restore
@@ -110,7 +109,7 @@ export default function BackupScreen() {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const large = useWindowDimensions().fontScale > 1.3; // larger text: names wrap
   const iconRow = useIconRow(); // large text: every icon on its own line, above its text
@@ -509,7 +508,7 @@ export default function BackupScreen() {
           style={styles.screen}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? insets.top + 24 : 24, paddingBottom: bottomInset + 40 }]}>
+          contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? topInset + 24 : 24, paddingBottom: bottomInset + 40 }]}>
           <View>
             {!working && (
               <RoundIconButton
@@ -527,6 +526,7 @@ export default function BackupScreen() {
           {body}
         </ScrollView>
         <AndroidNavBarBackdrop />
+        <AndroidStatusBarBackdrop />
       </KeyboardAvoider>
 
       <ActionSheet

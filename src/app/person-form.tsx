@@ -4,7 +4,6 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { pickPersonPhoto } from '@/capture/pick-files';
 import { ActionSheet } from '@/components/action-sheet';
@@ -23,8 +22,8 @@ import { deletePersonPhoto, storePersonPhoto } from '@/storage/person-photos';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop, AndroidStatusBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 
 // "Nuova persona" (no id) or "Modifica persona" (?id=…)
 export default function PersonFormScreen() {
@@ -49,7 +48,7 @@ function PersonForm({ person }: { person: Person | null }) {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const [name, setName] = useState(person?.name ?? '');
   const [role, setRole] = useState<PersonRole>(person?.role ?? 'partner');
@@ -112,7 +111,7 @@ function PersonForm({ person }: { person: Person | null }) {
           contentContainerStyle={[
             styles.page,
             // Android: 'modal' is a full-screen page, under the status bar (an iOS page sheet is below it)
-            Platform.OS === 'android' && { paddingTop: insets.top + 24 },
+            Platform.OS === 'android' && { paddingTop: topInset + 24 },
             { paddingBottom: bottomInset + 36 },
           ]}>
           <View style={styles.bar}>
@@ -200,6 +199,7 @@ function PersonForm({ person }: { person: Person | null }) {
           />
         </ScrollView>
         <AndroidNavBarBackdrop />
+        <AndroidStatusBarBackdrop />
       </KeyboardAvoider>
 
       <ActionSheet

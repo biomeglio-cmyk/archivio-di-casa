@@ -5,7 +5,6 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState, type ReactNode } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { modalAnimation, useReduceMotion } from '@/a11y/accessibility';
 import { pickImageUri } from '@/capture/pick-files';
@@ -30,8 +29,8 @@ import { useLargeText } from '@/hooks/use-large-text';
 import { useI18n } from '@/i18n';
 import { barcodeTypeName, codeKindOf, generateBarcode, typeForKind, type CodeKind } from '@/utils/barcode';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop, AndroidStatusBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 
 const NONE = 0; // no person (ids start at 1)
 const DARK = '#12142A';
@@ -70,7 +69,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved =
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const reduceMotion = useReduceMotion();
   const largeText = useWindowDimensions().fontScale > 1.3; // fields under their labels (FieldRow)
@@ -216,7 +215,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved =
           style={styles.screen}
           contentContainerStyle={{ paddingBottom: bottomInset + 36 }}>
           {/* Dark top: the photographed card in its frame */}
-          <View style={[styles.dark, { paddingTop: insets.top + 12 }]}>
+          <View style={[styles.dark, { paddingTop: topInset + 12 }]}>
             <View style={styles.darkBar}>
               <DarkButton symbol="xmark" label={t('common.close')} onPress={onCancel} />
               <Text style={styles.darkTitle} accessibilityRole="header">
@@ -382,6 +381,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved =
           </View>
         </ScrollView>
         <AndroidNavBarBackdrop />
+        <AndroidStatusBarBackdrop color={DARK} />
       </KeyboardAvoider>
 
       <Modal

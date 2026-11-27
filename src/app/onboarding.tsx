@@ -4,7 +4,6 @@ import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
 import { useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { announce, useReduceMotion } from '@/a11y/accessibility';
 import { useIconRow } from '@/components/icon-row';
@@ -21,7 +20,7 @@ import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { capitalize } from '@/utils/dates';
 import { monthName } from '@/i18n/format';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 
 const ART_WIDTH = 338; // the illustration box of the design (390 - 2 × 26)
 const ART_HEIGHT = 380;
@@ -45,7 +44,7 @@ const PAGES: Page[] = [
 export default function OnboardingScreen() {
   const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { t } = useI18n();
   const reduceMotion = useReduceMotion();
@@ -99,7 +98,7 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 16 }]}>
+    <View style={[styles.screen, { paddingTop: topInset + 12, paddingBottom: bottomInset + 16 }]}>
       <View style={styles.topBar}>
         {!last && (
           <Pressable onPress={close} hitSlop={12} accessibilityRole="button" style={styles.skipButton}>

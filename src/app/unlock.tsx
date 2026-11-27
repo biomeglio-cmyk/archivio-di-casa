@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { useEffect } from 'react';
 import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark } from '@/components/logo-mark';
 import { PrimaryButton } from '@/components/primary-button';
@@ -19,8 +18,8 @@ import { buyUnlock, dismissPurchaseMessage, restorePurchase, retryPrice, startPu
 import { getFreeUsage } from '@/settings/free-limit';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop, AndroidStatusBarBackdrop } from '@/components/android-bottom-inset';
 
 const MINT_TINT = (p: Palette) => softTint(p, '#E6F7F0', '#14282A');
 const MINT_INK = (p: Palette) => onSoftTint(p, '#1F7A5A', '#7FE0BC');
@@ -55,7 +54,7 @@ export default function UnlockScreen() {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const large = useWindowDimensions().fontScale > 1.3; // larger text: the price goes under its texts
   const largeText = useLargeText(); // the benefits' check marks above their texts
@@ -89,7 +88,7 @@ export default function UnlockScreen() {
     <View style={{ flex: 1 }}>
       <ScrollView
         style={styles.screen}
-        contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? insets.top + 24 : 24, paddingBottom: bottomInset + 36 }]}>
+        contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? topInset + 24 : 24, paddingBottom: bottomInset + 36 }]}>
         <View style={styles.top}>
           <Pressable
             onPress={() => router.back()}
@@ -234,6 +233,7 @@ export default function UnlockScreen() {
         </View>
       </ScrollView>
       <AndroidNavBarBackdrop />
+      <AndroidStatusBarBackdrop />
     </View>
   );
 }

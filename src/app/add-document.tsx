@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { announce } from '@/a11y/accessibility';
 import { pickPdf, pickPhotos } from '@/capture/pick-files';
@@ -16,7 +15,7 @@ import { Text } from '@/components/text';
 import { NoBreakText } from '@/components/tile-title';
 import { type Palette, Radius } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 import { useLayoutColumns } from '@/hooks/use-large-text';
 import { usePressed } from '@/hooks/use-pressed';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
@@ -40,7 +39,7 @@ export default function AddDocumentScreen() {
   const { t } = useI18n();
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset();
   const columns = useLayoutColumns(2); // 2 up to XL, 1 from XXL
   const [pages, setPages] = useState<string[]>([]);
@@ -87,7 +86,7 @@ export default function AddDocumentScreen() {
     <View style={styles.screen} accessibilityViewIsModal onAccessibilityEscape={() => router.back()}>
       <StatusBar style={theme.isDark ? 'light' : 'dark'} />
       <NavigationBar style={theme.isDark ? 'light' : 'dark'} />
-      <View style={[styles.bar, { paddingTop: insets.top + 12 }]}>
+      <View style={[styles.bar, { paddingTop: topInset + 12 }]}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"

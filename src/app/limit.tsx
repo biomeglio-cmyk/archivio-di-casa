@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { Icon } from '@/components/icon';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useIconRow } from '@/components/icon-row';
 import { LogoMark } from '@/components/logo-mark';
@@ -14,7 +13,7 @@ import { usePurchase } from '@/purchase/purchase-service';
 import { FREE_LIMIT } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 
 const MINT_TINT = (p: Palette) => softTint(p, '#E6F7F0', '#14282A');
 const MINT_INK = (p: Palette) => onSoftTint(p, '#1F7A5A', '#7FE0BC');
@@ -27,7 +26,7 @@ const STILL_WORKS = ['view', 'send', 'cards', 'reminders'] as const;
 export default function LimitPanel() {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { height } = useWindowDimensions();
   const { t } = useI18n();
@@ -53,7 +52,7 @@ export default function LimitPanel() {
           behind the navigation buttons and the text scrolls above them */}
       <Animated.View
         entering={SlideInDown.duration(240)}
-        style={[styles.sheet, { maxHeight: height - insets.top - 12, paddingBottom: Math.max(bottomInset, 20) }]}>
+        style={[styles.sheet, { maxHeight: height - topInset - 12, paddingBottom: Math.max(bottomInset, 20) }]}>
         <View style={styles.grabber} />
         {/* Scrolls when the text is large and the panel taller than the screen */}
         <ScrollView

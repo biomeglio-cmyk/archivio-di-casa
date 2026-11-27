@@ -7,7 +7,6 @@ import { KeyboardAvoider } from '@/components/keyboard-avoider';
 import { Icon } from '@/components/icon';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionSheet } from '@/components/action-sheet';
 import { ColorPicker } from '@/components/color-picker';
@@ -38,8 +37,8 @@ import { categoryShadowRgb, categoryTint, colorsFromHex, readableColors, readabl
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop, AndroidStatusBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 
 // The 10 icons of the design first (Animali, Documento, Casa, Auto, Salute, Scuola, Lavoro, Chiavi,
 // Viaggi, Spese), then ours. `name` is the key of the spoken name in categoryForm.icons.
@@ -108,7 +107,7 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { data: people } = useDbQuery(listPeople, []);
   const { data: hiddenBuiltins } = useDbQuery(listHiddenBuiltinCategories, []);
@@ -193,7 +192,7 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
           contentContainerStyle={[
             styles.page,
             // Android: 'modal' is a full-screen page, under the status bar (an iOS page sheet is below it)
-            Platform.OS === 'android' && { paddingTop: insets.top + 24 },
+            Platform.OS === 'android' && { paddingTop: topInset + 24 },
             { paddingBottom: bottomInset + 36 },
           ]}>
           <View style={styles.bar}>
@@ -402,6 +401,7 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
           />
         </ScrollView>
         <AndroidNavBarBackdrop />
+        <AndroidStatusBarBackdrop />
       </KeyboardAvoider>
 
       <ActionSheet

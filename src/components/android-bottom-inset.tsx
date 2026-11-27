@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
 import { useTheme } from '@/hooks/use-theme';
 
 // The last child of a scroll view under a native header: on Android (edge-to-edge) the end of the
@@ -31,7 +31,31 @@ export function AndroidNavBarBackdrop({ color }: { color?: string }) {
   );
 }
 
+// Android: the band behind the status bar (clock, system icons), in the page color, over the
+// scrolling content of a page that draws its own top: the content scrolls under it, never under the
+// clock. The last child of the screen's root view; no touches, hidden from TalkBack. iOS: nothing
+// (as it was).
+export function AndroidStatusBarBackdrop({ color }: { color?: string }) {
+  const theme = useTheme();
+  const top = useTopInset();
+  if (Platform.OS !== 'android' || top === 0) return null;
+  return (
+    <View
+      style={[styles.statusBackdrop, { height: top, backgroundColor: color ?? theme.background }]}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  statusBackdrop: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+  },
   backdrop: {
     position: 'absolute',
     left: 0,

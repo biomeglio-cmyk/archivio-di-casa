@@ -7,7 +7,6 @@ import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
 import { Fragment, useCallback, useState, type ReactNode } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
 import { rateApp, turnOnAppLock } from '@/actions/app-actions';
@@ -41,8 +40,8 @@ import { useLanguageSetting } from '@/i18n/use-language';
 import { Segmented } from '@/components/segmented';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemeMode, useThemedStyles } from '@/hooks/use-theme';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
-import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop, AndroidStatusBarBackdrop } from '@/components/android-bottom-inset';
 
 // "Avviso predefinito": how many days before a deadline, for documents without their own value
 const DAYS_OPTIONS = [1, 2, 3, 7, 15, 30, 60];
@@ -96,7 +95,7 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
   const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { t, language } = useI18n();
   const lockEnabled = useAppLockEnabled();
@@ -179,7 +178,7 @@ export default function SettingsScreen() {
     <View style={{ flex: 1 }}>
       <ScrollView
         style={styles.screen}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: bottomInset + 40 }]}>
+        contentContainerStyle={[styles.content, { paddingTop: topInset + 8, paddingBottom: bottomInset + 40 }]}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -408,6 +407,7 @@ export default function SettingsScreen() {
         </Pressable>
       </ScrollView>
       <AndroidNavBarBackdrop />
+      <AndroidStatusBarBackdrop />
     </View>
   );
 }

@@ -2,6 +2,7 @@ import { File } from 'expo-file-system';
 
 import type { Category, DocumentFile } from '@/db/types';
 import { imageSize } from '@/send/images';
+import type { PrintFormat } from '@/send/physical-size';
 import { resolveDocumentFile } from '@/storage/document-files';
 import { namedCopy } from '@/storage/share-copies';
 import { pageLabel, usesFrontBack } from '@/utils/page-labels';
@@ -15,10 +16,11 @@ export async function previewDocumentFiles(
   category: CategoryKind,
   files: DocumentFile[],
   initialIndex = 0,
+  printFormat: PrintFormat | null = null, // the document's "Formato" choice
 ): Promise<void> {
   const copies: File[] = [];
   const images = files.filter((f) => f.kind === 'image');
-  // Fronte/Retro only for 2 photos shaped like a card (a 2-page A4 scan in Documenti: Pagina 1, 2)
+  // Fronte/Retro only when the document's format is 'card' (a 2-page A4 scan in Documenti: Pagina 1, 2)
   const aspects =
     images.length === 2
       ? await Promise.all(
@@ -30,7 +32,7 @@ export async function previewDocumentFiles(
           ),
         )
       : undefined;
-  const frontBack = usesFrontBack(category, images.length, aspects);
+  const frontBack = usesFrontBack(category, images.length, aspects, printFormat);
   for (const file of files) {
     // "Passaporto - Pagina 2", "Carta d'identità - Retro", or just the title for one photo or a PDF
     const label = file.kind === 'image' ? pageLabel(images.indexOf(file), images.length, frontBack) : null;

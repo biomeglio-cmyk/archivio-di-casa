@@ -56,7 +56,7 @@ function PagesContent({ document, savedFiles }: { document: DocumentDetail; save
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <FilesEditor files={files} category={document.category} onChange={setFiles} />
+        <FilesEditor files={files} category={document.category} printFormat={document.printFormat} onChange={setFiles} />
         <AndroidBottomInset />
       </ScrollView>
 

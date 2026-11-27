@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Elő- és hátlap egy oldalon",
     "frontBackImage": "Elő- és hátlap egy képen",
+    "printFormat": {
+      "title": "Formátum",
+      "page": "Teljes oldal",
+      "card": "Valós méret (kártya)"
+    },
     "maxSize": "Maximális méret",
     "pdfAsIs": "A PDF változatlanul kerül elküldésre.",
     "pdfReduce": {

@@ -1342,6 +1342,11 @@
     },
     "frontBackPage": "Sprednja in hrbtna stran na eni strani",
     "frontBackImage": "Sprednja in hrbtna stran na eni sliki",
+    "printFormat": {
+      "title": "Oblika",
+      "page": "Cela stran",
+      "card": "Dejanska velikost (kartica)"
+    },
     "maxSize": "Največja velikost",
     "pdfAsIs": "PDF se pošlje tak, kot je.",
     "pdfReduce": {

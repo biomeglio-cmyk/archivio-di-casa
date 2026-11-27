@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Frente e verso numa página",
     "frontBackImage": "Frente e verso numa imagem",
+    "printFormat": {
+      "title": "Formato",
+      "page": "Página inteira",
+      "card": "Tamanho real (cartão)"
+    },
     "maxSize": "Tamanho máximo",
     "pdfAsIs": "O PDF é enviado tal como está.",
     "pdfReduce": {

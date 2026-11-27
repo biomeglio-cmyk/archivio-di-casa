@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Fronte e retro su una pagina",
     "frontBackImage": "Fronte e retro in un'immagine",
+    "printFormat": {
+      "title": "Formato",
+      "page": "Pagina intera",
+      "card": "Misura reale (tessera)"
+    },
     "maxSize": "Peso massimo",
     "pdfAsIs": "Il PDF viene inviato così com’è.",
     "pdfReduce": {

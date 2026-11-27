@@ -23,7 +23,7 @@ import { resolveDocumentFile } from '@/storage/document-files';
 import { pagesToFiles, type PendingFile } from '@/storage/pending-files';
 import { chooseAction } from '@/utils/action-sheet';
 import { useImageAspects } from '@/hooks/use-image-aspects';
-import { printFormatForFaces } from '@/send/physical-size';
+import { expectsBack, type PrintFormat } from '@/send/physical-size';
 import { pageLabel, usesFrontBack } from '@/utils/page-labels';
 import { pdfSummary } from '@/pdf/pdf-labels';
 import { type Palette } from '@/constants/theme';
@@ -79,13 +79,14 @@ export function filesToSave(files: EditableFile[]): { added: PendingFile[]; move
 type Props = {
   files: EditableFile[];
   category: Pick<Category, 'builtinKey'> | undefined; // "Fronte/Retro" only for IDs and cards
+  printFormat?: PrintFormat | null; // the document's "Formato" choice (an existing document)
   onChange: (files: EditableFile[]) => void;
 };
 
 // Pages of a document in "Nuovo documento" and "Modifica": thumbnails in order, each with ✕ to
 // remove it and arrows to move it, then ALWAYS the big "+ Aggiungi pagina" (scanner or photos).
 // A document with an imported PDF shows the PDF instead.
-export function FilesEditor({ files, category, onChange }: Props) {
+export function FilesEditor({ files, category, printFormat = null, onChange }: Props) {
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
   const [camera, setCamera] = useState(false); // app camera, when the scanner isn't available
@@ -98,12 +99,9 @@ export function FilesEditor({ files, category, onChange }: Props) {
   // Fronte/Retro only for photos shaped like a card (the same rule as the PDF); read for 1 or 2
   // photos, the only cases where it matters. Until they are read: the category decides.
   const aspects = useImageAspects(images.length <= 2 ? images.map((f) => f.uri) : []);
-  const frontBack = usesFrontBack(category, images.length, aspects);
+  const frontBack = usesFrontBack(category, images.length, aspects, printFormat);
   // An ID or a card: its second page is the back ("Aggiungi retro"); not after an A4 page
-  const cardLike =
-    images.length === 1 && aspects && category
-      ? printFormatForFaces(category, aspects) === 'card'
-      : usesFrontBack(category, 2);
+  const cardLike = expectsBack(category, images.length === 1 ? aspects?.[0] : undefined, printFormat);
   const addLabel = cardLike && images.length === 1 ? t('filesEditor.addBack') : t('filesEditor.addPage');
 
   function setImages(next: EditableFile[]) {

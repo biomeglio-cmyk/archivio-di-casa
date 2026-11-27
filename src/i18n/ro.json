@@ -1284,6 +1284,11 @@
     },
     "frontBackPage": "Fața și versoul pe o pagină",
     "frontBackImage": "Fața și versoul într-o imagine",
+    "printFormat": {
+      "title": "Format",
+      "page": "Pagină întreagă",
+      "card": "Mărime reală (card)"
+    },
     "maxSize": "Dimensiune maximă",
     "pdfAsIs": "PDF-ul este trimis așa cum este.",
     "pdfReduce": {

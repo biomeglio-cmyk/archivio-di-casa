@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Fram- och baksida på en sida",
     "frontBackImage": "Fram- och baksida i en bild",
+    "printFormat": {
+      "title": "Format",
+      "page": "Hel sida",
+      "card": "Verklig storlek (kort)"
+    },
     "maxSize": "Maximal storlek",
     "pdfAsIs": "PDF:en skickas som den är.",
     "pdfReduce": {

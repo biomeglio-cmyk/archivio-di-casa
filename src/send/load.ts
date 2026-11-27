@@ -26,6 +26,7 @@ export async function loadSendItems(db: SQLiteDatabase, ids: number[]): Promise<
       personName: detail.person?.name ?? null,
       notes: detail.notes,
       category: detail.category,
+      printFormat: detail.printFormat,
       files,
       faces: files.filter((f) => f.kind === 'image').length,
       hasPdf: files.some((f) => f.kind === 'pdf'),

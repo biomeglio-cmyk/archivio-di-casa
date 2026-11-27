@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Ön ve arka yüz tek sayfada",
     "frontBackImage": "Ön ve arka yüz tek görüntüde",
+    "printFormat": {
+      "title": "Biçim",
+      "page": "Tam sayfa",
+      "card": "Gerçek boyut (kart)"
+    },
     "maxSize": "En büyük boyut",
     "pdfAsIs": "PDF olduğu gibi gönderilir.",
     "pdfReduce": {

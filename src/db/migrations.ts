@@ -423,6 +423,17 @@ const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: 20,
+    name: 'print format chosen for a document',
+    up: async (db) => {
+      await db.execAsync(`
+        -- "Formato" in Invia (Documenti, Tessere e card): 'page' = Pagina intera, 'card' = Misura
+        -- reale (tessera); NULL = automatic (send/physical-size.ts effectivePrintFormat)
+        ALTER TABLE documents ADD COLUMN print_format TEXT CHECK (print_format IN ('page', 'card'));
+      `);
+    },
+  },
 ];
 
 // The database version this app writes (a backup with a higher one comes from a newer app)

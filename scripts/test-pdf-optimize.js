@@ -341,52 +341,61 @@ async function test(name, body) {
       }
     }
   });
-  // ---- Card or A4: from the category AND the shape of the photos ----
+  // ---- Print format: the user's choice, else the automatic rule (never the shape alone) ----
   const formatLines = [];
-  await test('card or A4 from the shape of the photos (Documenti, Tessere e card)', async () => {
-    const cardCategory = { builtinKey: 'person.text.rectangle' };
-    const otherCategory = { builtinKey: 'doc.text' };
+  await test('print format: choice first, then Tessere e card / Documenti with 2 card photos / page', async () => {
+    const documenti = { builtinKey: 'person.text.rectangle' };
+    const tessere = { builtinKey: 'creditcard' };
+    const other = { builtinKey: 'doc.text' };
     const near = (a, b) => Math.abs(a - b) < 0.1;
+    // [label, category, aspects, stored choice, expected format, expected sizes (mm) per photo]
     const cases = [
-      ['A4 portrait', 210 / 297, 'a4', 190, 268.7],
-      ['A4 landscape', 297 / 210, 'a4', 190, 134.35],
-      ['ID-1 landscape', 1.585, 'card', 85.6, 54.0],
-      ['ID-1 portrait', 0.631, 'card', 54, 85.6],
-      ['ID-1 cropped +6%', 1.68, 'card', 85.6, 50.9],
-      ['ID-1 cropped -6%', 1.49, 'card', 80.5, 54.0],
-      ['passport data page', 125 / 88, 'a4', null, null],
-      ['old paper ID', 105 / 74, 'a4', null, null],
-      ['photo 4:3', 4 / 3, 'a4', 190, 142.5],
-      ['receipt 80/300', 80 / 300, 'a4', 73.9, 277.0],
-      ['square', 1, 'a4', 190, 190],
+      ['Documenti 1 photo 422/638', documenti, [422 / 638], null, 'page', [[183.2, 277.0]]],
+      ['Documenti 1 photo 638/945', documenti, [638 / 945], null, 'page', [[187.0, 277.0]]],
+      ['Documenti 1 photo 1923/2699', documenti, [1923 / 2699], null, 'page', [[190, 266.7]]],
+      ['Documenti [1.585]', documenti, [1.585], null, 'page', [[190, 119.9]]],
+      ['Documenti [1.585, 1.59]', documenti, [1.585, 1.59], null, 'card', [[85.6, 54.0], [85.6, 53.8]]],
+      ['Documenti narrow sheets', documenti, [0.661, 0.675], null, 'page', null],
+      ['Documenti two A4', documenti, [0.707, 0.707], null, 'page', null],
+      ['Documenti mixed', documenti, [1.585, 0.707], null, 'page', null],
+      ['Documenti three pages', documenti, [0.707, 0.707, 0.707], null, 'page', null],
+      ['Documenti [1.585] + card', documenti, [1.585], 'card', 'card', [[85.6, 54.0]]],
+      ['Documenti narrow + page', documenti, [0.661, 0.675], 'page', 'page', [[183.1, 277.0], [187.0, 277.0]]],
+      ['Tessere [1.585]', tessere, [1.585], null, 'card', [[85.6, 54.0]]],
+      ['Tessere [0.631]', tessere, [0.631], null, 'card', [[54.0, 85.6]]],
+      ['Tessere [0.707] + page', tessere, [0.707], 'page', 'page', [[190, 268.7]]],
+      ['other [1.585, 1.585]', other, [1.585, 1.585], null, 'page', null],
+      ['other + card ignored', other, [1.585], 'card', 'page', null],
     ];
-    for (const [label, aspect, format, w, h] of cases) {
-      const got = physical.printFormatForFaces(cardCategory, [aspect]);
-      assert.strictEqual(got, format, `${label}: ${got}`);
-      const printed = physical.printedSizeMm(got, aspect, false);
-      if (w !== null) assert.ok(near(printed.width, w) && near(printed.height, h), `${label}: ${printed.width.toFixed(1)} × ${printed.height.toFixed(1)}`);
-      formatLines.push(`  ${label.padEnd(20)} ${aspect.toFixed(3)} → ${got.padEnd(4)} ${printed.width.toFixed(1)} × ${printed.height.toFixed(1)} mm`);
-      // Any other category: always A4
-      assert.strictEqual(physical.printFormatForFaces(otherCategory, [aspect]), 'a4', `${label} outside card categories`);
+    for (const [label, category, aspects, stored, expected, sizes] of cases) {
+      const got = physical.effectivePrintFormat(category, aspects, stored);
+      assert.strictEqual(got, expected, `${label}: ${got}`);
+      const printed = aspects.map((aspect) => physical.printedSizeMm(got, aspect, false));
+      if (sizes) {
+        sizes.forEach(([w, h], i) => assert.ok(near(printed[i].width, w) && near(printed[i].height, h), `${label} photo ${i + 1}: ${printed[i].width.toFixed(1)} × ${printed[i].height.toFixed(1)}`));
+      }
+      formatLines.push(`  ${label.padEnd(28)} → ${got.padEnd(4)} ${printed.map((p) => `${p.width.toFixed(1)} × ${p.height.toFixed(1)}`).join(', ')} mm`);
     }
-    // One decision per document
-    assert.strictEqual(physical.printFormatForFaces(cardCategory, [1.585, 1.59]), 'card', 'front + back card');
-    assert.strictEqual(physical.printFormatForFaces(cardCategory, [0.707, 0.707]), 'a4', 'two A4 pages');
-    assert.strictEqual(physical.printFormatForFaces(cardCategory, [1.585, 0.707]), 'a4', 'mixed');
-    assert.strictEqual(physical.printFormatForFaces(cardCategory, []), 'a4', 'no photos');
-    assert.strictEqual(physical.printFormatForFaces(otherCategory, [1.585, 1.59]), 'a4', 'card shapes outside card categories');
-    // Labels follow the same rule; without the proportions, the category (as before)
-    // page-labels imports the app's i18n: a stand-in t() is enough here
+    // Labels follow the effective format; until the proportions are known: the choice, else the category
     const resolve = Module._resolveFilename;
     Module._resolveFilename = function (request, ...rest) {
       return request === '@/i18n' ? '@/i18n' : resolve.call(this, request, ...rest);
     };
     require.cache['@/i18n'] = { id: '@/i18n', filename: '@/i18n', loaded: true, exports: { t: (key) => key } };
     const labels = require(ROOT + '/src/utils/page-labels.ts');
-    assert.strictEqual(labels.usesFrontBack(cardCategory, 2, [1.585, 1.59]), true);
-    assert.strictEqual(labels.usesFrontBack(cardCategory, 2, [0.707, 0.707]), false, 'a 2-page A4 scan is Pagina 1 / Pagina 2');
-    assert.strictEqual(labels.usesFrontBack(cardCategory, 2), true, 'proportions not known yet: the category');
-    assert.strictEqual(labels.usesFrontBack(otherCategory, 2, [1.585, 1.59]), false);
+    assert.strictEqual(labels.usesFrontBack(documenti, 2, [1.585, 1.59]), true, 'ID front and back');
+    assert.strictEqual(labels.usesFrontBack(documenti, 2, [0.661, 0.675]), false, 'two sheets: Pagina 1 / Pagina 2');
+    assert.strictEqual(labels.usesFrontBack(documenti, 2, [0.661, 0.675], 'card'), true, 'chosen Misura reale');
+    assert.strictEqual(labels.usesFrontBack(tessere, 2, [0.707, 0.707], 'page'), false, 'chosen Pagina intera');
+    assert.strictEqual(labels.usesFrontBack(other, 2, [1.585, 1.585], 'card'), false);
+    assert.strictEqual(labels.usesFrontBack(documenti, 1, [1.585]), false, 'one photo');
+    assert.strictEqual(labels.usesFrontBack(documenti, 2), true, 'proportions not known yet: the category');
+    // "Aggiungi retro" after the first photo
+    assert.strictEqual(physical.expectsBack(documenti, 0.707, null), false, 'after an A4 sheet: Aggiungi pagina');
+    assert.strictEqual(physical.expectsBack(documenti, 1.585, null), true, 'after a card-shaped photo: Aggiungi retro');
+    assert.strictEqual(physical.expectsBack(tessere, 0.707, null), true);
+    assert.strictEqual(physical.expectsBack(documenti, 1.585, 'page'), false);
+    assert.strictEqual(physical.expectsBack(other, 1.585, null), false);
   });
 
   await test('an A4 text page in Documenti at 200 KB keeps the size of an A4 page', async () => {
@@ -411,7 +420,7 @@ async function test(name, body) {
       const info = out.infos.find((i) => i.pages.size > 0);
       return { r, info, printed, heightMm: (info.maxDisplayPt / 72) * 25.4 };
     };
-    const now = await layout(physical.printFormatForFaces(cardCategory, [aspect]));
+    const now = await layout(physical.effectivePrintFormat(cardCategory, [aspect], null));
     // The old rule: the category alone, every photo fitted into a lying 85.6 × 54 mm card box
     const oldWidth = Math.min(85.6, 54 * aspect);
     const old = await layout2({ width: oldWidth, height: oldWidth / aspect });
@@ -516,7 +525,7 @@ async function test(name, body) {
 
   function scanPage(jpeg) {
     const info = photoPdf.jpegInfo(jpeg);
-    const printed = physical.printedSizeMm('a4', info.width / info.height, false);
+    const printed = physical.printedSizeMm('page', info.width / info.height, false);
     return { faces: [{ jpeg, widthMm: printed.width, heightMm: printed.height }] };
   }
 

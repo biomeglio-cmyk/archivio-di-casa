@@ -104,7 +104,7 @@ function RenewContent({ document, expiresAt }: { document: DocumentDetail; expir
           <Row label={t('renew.addNewScan')} symbol="doc.viewfinder" first toggle={{ value: withScan, onValueChange: setWithScan }} />
         </Group>
 
-        {withScan && <FilesEditor files={pages} category={document.category} onChange={setPages} />}
+        {withScan && <FilesEditor files={pages} category={document.category} printFormat={document.printFormat} onChange={setPages} />}
         <AndroidBottomInset />
       </ScrollView>
 

@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Anvers i revers en una pàgina",
     "frontBackImage": "Anvers i revers en una imatge",
+    "printFormat": {
+      "title": "Format",
+      "page": "Pàgina sencera",
+      "card": "Mida real (targeta)"
+    },
     "maxSize": "Mida màxima",
     "pdfAsIs": "El PDF s’envia tal com és.",
     "pdfReduce": {

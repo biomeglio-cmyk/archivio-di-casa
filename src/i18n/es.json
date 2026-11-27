@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Anverso y reverso en una página",
     "frontBackImage": "Anverso y reverso en una imagen",
+    "printFormat": {
+      "title": "Formato",
+      "page": "Página completa",
+      "card": "Tamaño real (tarjeta)"
+    },
     "maxSize": "Tamaño máximo",
     "pdfAsIs": "El PDF se envía tal cual.",
     "pdfReduce": {

@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Front and back on one page",
     "frontBackImage": "Front and back in one image",
+    "printFormat": {
+      "title": "Format",
+      "page": "Full page",
+      "card": "Actual size (card)"
+    },
     "maxSize": "Maximum size",
     "pdfAsIs": "The PDF is sent as it is.",
     "pdfReduce": {

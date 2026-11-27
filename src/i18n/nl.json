@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Voor- en achterkant op één pagina",
     "frontBackImage": "Voor- en achterkant in één afbeelding",
+    "printFormat": {
+      "title": "Formaat",
+      "page": "Hele pagina",
+      "card": "Ware grootte (kaart)"
+    },
     "maxSize": "Maximale grootte",
     "pdfAsIs": "De PDF wordt verstuurd zoals hij is.",
     "pdfReduce": {

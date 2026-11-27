@@ -10,7 +10,7 @@ import { formatBytes } from '@/send/bytes';
 import { imageSize } from '@/send/images';
 import { buildPhotoPdf, jpegsOfPages, type PhotoFace, type PhotoPage } from '@/send/photo-pdf';
 import { loadJpeg } from '@/send/photo-source';
-import { printFormatForFaces, printedSizeMm, type PrintFormat } from '@/send/physical-size';
+import { effectivePrintFormat, printedSizeMm, type PrintFormat } from '@/send/physical-size';
 import { reducePdf, ReduceCancelled, type PdfQuality, type ReduceProgress, type ReduceResult } from '@/send/reduce-pdf';
 
 // From the documents and the options of the "Invia" sheet to ready-to-share files in the cache.
@@ -42,6 +42,7 @@ export type SendDocument = {
   title: string;
   category: Pick<Category, 'builtinKey'>;
   files: DocumentFile[];
+  printFormat?: PrintFormat | null; // "Formato" chosen for it; null / absent = automatic
 };
 
 export type PreparedFile = { uri: string; name: string; bytes: number };
@@ -84,8 +85,8 @@ async function facesOf(doc: SendDocument): Promise<Face[]> {
 }
 
 // Same rule as usesFrontBack (utils/page-labels): an ID or a card with exactly two photos. `format`
-// is the decision for this document (printFormatForFaces: category AND shape of the photos), so
-// two A4 pages in Documenti never share a page and are never called front and back.
+// is the decision for this document (effectivePrintFormat: the user's choice, else the automatic
+// rule), so two A4 pages in Documenti never share a page and are never called front and back.
 function isFrontBack(format: PrintFormat, faces: Face[]): boolean {
   return format === 'card' && faces.length === 2;
 }
@@ -247,8 +248,8 @@ export async function prepareSend(
   const prepared = await Promise.all(
     docs.map(async (doc) => {
       const faces = await facesOf(doc);
-      // Card or A4 from the category AND the shape of the photos (one decision per document)
-      return { faces, format: printFormatForFaces(doc.category, faces.map((face) => face.aspect)) };
+      // Card or page: the document's choice, else the automatic rule (one decision per document)
+      return { faces, format: effectivePrintFormat(doc.category, faces.map((face) => face.aspect), doc.printFormat ?? null) };
     }),
   );
   const withFaces = prepared.filter((d) => d.faces.length > 0);

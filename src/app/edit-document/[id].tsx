@@ -69,7 +69,7 @@ function EditDocumentContent({
       initial={document}
       initialPinned={document.isPinned}
       onDelete={() => confirmDeleteDocument(document)}
-      files={(category) => <FilesEditor files={files} category={category} onChange={setFiles} />}
+      files={(category) => <FilesEditor files={files} category={category} printFormat={document.printFormat} onChange={setFiles} />}
       hasSavedPassword={hasPassword}
       pagesUnsaved={pagesUnsaved}
       // A photo, or an imported PDF whose page 1 becomes the image (not a protected or damaged one)

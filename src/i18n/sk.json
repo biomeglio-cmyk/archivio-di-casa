@@ -1284,6 +1284,11 @@
     },
     "frontBackPage": "Predná a zadná strana na jednej strane",
     "frontBackImage": "Predná a zadná strana v jednom obrázku",
+    "printFormat": {
+      "title": "Formát",
+      "page": "Celá strana",
+      "card": "Skutočná veľkosť (karta)"
+    },
     "maxSize": "Maximálna veľkosť",
     "pdfAsIs": "PDF sa pošle tak, ako je.",
     "pdfReduce": {

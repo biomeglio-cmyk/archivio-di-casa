@@ -1342,6 +1342,11 @@
     },
     "frontBackPage": "Przód i tył na jednej stronie",
     "frontBackImage": "Przód i tył na jednym obrazie",
+    "printFormat": {
+      "title": "Format",
+      "page": "Cała strona",
+      "card": "Rzeczywisty rozmiar (karta)"
+    },
     "maxSize": "Maksymalny rozmiar",
     "pdfAsIs": "PDF zostanie wysłany bez zmian.",
     "pdfReduce": {

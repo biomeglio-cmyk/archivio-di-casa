@@ -1284,6 +1284,11 @@
     },
     "frontBackPage": "Prednja i stražnja strana na jednoj stranici",
     "frontBackImage": "Prednja i stražnja strana na jednoj slici",
+    "printFormat": {
+      "title": "Format",
+      "page": "Cijela stranica",
+      "card": "Stvarna veličina (kartica)"
+    },
     "maxSize": "Najveća veličina",
     "pdfAsIs": "PDF se šalje kakav jest.",
     "pdfReduce": {

@@ -65,6 +65,7 @@ export type FamilyDocument = {
   paymentStatus: PaymentStatus | null; // "Da pagare" / "Pagata"; null = no status
   paidAt: string | null; // 'YYYY-MM-DD' when marked "Pagata"
   amountCents: number | null; // "Importo" in euro cents
+  printFormat: 'page' | 'card' | null; // "Formato" chosen in Invia; null = automatic
   password: PasswordInfo | null; // only Password entries (docs/design/NuovaPassword.dc.html)
   createdAt: string;
   updatedAt: string;
@@ -160,6 +161,7 @@ export type DocumentRecord = {
   payment_status: string | null;
   paid_at: string | null;
   amount_cents: number | null;
+  print_format: string | null;
   pw_type: string | null;
   pw_custom_type: string | null;
   pw_url: string | null;

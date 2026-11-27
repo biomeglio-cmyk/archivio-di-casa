@@ -1235,6 +1235,11 @@
     },
     "frontBackPage": "Vorder- und Rückseite auf einer Seite",
     "frontBackImage": "Vorder- und Rückseite in einem Bild",
+    "printFormat": {
+      "title": "Format",
+      "page": "Ganze Seite",
+      "card": "Originalgröße (Karte)"
+    },
     "maxSize": "Maximale Größe",
     "pdfAsIs": "Das PDF wird unverändert gesendet.",
     "pdfReduce": {

@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "Etu- ja takapuoli samalle sivulle",
     "frontBackImage": "Etu- ja takapuoli samaan kuvaan",
+    "printFormat": {
+      "title": "Muoto",
+      "page": "Koko sivu",
+      "card": "Todellinen koko (kortti)"
+    },
     "maxSize": "Enimmäiskoko",
     "pdfAsIs": "PDF lähetetään sellaisenaan.",
     "pdfReduce": {

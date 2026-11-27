@@ -1226,6 +1226,11 @@
     },
     "frontBackPage": "For- og bagside på én side",
     "frontBackImage": "For- og bagside i ét billede",
+    "printFormat": {
+      "title": "Format",
+      "page": "Hel side",
+      "card": "Faktisk størrelse (kort)"
+    },
     "maxSize": "Maksimal størrelse",
     "pdfAsIs": "PDF’en sendes, som den er.",
     "pdfReduce": {

@@ -75,6 +75,7 @@ function mapDocument(row: DocumentWithCategoryRecord): DocumentListItem {
     paymentStatus: row.payment_status === 'due' || row.payment_status === 'paid' ? row.payment_status : null,
     paidAt: row.paid_at ?? null,
     amountCents: row.amount_cents ?? null,
+    printFormat: row.print_format === 'page' || row.print_format === 'card' ? row.print_format : null,
     password: mapPassword(row),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -748,4 +749,9 @@ export async function listCustomPasswordTypes(db: SQLiteDatabase): Promise<strin
      GROUP BY pw_custom_type COLLATE NOCASE ORDER BY MIN(created_at)`,
   );
   return rows.map((row) => row.pw_custom_type);
+}
+
+// "Formato" in Invia: the print format chosen for a document ('page' / 'card'); null = automatic
+export async function setDocumentPrintFormat(db: SQLiteDatabase, id: number, format: 'page' | 'card' | null): Promise<void> {
+  await db.runAsync('UPDATE documents SET print_format = ? WHERE id = ?', format, id);
 }

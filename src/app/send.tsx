@@ -40,6 +40,10 @@ import { PrimaryButton } from '@/components/primary-button';
 import { SecondaryButton } from '@/components/secondary-button';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
+import { setDocumentPrintFormat } from '@/db/documents';
+import { useImageAspects } from '@/hooks/use-image-aspects';
+import { canChoosePrintFormat, effectivePrintFormat, type PrintFormat } from '@/send/physical-size';
+import { useSQLiteContext } from 'expo-sqlite';
 
 // Warnings: soft orange box, dark orange text
 const WARNING_COLORS = (p: Palette) => ({ text: onSoftTint(p, '#B35400', '#FFB089'), background: softTint(p, '#FFF1E0', '#2A1E24') });
@@ -107,9 +111,25 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const single = items.length === 1 ? items[0] : null;
   const importedPdf = Boolean(single?.hasPdf);
   const multi = items.length > 1;
-  // "Fronte e retro" exists only for an ID or a card with exactly 2 photos shaped like a card (the
-  // same rule as the PDF); anything else is pages. Until the proportions are read: the category.
-  const twoFaces = Boolean(single && usesFrontBack(single.category, single.faces, aspects ? [aspects.front, aspects.back] : undefined));
+  // "Formato" (Documenti, Tessere e card): the document's choice, saved with it; null = automatic.
+  // The effective format (effectivePrintFormat) is the one the PDF, the photos and the labels use.
+  const db = useSQLiteContext();
+  const [formatChoice, setFormatChoice] = useState<PrintFormat | null>(single?.printFormat ?? null);
+  const photoUris = (single?.files ?? []).filter((f) => f.kind === 'image').map((f) => resolveDocumentFile(f.path).uri);
+  const photoAspects = useImageAspects(single ? photoUris : []);
+  const showPrintFormat = Boolean(single && !importedPdf && single.faces > 0 && canChoosePrintFormat(single.category));
+  const printFormat: PrintFormat | null = single
+    ? photoAspects
+      ? effectivePrintFormat(single.category, photoAspects, formatChoice)
+      : (formatChoice ?? (single.category.builtinKey === 'creditcard' ? 'card' : null))
+    : null;
+  // "Fronte e retro" only when the effective format is 'card' and there are exactly 2 photos;
+  // anything else is pages. Until the proportions are read: the stored choice, else the category.
+  const twoFaces = Boolean(
+    single &&
+      single.faces === 2 &&
+      (printFormat ? printFormat === 'card' : usesFrontBack(single.category, 2, undefined, formatChoice)),
+  );
   const skipped = multi ? items.filter((i) => i.faces === 0).length : 0;
 
   // What the sheet actually allows for these documents
@@ -140,7 +160,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
 
   // Re-prepare the files whenever an option changes. `busy` is derived: the shown result
   // belongs to other options until the new one arrives (no setState at the start of the effect).
-  const choice = JSON.stringify({ format, together, limit: limit.key });
+  const choice = JSON.stringify({ format, together, limit: limit.key, printFormat: formatChoice });
   const allowOverLimit = acceptedFor === choice;
   const key = JSON.stringify({ choice, allowOverLimit });
   const busy = result?.key !== key;
@@ -152,8 +172,10 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
     let active = true;
     // Another option, Interrompi or closing the sheet stop the reduction of an imported PDF
     const stop = new AbortController();
+    // One document: with its "Formato" choice of this sheet (several: each its own saved one)
+    const docs = items.length === 1 ? [{ ...items[0], printFormat: formatChoice }] : items;
     prepareSend(
-      items,
+      docs,
       {
         format,
         together,
@@ -175,7 +197,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
       active = false;
       stop.abort();
     };
-  }, [key, items, format, together, limit.bytes, allowOverLimit, baseName, needsComposer, composerAspects]);
+  }, [key, items, format, together, limit.bytes, allowOverLimit, baseName, needsComposer, composerAspects, formatChoice]);
 
   // "Immagine 4 di 27…" while a document is made lighter (only for the options shown)
   const reducing = busy && limit.bytes !== null && progress?.key === key ? progress : null;
@@ -363,6 +385,25 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
           value={together}
           onValueChange={(value) => update({ together: value })}
         />
+      )}
+
+      {showPrintFormat && single && (
+        <>
+          <Text style={styles.section} accessibilityRole="header">
+            {t('send.printFormat.title')}
+          </Text>
+          <Segmented
+            accessibilityLabel={t('send.printFormat.title')}
+            values={[t('send.printFormat.page'), t('send.printFormat.card')]}
+            selectedIndex={(printFormat ?? 'page') === 'card' ? 1 : 0}
+            onChange={(index) => {
+              const next: PrintFormat = index === 1 ? 'card' : 'page';
+              setFormatChoice(next);
+              // Remembered for this document (the next Invia, the tax package, the labels)
+              void setDocumentPrintFormat(db, single.id, next).catch(() => undefined);
+            }}
+          />
+        </>
       )}
 
       <Text style={styles.section} accessibilityRole="header">

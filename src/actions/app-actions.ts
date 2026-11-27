@@ -1,13 +1,15 @@
 import * as StoreReview from 'expo-store-review';
-import { Alert, Share } from 'react-native';
+import { Alert, Linking, Share } from 'react-native';
 
+import { STORE_URL } from '@/constants/links';
 import { enableAppLock } from '@/security/app-lock';
 import { t } from '@/i18n';
 
 // Actions shared by the side menu and Impostazioni
 
-// "Valuta Sottomano": the iOS rating prompt when available. iOS decides by itself whether to
-// show it (a few times a year); before the app is on the App Store there is no page to open.
+// "Valuta Sottomano": the system rating prompt when available (the system decides whether to
+// show it, a few times a year); otherwise the app's page in the store once its address is set
+// (constants/links.ts); otherwise a neutral message, no promise about stores or dates.
 export async function rateApp(): Promise<void> {
   try {
     if (await StoreReview.hasAction()) {
@@ -15,7 +17,15 @@ export async function rateApp(): Promise<void> {
       return;
     }
   } catch {
-    // falls through to the message
+    // falls through
+  }
+  if (STORE_URL) {
+    try {
+      await Linking.openURL(STORE_URL);
+      return;
+    } catch {
+      // falls through to the message
+    }
   }
   Alert.alert(t('appActions.rateTitle'), t('appActions.rateMessage'));
 }

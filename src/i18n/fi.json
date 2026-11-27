@@ -1575,13 +1575,13 @@
     "noTracking": "Ei seurantaa eikä mainoksia"
   },
   "terms": {
-    "intro": "Täydelliset käyttöehdot julkaistaan App Store ‑version yhteydessä. Lyhyesti:",
-    "intro_android": "Täydelliset käyttöehdot julkaistaan Google Play ‑version yhteydessä. Lyhyesti:",
+    "intro": "Sottomanon käyttöehdot lyhyesti:",
     "free_one": "Sottomano on ilmainen enintään {{count}} asiakirjalle tai kortille",
     "free_other": "Sottomano on ilmainen enintään {{count}} asiakirjalle ja kortille",
     "oneTime": "Avaaminen on kertaostos ilman tilausta",
     "yours": "Asiakirjasi pysyvät puhelimessasi ja kuuluvat sinulle",
-    "backup": "Tee varmuuskopio, jotta et menetä niitä puhelinta vaihtaessasi"
+    "backup": "Tee varmuuskopio, jotta et menetä niitä puhelinta vaihtaessasi",
+    "fullTerms": "Lue koko käyttöehdot"
   },
   "limit": {
     "later": "Myöhemmin",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Suosittelen Sottomanoa: kodin asiakirjat, kortit ja eräpäivät aina käden ulottuvilla, puhelimessa ja ilman internetiäkin.",
     "rateTitle": "Arvioi Sottomano",
-    "rateMessage": "Voit antaa arvion, kun Sottomano on App Storessa.",
-    "rateMessage_android": "Voit antaa arvion, kun Sottomano on Google Playssa.",
+    "rateMessage": "Arvostelu ei ole juuri nyt käytettävissä. Kiitos ajatuksesta!",
     "lockUnavailableTitle": "Lukitus ei ole käytettävissä",
     "lockUnavailableMessage": "Sottomanon lukitseminen vaatii iPhoneen pääsykoodin. Aseta se kohdassa Asetukset › Face ID ja pääsykoodi ja yritä uudelleen.",
     "lockUnavailableMessage_android": "Sottomanon lukitseminen vaatii puhelimeen näytön lukituksen (PIN-koodi, kuvio tai salasana). Ota se käyttöön puhelimen Asetuksissa ja yritä uudelleen."

@@ -1646,14 +1646,14 @@
     "noTracking": "Bez praćenja i bez oglasa"
   },
   "terms": {
-    "intro": "Potpuni uvjeti korištenja bit će objavljeni s verzijom iz App Storea. Ukratko:",
-    "intro_android": "Potpuni uvjeti korištenja bit će objavljeni s verzijom s Google Playa. Ukratko:",
+    "intro": "Uvjeti korištenja Sottomana ukratko:",
     "free_one": "Sottomano je besplatan do {{count}} dokumenta ili kartice",
     "free_few": "Sottomano je besplatan do {{count}} dokumenta i kartice",
     "free_other": "Sottomano je besplatan do {{count}} dokumenata i kartica",
     "oneTime": "Otključavanje je jednokratna kupnja, bez pretplate",
     "yours": "Tvoji dokumenti ostaju na tvom telefonu i pripadaju tebi",
-    "backup": "Izradi sigurnosnu kopiju da ih ne izgubiš ako promijeniš telefon"
+    "backup": "Izradi sigurnosnu kopiju da ih ne izgubiš ako promijeniš telefon",
+    "fullTerms": "Pročitaj potpune uvjete"
   },
   "limit": {
     "later": "Kasnije",
@@ -1739,8 +1739,7 @@
   "appActions": {
     "shareText": "Preporučujem Sottomano: kućni dokumenti, kartice i rokovi uvijek pri ruci, na telefonu i bez interneta.",
     "rateTitle": "Ocijeni Sottomano",
-    "rateMessage": "Ocjenu ćeš moći ostaviti kad Sottomano bude u App Storeu.",
-    "rateMessage_android": "Ocjenu ćeš moći ostaviti kad Sottomano bude na Google Playu.",
+    "rateMessage": "Ocjenjivanje trenutačno nije dostupno. Hvala na namjeri!",
     "lockUnavailableTitle": "Zaključavanje nije dostupno",
     "lockUnavailableMessage": "Za zaključavanje Sottomana potrebna je šifra na iPhoneu. Postavi je u Postavke › Face ID i šifra, zatim pokušaj ponovno.",
     "lockUnavailableMessage_android": "Za zaključavanje Sottomana potrebno je zaključavanje zaslona na telefonu (PIN, uzorak ili zaporka). Postavi ga u Postavkama telefona, zatim pokušaj ponovno."

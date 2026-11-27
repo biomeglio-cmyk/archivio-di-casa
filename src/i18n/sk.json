@@ -1646,14 +1646,14 @@
     "noTracking": "Žiadne sledovanie a žiadne reklamy"
   },
   "terms": {
-    "intro": "Úplné podmienky používania budú zverejnené s verziou z App Storu. V skratke:",
-    "intro_android": "Úplné podmienky používania budú zverejnené s verziou z Google Play. V skratke:",
+    "intro": "Podmienky používania Sottomano v skratke:",
     "free_one": "Sottomano je zadarmo až pre {{count}} dokument alebo kartu",
     "free_few": "Sottomano je zadarmo až pre {{count}} dokumenty a karty",
     "free_other": "Sottomano je zadarmo až pre {{count}} dokumentov a kariet",
     "oneTime": "Odomknutie je jednorazový nákup, bez predplatného",
     "yours": "Tvoje dokumenty zostávajú v telefóne a patria tebe",
-    "backup": "Zálohuj, nech o ne pri výmene telefónu neprídeš"
+    "backup": "Zálohuj, nech o ne pri výmene telefónu neprídeš",
+    "fullTerms": "Prečítať celé podmienky"
   },
   "limit": {
     "later": "Neskôr",
@@ -1739,8 +1739,7 @@
   "appActions": {
     "shareText": "Odporúčam Sottomano: dokumenty domácnosti, karty a termíny vždy poruke, v telefóne a aj bez internetu.",
     "rateTitle": "Ohodnotiť Sottomano",
-    "rateMessage": "Hodnotenie budeš môcť zanechať, keď bude Sottomano v App Store.",
-    "rateMessage_android": "Hodnotenie budeš môcť zanechať, keď bude Sottomano na Google Play.",
+    "rateMessage": "Hodnotenie teraz nie je k dispozícii. Vďaka za snahu!",
     "lockUnavailableTitle": "Zámok nie je k dispozícii",
     "lockUnavailableMessage": "Na zamknutie Sottomano potrebuješ v iPhone nastavený kód. Nastav ho v Nastavenia › Face ID a kód a skús to znova.",
     "lockUnavailableMessage_android": "Na zamknutie Sottomano potrebuješ v telefóne nastavenú zámku obrazovky (PIN, vzor alebo heslo). Nastav ju v Nastaveniach telefónu a skús to znova."

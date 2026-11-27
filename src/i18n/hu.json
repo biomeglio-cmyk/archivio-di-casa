@@ -1575,13 +1575,13 @@
     "noTracking": "Nincs követés és nincsenek hirdetések"
   },
   "terms": {
-    "intro": "A teljes felhasználási feltételek az App Store-verzióval együtt jelennek meg. Röviden:",
-    "intro_android": "A teljes felhasználási feltételek a Google Play-verzióval együtt jelennek meg. Röviden:",
+    "intro": "A Sottomano felhasználási feltételei röviden:",
     "free_one": "A Sottomano ingyenes legfeljebb {{count}} dokumentumig vagy kártyáig",
     "free_other": "A Sottomano ingyenes legfeljebb {{count}} dokumentumig és kártyáig",
     "oneTime": "A feloldás egyszeri vásárlás, előfizetés nélkül",
     "yours": "A dokumentumaid a telefonodon maradnak, és a tieid",
-    "backup": "Készíts biztonsági mentést, hogy telefoncserénél se veszítsd el őket"
+    "backup": "Készíts biztonsági mentést, hogy telefoncserénél se veszítsd el őket",
+    "fullTerms": "A teljes feltételek elolvasása"
   },
   "limit": {
     "later": "Később",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Ajánlom a Sottomanót: a háztartás iratai, kártyái és határidői mindig kéznél, a telefonodon, internet nélkül is.",
     "rateTitle": "Sottomano értékelése",
-    "rateMessage": "Értékelést akkor hagyhatsz, amikor a Sottomano megjelenik az App Store-ban.",
-    "rateMessage_android": "Értékelést akkor hagyhatsz, amikor a Sottomano megjelenik a Google Playen.",
+    "rateMessage": "Az értékelés most nem érhető el. Köszönjük a szándékot!",
     "lockUnavailableTitle": "A zár nem érhető el",
     "lockUnavailableMessage": "A Sottomano zárolásához jelkód kell az iPhone-odon. Állíts be egyet a Beállítások › Face ID és jelkód menüben, majd próbáld újra.",
     "lockUnavailableMessage_android": "A Sottomano zárolásához képernyőzár kell a telefonodon (PIN-kód, minta vagy jelszó). Állíts be egyet a telefon Beállításaiban, majd próbáld újra."

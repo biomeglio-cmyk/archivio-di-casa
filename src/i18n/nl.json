@@ -1575,13 +1575,13 @@
     "noTracking": "Geen tracking en geen advertenties"
   },
   "terms": {
-    "intro": "De volledige gebruiksvoorwaarden worden gepubliceerd met de App Store-versie. In het kort:",
-    "intro_android": "De volledige gebruiksvoorwaarden worden gepubliceerd met de Google Play-versie. In het kort:",
+    "intro": "De gebruiksvoorwaarden van Sottomano, in het kort:",
     "free_one": "Sottomano is gratis voor maximaal {{count}} document of pasje",
     "free_other": "Sottomano is gratis voor maximaal {{count}} documenten en pasjes",
     "oneTime": "Ontgrendelen is een eenmalige aankoop, zonder abonnement",
     "yours": "Je documenten blijven op je telefoon en zijn van jou",
-    "backup": "Maak een reservekopie, zodat je ze niet kwijtraakt als je van telefoon wisselt"
+    "backup": "Maak een reservekopie, zodat je ze niet kwijtraakt als je van telefoon wisselt",
+    "fullTerms": "Volledige voorwaarden lezen"
   },
   "limit": {
     "later": "Later",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Ik raad je Sottomano aan: je documenten, pasjes en deadlines van thuis altijd bij de hand, op je telefoon en ook zonder internet.",
     "rateTitle": "Beoordeel Sottomano",
-    "rateMessage": "Je kunt een beoordeling geven zodra Sottomano in de App Store staat.",
-    "rateMessage_android": "Je kunt een beoordeling geven zodra Sottomano in Google Play staat.",
+    "rateMessage": "Beoordelen is nu niet beschikbaar. Bedankt voor de moeite!",
     "lockUnavailableTitle": "Vergrendeling niet beschikbaar",
     "lockUnavailableMessage": "Om Sottomano te vergrendelen heb je een toegangscode op je iPhone nodig. Stel er een in via Instellingen › Face ID en toegangscode en probeer het opnieuw.",
     "lockUnavailableMessage_android": "Om Sottomano te vergrendelen heb je een schermvergrendeling op je telefoon nodig (pincode, patroon of wachtwoord). Stel er een in via de Instellingen van je telefoon en probeer het opnieuw."

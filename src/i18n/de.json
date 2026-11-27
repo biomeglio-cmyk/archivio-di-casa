@@ -1589,15 +1589,15 @@
     "noTracking": "Kein Tracking und keine Werbung"
   },
   "terms": {
-    "intro": "Die vollständigen Nutzungsbedingungen werden mit der App Store-Version veröffentlicht. Kurz gesagt:",
-    "intro_android": "Die vollständigen Nutzungsbedingungen werden mit der Google Play-Version veröffentlicht. Kurz gesagt:",
+    "intro": "Die Nutzungsbedingungen von Sottomano, kurz gefasst:",
     "free_one": "Sottomano ist gratis für bis zu {{count}} Dokument oder Karte",
     "free_other": "Sottomano ist gratis für bis zu {{count}} Dokumente und Karten",
     "oneTime": "Die Freischaltung ist ein einmaliger Kauf, ohne Abo",
     "yours": "Deine Dokumente bleiben auf deinem iPhone und gehören dir",
     "yours_android": "Deine Dokumente bleiben auf deinem Smartphone und gehören dir",
     "backup": "Erstelle ein Backup, damit du sie beim iPhone-Wechsel nicht verlierst",
-    "backup_android": "Erstelle ein Backup, damit du sie beim Smartphone-Wechsel nicht verlierst"
+    "backup_android": "Erstelle ein Backup, damit du sie beim Smartphone-Wechsel nicht verlierst",
+    "fullTerms": "Vollständige Bedingungen lesen"
   },
   "limit": {
     "later": "Später",
@@ -1683,8 +1683,7 @@
     "shareText": "Ich empfehle dir Sottomano: Dokumente, Karten und Fristen deines Haushalts immer griffbereit, auf dem iPhone und auch ohne Internet.",
     "shareText_android": "Ich empfehle dir Sottomano: Dokumente, Karten und Fristen deines Haushalts immer griffbereit, auf dem Smartphone und auch ohne Internet.",
     "rateTitle": "Sottomano bewerten",
-    "rateMessage": "Du kannst eine Bewertung abgeben, sobald Sottomano im App Store ist.",
-    "rateMessage_android": "Du kannst eine Bewertung abgeben, sobald Sottomano bei Google Play ist.",
+    "rateMessage": "Die Bewertung ist gerade nicht verfügbar. Danke für den Gedanken!",
     "lockUnavailableTitle": "Sperre nicht verfügbar",
     "lockUnavailableMessage": "Um Sottomano zu sperren, brauchst du einen Code auf deinem iPhone. Lege ihn unter Einstellungen › Face ID & Code fest und versuch es erneut.",
     "lockUnavailableMessage_android": "Um Sottomano zu sperren, brauchst du eine Displaysperre auf deinem Smartphone (PIN, Muster oder Passwort). Richte sie in den Einstellungen des Smartphones ein und versuch es erneut."

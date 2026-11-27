@@ -1575,13 +1575,13 @@
     "noTracking": "Sem rastreamento e sem anúncios"
   },
   "terms": {
-    "intro": "Os termos de uso completos serão publicados com a versão da App Store. Em resumo:",
-    "intro_android": "Os termos de uso completos serão publicados com a versão do Google Play. Em resumo:",
+    "intro": "Os termos de uso do Sottomano, em resumo:",
     "free_one": "O Sottomano é grátis para até {{count}} documento ou cartão",
     "free_other": "O Sottomano é grátis para até {{count}} documentos e cartões",
     "oneTime": "O desbloqueio é uma compra única, sem assinatura",
     "yours": "Seus documentos ficam no seu celular e pertencem a você",
-    "backup": "Faça um backup para não perdê-los se trocar de celular"
+    "backup": "Faça um backup para não perdê-los se trocar de celular",
+    "fullTerms": "Ler os termos completos"
   },
   "limit": {
     "later": "Mais tarde",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Recomendo o Sottomano: os documentos, cartões e vencimentos da sua casa sempre à mão, no celular e até sem internet.",
     "rateTitle": "Avaliar o Sottomano",
-    "rateMessage": "Você poderá deixar uma avaliação quando o Sottomano estiver na App Store.",
-    "rateMessage_android": "Você poderá deixar uma avaliação quando o Sottomano estiver no Google Play.",
+    "rateMessage": "A avaliação não está disponível no momento. Obrigado pela intenção!",
     "lockUnavailableTitle": "Bloqueio indisponível",
     "lockUnavailableMessage": "Para bloquear o Sottomano, você precisa de um código no iPhone. Defina um em Ajustes › Face ID e Código e tente de novo.",
     "lockUnavailableMessage_android": "Para bloquear o Sottomano, você precisa de um bloqueio de tela no celular (PIN, padrão ou senha). Defina um nas Configurações do celular e tente de novo."

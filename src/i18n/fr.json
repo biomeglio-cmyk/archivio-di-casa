@@ -1575,13 +1575,13 @@
     "noTracking": "Aucun pistage ni publicité"
   },
   "terms": {
-    "intro": "Les conditions d’utilisation complètes seront publiées avec la version App Store. En bref :",
-    "intro_android": "Les conditions d’utilisation complètes seront publiées avec la version Google Play. En bref :",
+    "intro": "Les conditions d’utilisation de Sottomano, en bref :",
     "free_one": "Sottomano est gratuit jusqu’à {{count}} document ou carte",
     "free_other": "Sottomano est gratuit jusqu’à {{count}} documents et cartes",
     "oneTime": "Le déblocage est un achat unique, sans abonnement",
     "yours": "Tes documents restent sur ton téléphone et t’appartiennent",
-    "backup": "Fais une sauvegarde pour ne pas les perdre si tu changes de téléphone"
+    "backup": "Fais une sauvegarde pour ne pas les perdre si tu changes de téléphone",
+    "fullTerms": "Lire les conditions complètes"
   },
   "limit": {
     "later": "Plus tard",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Je te recommande Sottomano : les papiers de la maison, les cartes et les échéances toujours sous la main, sur ton téléphone et même sans internet.",
     "rateTitle": "Noter Sottomano",
-    "rateMessage": "Tu pourras laisser une note dès que Sottomano sera sur l’App Store.",
-    "rateMessage_android": "Tu pourras laisser une note dès que Sottomano sera sur Google Play.",
+    "rateMessage": "L’évaluation n’est pas disponible pour le moment. Merci de l’intention !",
     "lockUnavailableTitle": "Verrouillage indisponible",
     "lockUnavailableMessage": "Pour verrouiller Sottomano, il te faut un code sur ton iPhone. Définis-en un dans Réglages › Face ID et code, puis réessaie.",
     "lockUnavailableMessage_android": "Pour verrouiller Sottomano, il te faut un verrouillage de l’écran sur ton téléphone (code, schéma ou mot de passe). Définis-en un dans les Paramètres du téléphone, puis réessaie."

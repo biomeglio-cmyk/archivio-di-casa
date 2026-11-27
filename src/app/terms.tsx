@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Linking, ScrollView, StyleSheet } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
@@ -9,10 +9,11 @@ import { ThemedText } from '@/components/themed-text';
 import { type Palette, Spacing } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
+import { TERMS_URL } from '@/constants/links';
 import { FREE_LIMIT } from '@/settings/free-limit';
 
-// "Termini d'uso" (Impostazioni › Informazioni, Sblocca). A placeholder: the real terms are
-// written and published with the App Store version.
+// "Termini d'uso" (Impostazioni › Informazioni, Sblocca): the main points; the full terms open
+// from here once their address is set (constants/links.ts).
 export default function TermsScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
@@ -27,6 +28,9 @@ export default function TermsScreen() {
           <Row label={t('terms.oneTime')} symbol="checkmark.seal" />
           <Row label={t('terms.yours')} symbol="lock.iphone" />
           <Row label={t('terms.backup')} symbol="icloud.and.arrow.up" />
+          {TERMS_URL && (
+            <Row label={t('terms.fullTerms')} symbol="doc.text" onPress={() => void Linking.openURL(TERMS_URL!)} />
+          )}
         </Group>
 
         <Group title={t('contact.title')}>

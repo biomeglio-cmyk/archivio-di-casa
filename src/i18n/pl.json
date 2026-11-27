@@ -1717,15 +1717,15 @@
     "noTracking": "Bez śledzenia i bez reklam"
   },
   "terms": {
-    "intro": "Pełne warunki korzystania zostaną opublikowane wraz z wersją z App Store. W skrócie:",
-    "intro_android": "Pełne warunki korzystania zostaną opublikowane wraz z wersją z Google Play. W skrócie:",
+    "intro": "Warunki korzystania z Sottomano w skrócie:",
     "free_one": "Sottomano jest darmowe do {{count}} dokumentu lub karty",
     "free_few": "Sottomano jest darmowe do {{count}} dokumentów i kart",
     "free_many": "Sottomano jest darmowe do {{count}} dokumentów i kart",
     "free_other": "Sottomano jest darmowe do {{count}} dokumentów i kart",
     "oneTime": "Odblokowanie to jednorazowy zakup, bez subskrypcji",
     "yours": "Twoje dokumenty zostają na telefonie i należą do Ciebie",
-    "backup": "Rób kopię zapasową, aby ich nie stracić przy zmianie telefonu"
+    "backup": "Rób kopię zapasową, aby ich nie stracić przy zmianie telefonu",
+    "fullTerms": "Przeczytaj pełne warunki"
   },
   "limit": {
     "later": "Później",
@@ -1813,8 +1813,7 @@
   "appActions": {
     "shareText": "Polecam Sottomano: domowe dokumenty, karty i terminy zawsze pod ręką, na telefonie, nawet bez internetu.",
     "rateTitle": "Oceń Sottomano",
-    "rateMessage": "Ocenę wystawisz, gdy Sottomano pojawi się w App Store.",
-    "rateMessage_android": "Ocenę wystawisz, gdy Sottomano pojawi się w Google Play.",
+    "rateMessage": "Ocena nie jest teraz dostępna. Dziękujemy za chęci!",
     "lockUnavailableTitle": "Blokada niedostępna",
     "lockUnavailableMessage": "Aby zablokować Sottomano, potrzebujesz kodu na iPhonie. Ustaw go w Ustawienia › Face ID i kod, a potem spróbuj ponownie.",
     "lockUnavailableMessage_android": "Aby zablokować Sottomano, potrzebujesz blokady ekranu na telefonie (PIN, wzór lub hasło). Ustaw ją w Ustawieniach telefonu, a potem spróbuj ponownie."

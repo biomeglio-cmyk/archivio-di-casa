@@ -1717,15 +1717,15 @@
     "noTracking": "Brez sledenja in brez oglasov"
   },
   "terms": {
-    "intro": "Celotni pogoji uporabe bodo objavljeni z različico iz App Stora. Na kratko:",
-    "intro_android": "Celotni pogoji uporabe bodo objavljeni z različico iz Google Playa. Na kratko:",
+    "intro": "Pogoji uporabe Sottomano na kratko:",
     "free_one": "Sottomano je brezplačen do {{count}} dokumenta ali kartice",
     "free_two": "Sottomano je brezplačen do {{count}} dokumentov in kartic",
     "free_few": "Sottomano je brezplačen do {{count}} dokumentov in kartic",
     "free_other": "Sottomano je brezplačen do {{count}} dokumentov in kartic",
     "oneTime": "Odklepanje je enkraten nakup, brez naročnine",
     "yours": "Tvoji dokumenti ostanejo v tvojem telefonu in so tvoji",
-    "backup": "Ustvari varnostno kopijo, da jih ne izgubiš ob menjavi telefona"
+    "backup": "Ustvari varnostno kopijo, da jih ne izgubiš ob menjavi telefona",
+    "fullTerms": "Preberi celotne pogoje"
   },
   "limit": {
     "later": "Pozneje",
@@ -1813,8 +1813,7 @@
   "appActions": {
     "shareText": "Priporočam Sottomano: domači dokumenti, kartice in roki vedno pri roki, v telefonu in tudi brez interneta.",
     "rateTitle": "Oceni Sottomano",
-    "rateMessage": "Oceno bo mogoče oddati, ko bo Sottomano v App Storu.",
-    "rateMessage_android": "Oceno bo mogoče oddati, ko bo Sottomano v Google Playu.",
+    "rateMessage": "Ocenjevanje trenutno ni na voljo. Hvala za namen!",
     "lockUnavailableTitle": "Zaklepanje ni na voljo",
     "lockUnavailableMessage": "Za zaklepanje Sottomana potrebuješ kodo v iPhonu. Nastavi jo v Nastavitve › Face ID in koda, nato poskusi znova.",
     "lockUnavailableMessage_android": "Za zaklepanje Sottomana potrebuješ zaklepanje zaslona v telefonu (PIN, vzorec ali geslo). Nastavi ga v Nastavitvah telefona, nato poskusi znova."

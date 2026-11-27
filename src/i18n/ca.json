@@ -1575,13 +1575,13 @@
     "noTracking": "Sense seguiment i sense anuncis"
   },
   "terms": {
-    "intro": "Les condicions d’ús completes es publicaran amb la versió de l’App Store. En resum:",
-    "intro_android": "Les condicions d’ús completes es publicaran amb la versió de Google Play. En resum:",
+    "intro": "Les condicions d’ús de Sottomano, en resum:",
     "free_one": "Sottomano és gratis fins a {{count}} document o targeta",
     "free_other": "Sottomano és gratis fins a {{count}} documents i targetes",
     "oneTime": "El desbloqueig és una compra única, sense subscripció",
     "yours": "Els teus documents es queden al teu telèfon i són teus",
-    "backup": "Fes una còpia de seguretat per no perdre’ls si canvies de telèfon"
+    "backup": "Fes una còpia de seguretat per no perdre’ls si canvies de telèfon",
+    "fullTerms": "Llegeix les condicions completes"
   },
   "limit": {
     "later": "Més tard",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Et recomano Sottomano: els documents de casa, les targetes i els venciments sempre a mà, al telèfon i fins i tot sense internet.",
     "rateTitle": "Valorar Sottomano",
-    "rateMessage": "Podràs deixar una valoració quan Sottomano sigui a l’App Store.",
-    "rateMessage_android": "Podràs deixar una valoració quan Sottomano sigui a Google Play.",
+    "rateMessage": "La valoració no està disponible ara mateix. Gràcies per la intenció!",
     "lockUnavailableTitle": "Bloqueig no disponible",
     "lockUnavailableMessage": "Per bloquejar Sottomano necessites un codi a l’iPhone. Configura’l a Configuració › Face ID i codi i torna-ho a provar.",
     "lockUnavailableMessage_android": "Per bloquejar Sottomano necessites un bloqueig de pantalla al telèfon (PIN, patró o contrasenya). Configura’l a la Configuració del telèfon i torna-ho a provar."

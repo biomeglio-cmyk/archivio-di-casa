@@ -1646,14 +1646,14 @@
     "noTracking": "Fără urmărire și fără reclame"
   },
   "terms": {
-    "intro": "Condițiile complete de utilizare vor fi publicate odată cu versiunea din App Store. Pe scurt:",
-    "intro_android": "Condițiile complete de utilizare vor fi publicate odată cu versiunea din Google Play. Pe scurt:",
+    "intro": "Condițiile de utilizare Sottomano, pe scurt:",
     "free_one": "Sottomano este gratuit pentru până la {{count}} document sau card",
     "free_few": "Sottomano este gratuit pentru până la {{count}} documente și carduri",
     "free_other": "Sottomano este gratuit pentru până la {{count}} de documente și carduri",
     "oneTime": "Deblocarea este o achiziție unică, fără abonament",
     "yours": "Documentele tale rămân pe telefon și îți aparțin",
-    "backup": "Fă un backup ca să nu le pierzi dacă schimbi telefonul"
+    "backup": "Fă un backup ca să nu le pierzi dacă schimbi telefonul",
+    "fullTerms": "Citește termenii compleți"
   },
   "limit": {
     "later": "Mai târziu",
@@ -1739,8 +1739,7 @@
   "appActions": {
     "shareText": "Îți recomand Sottomano: documentele casei, cardurile și termenele mereu la îndemână, pe telefon și chiar fără internet.",
     "rateTitle": "Evaluează Sottomano",
-    "rateMessage": "Vei putea lăsa o evaluare după ce Sottomano va fi în App Store.",
-    "rateMessage_android": "Vei putea lăsa o evaluare după ce Sottomano va fi în Google Play.",
+    "rateMessage": "Evaluarea nu este disponibilă acum. Mulțumim pentru intenție!",
     "lockUnavailableTitle": "Blocarea nu este disponibilă",
     "lockUnavailableMessage": "Pentru a bloca Sottomano ai nevoie de un cod de acces pe iPhone. Setează unul în Configurări › Face ID și cod, apoi încearcă din nou.",
     "lockUnavailableMessage_android": "Pentru a bloca Sottomano ai nevoie de blocarea ecranului pe telefon (PIN, model sau parolă). Seteaz-o în Setările telefonului, apoi încearcă din nou."

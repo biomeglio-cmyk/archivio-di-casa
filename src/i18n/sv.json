@@ -1575,13 +1575,13 @@
     "noTracking": "Ingen spårning och inga annonser"
   },
   "terms": {
-    "intro": "De fullständiga användarvillkoren publiceras med App Store-versionen. Kort sagt:",
-    "intro_android": "De fullständiga användarvillkoren publiceras med Google Play-versionen. Kort sagt:",
+    "intro": "Sottomanos användarvillkor i korthet:",
     "free_one": "Sottomano är gratis för upp till {{count}} dokument eller kort",
     "free_other": "Sottomano är gratis för upp till {{count}} dokument och kort",
     "oneTime": "Upplåsningen är ett engångsköp, utan prenumeration",
     "yours": "Dina dokument stannar på telefonen och tillhör dig",
-    "backup": "Gör en säkerhetskopia så att du inte förlorar dem om du byter telefon"
+    "backup": "Gör en säkerhetskopia så att du inte förlorar dem om du byter telefon",
+    "fullTerms": "Läs de fullständiga villkoren"
   },
   "limit": {
     "later": "Senare",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Jag rekommenderar Sottomano: hushållets dokument, kort och förfallodagar alltid till hands, på telefonen och även utan internet.",
     "rateTitle": "Betygsätt Sottomano",
-    "rateMessage": "Du kan lämna ett betyg när Sottomano finns i App Store.",
-    "rateMessage_android": "Du kan lämna ett betyg när Sottomano finns på Google Play.",
+    "rateMessage": "Betyg är inte tillgängligt just nu. Tack för tanken!",
     "lockUnavailableTitle": "Låset är inte tillgängligt",
     "lockUnavailableMessage": "För att låsa Sottomano behöver du en lösenkod på din iPhone. Ställ in en i Inställningar › Face ID och lösenkod och försök sedan igen.",
     "lockUnavailableMessage_android": "För att låsa Sottomano behöver du ett skärmlås på telefonen (pinkod, mönster eller lösenord). Ställ in ett i telefonens Inställningar och försök sedan igen."

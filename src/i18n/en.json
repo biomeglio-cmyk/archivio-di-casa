@@ -1575,13 +1575,13 @@
     "noTracking": "No tracking and no ads"
   },
   "terms": {
-    "intro": "The full terms of use will be published with the App Store version. In short:",
-    "intro_android": "The full terms of use will be published with the Google Play version. In short:",
+    "intro": "Sottomano’s terms of use, in short:",
     "free_one": "Sottomano is free for up to {{count}} document or card",
     "free_other": "Sottomano is free for up to {{count}} documents and cards",
     "oneTime": "Unlocking is a one-time purchase, with no subscription",
     "yours": "Your documents stay on your phone and belong to you",
-    "backup": "Make a backup so you don’t lose them if you change phone"
+    "backup": "Make a backup so you don’t lose them if you change phone",
+    "fullTerms": "Read the full terms"
   },
   "limit": {
     "later": "Later",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "I recommend Sottomano: your household documents, cards and deadlines always at hand, on your phone and even without internet.",
     "rateTitle": "Rate Sottomano",
-    "rateMessage": "You’ll be able to leave a rating once Sottomano is on the App Store.",
-    "rateMessage_android": "You’ll be able to leave a rating once Sottomano is on Google Play.",
+    "rateMessage": "Rating isn’t available right now. Thanks for the thought!",
     "lockUnavailableTitle": "Lock not available",
     "lockUnavailableMessage": "To lock Sottomano you need a passcode on your iPhone. Set one in Settings › Face ID & Passcode, then try again.",
     "lockUnavailableMessage_android": "To lock Sottomano you need a screen lock on your phone (PIN, pattern or password). Set one in the phone Settings, then try again."

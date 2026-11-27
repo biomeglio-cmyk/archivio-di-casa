@@ -1575,13 +1575,13 @@
     "noTracking": "Nessun tracciamento e nessuna pubblicità"
   },
   "terms": {
-    "intro": "I termini d’uso completi saranno pubblicati con la versione dell’App Store. In breve:",
-    "intro_android": "I termini d’uso completi saranno pubblicati con la versione di Google Play. In breve:",
+    "intro": "Le condizioni d’uso di Sottomano, in breve:",
     "free_one": "Sottomano è gratis fino a {{count}} documento o tessera",
     "free_other": "Sottomano è gratis fino a {{count}} documenti e tessere",
     "oneTime": "Lo sblocco è un acquisto unico, senza abbonamento",
     "yours": "I tuoi documenti restano sul tuo telefono e sono tuoi",
-    "backup": "Fai un backup per non perderli se cambi telefono"
+    "backup": "Fai un backup per non perderli se cambi telefono",
+    "fullTerms": "Leggi i termini completi"
   },
   "limit": {
     "later": "Più tardi",
@@ -1665,8 +1665,7 @@
   "appActions": {
     "shareText": "Ti consiglio Sottomano: i documenti di casa, le tessere e le scadenze sempre a portata di mano, sul telefono e anche senza internet.",
     "rateTitle": "Valuta Sottomano",
-    "rateMessage": "Potrai lasciare una valutazione quando Sottomano sarà sull'App Store.",
-    "rateMessage_android": "Potrai lasciare una valutazione quando Sottomano sarà su Google Play.",
+    "rateMessage": "La valutazione non è disponibile in questo momento. Grazie del pensiero!",
     "lockUnavailableTitle": "Blocco non disponibile",
     "lockUnavailableMessage": "Per bloccare Sottomano serve un codice sull'iPhone. Impostalo in Impostazioni › Face ID e codice, poi riprova.",
     "lockUnavailableMessage_android": "Per bloccare Sottomano serve un blocco schermo sul telefono (PIN, sequenza o password). Impostalo nelle Impostazioni del telefono, poi riprova."

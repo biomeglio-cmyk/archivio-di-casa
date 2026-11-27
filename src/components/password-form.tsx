@@ -107,6 +107,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
   const [icon, setIcon] = useState<string | null>(info?.preview.icon ?? null);
   const [image, setImage] = useState<ImageChange>({ kind: 'keep' });
   const [saving, setSaving] = useState(false);
+  const [createdId, setCreatedId] = useState<number | null>(null); // see save()
   const [wheelDragging, setWheelDragging] = useState(false); // a finger on the color wheel: no scroll
   // Android: back asks before throwing away what was typed or chosen (no change on iOS). The saved
   // password shown after authenticating is not a change.
@@ -227,6 +228,9 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
   async function save() {
     if (!canSave) return;
     setSaving(true);
+    // A new entry already created by an earlier attempt that failed later (the preview image or
+    // the Keychain): this attempt updates it instead of creating a second one
+    const knownId = existing?.id ?? createdId;
     try {
       const input: DocumentInput = {
         title,
@@ -241,11 +245,15 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
         coverMode: existing?.coverMode ?? null,
         coverColor: existing?.coverColor ?? null,
       };
-      const id = existing ? existing.id : await insertDocument(db, input);
-      // Ids are reused and Keychain items outlive the app (uninstall, restore): a NEW entry with an
-      // empty field must not show an old password stored under its id
-      if (!existing) await deletePassword(id);
-      if (existing) await updateDocument(db, id, input);
+      const id = knownId ?? (await insertDocument(db, input));
+      if (knownId === null) {
+        setCreatedId(id);
+        // Ids are reused and Keychain items outlive the app (uninstall, restore): a NEW entry with
+        // an empty field must not show an old password stored under its id
+        await deletePassword(id);
+      } else {
+        await updateDocument(db, id, input);
+      }
       await savePasswordFields(db, id, {
         type,
         customType: type === 'other' ? customType : null,

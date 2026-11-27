@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { Platform } from 'react-native';
 
@@ -8,6 +7,7 @@ import { useDbQuery } from '@/hooks/use-db-query';
 import { useI18n } from '@/i18n';
 import { useFreeLimit, whenBelowLimit } from '@/settings/free-limit';
 import { useTheme } from '@/hooks/use-theme';
+import { pushOnce } from '@/utils/push-once';
 
 const ADD_ICON_ANDROID = {
   type: 'imageSource' as const,
@@ -78,7 +78,7 @@ export default function TabsLayout() {
         name="add"
         disabled
         accessibilityLabel={reached ? t('navigation.addLocked') : t('navigation.addDocument')}
-        listeners={{ tabPress: () => whenBelowLimit(() => router.push('/add-document')) }}
+        listeners={{ tabPress: () => whenBelowLimit(() => pushOnce('/add-document')) }}
         // Android: the same blue circle as on iOS, in its own colors. `md` would win over `src`
         // there, and renderingMode is iOS-only: the native icon with tinting "original" does it.
         {...(Platform.OS === 'android' && !reached && { unstable_nativeProps: { android: { icon: ADD_ICON_ANDROID } } })}>

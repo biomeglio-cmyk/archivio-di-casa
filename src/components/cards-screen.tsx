@@ -34,6 +34,7 @@ import { categoryTint } from '@/utils/colors';
 import { whenBelowLimit } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useAndroidBack } from '@/hooks/use-android-back';
+import { pushOnce } from '@/utils/push-once';
 
 const detailHref = (id: number) => ({ pathname: '/(tabs)/(archive)/document/[id]', params: { id: String(id) } }) as const;
 
@@ -310,7 +311,7 @@ function CardCode({ card, tint, onTint, onClose }: { card: DocumentListItem; tin
           <Text style={[styles.pillText, { color: onTint }]}>{t('common.close')}</Text>
         </Pressable>
         <Pressable
-          onPress={() => router.push(detailHref(card.id))}
+          onPress={() => pushOnce(detailHref(card.id))}
           accessibilityRole="button"
           hitSlop={4}
           style={({ pressed }) => [styles.pill, { backgroundColor: tint }, pressed && styles.pressed]}>

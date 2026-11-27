@@ -54,6 +54,7 @@ import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { useFormat } from '@/i18n/use-format';
 import { pdfNote, pdfSummary } from '@/pdf/pdf-labels';
+import { pushOnce } from '@/utils/push-once';
 
 const PAPER_TEXT = '#6A6D80'; // grey text on the white page of the preview (5:1)
 const PIN_BACKGROUND = (p: Palette) => PIN_TINT(p);
@@ -154,7 +155,7 @@ function DocumentScreen({
   const days = document.expiresAt ? daysUntil(document.expiresAt) : null;
   const reminderOn = document.expiresAt !== null && document.reminderDays !== -1;
   const params = { id: String(document.id) };
-  const go = (href: Href) => router.push(href);
+  const go = (href: Href) => pushOnce(href); // Invia, Scadenza, Cancella…: once per double tap
 
   function toggleReminder(on: boolean) {
     if (!document.expiresAt) {
@@ -417,7 +418,7 @@ function DocumentScreen({
                 symbol="clock.arrow.circlepath"
                 label={t('documentDetail.versionUntil', { date: fmt.date(toISODate(new Date(version.archivedAt))) })}
                 value={version.expiresAt ? t('documentDetail.versionExpired', { date: fmt.date(version.expiresAt) }) : undefined}
-                onPress={() => router.push({ pathname: '/document-version/[id]', params: { id: String(version.id) } })}
+                onPress={() => pushOnce({ pathname: '/document-version/[id]', params: { id: String(version.id) } })}
               />
             ))}
           </Group>

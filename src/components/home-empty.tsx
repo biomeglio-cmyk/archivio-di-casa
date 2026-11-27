@@ -17,6 +17,7 @@ import { encodePendingFiles } from '@/storage/pending-files';
 import { whenBelowLimit } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { t, useI18n } from '@/i18n';
+import { pushOnce } from '@/utils/push-once';
 
 // "Carica un PDF": the file picker, then Nuovo documento with the PDF attached
 async function loadPdf() {
@@ -62,7 +63,7 @@ export function HomeEmpty({ categories }: { categories: CategoryWithCount[] }) {
           {t('homeEmpty.title')}
         </Text>
         <Text style={styles.text}>{t('homeEmpty.text')}</Text>
-        <PrimaryButton label={t('homeEmpty.snap')} symbol="camera" onPress={() => whenBelowLimit(() => router.push('/add-document'))} style={styles.button} />
+        <PrimaryButton label={t('homeEmpty.snap')} symbol="camera" onPress={() => whenBelowLimit(() => pushOnce('/add-document'))} style={styles.button} />
         <Pressable onPress={() => whenBelowLimit(loadPdf)} accessibilityRole="button" style={({ pressed }) => [styles.pdf, iconRow.rowCentered, pressed && styles.pressed]}>
           <Icon name="doc" tintColor={theme.accent} size={18} />
           <Text style={[styles.pdfText, iconRow.large && styles.pdfTextLarge]}>{t('homeEmpty.pdf')}</Text>
@@ -79,14 +80,14 @@ export function HomeEmpty({ categories }: { categories: CategoryWithCount[] }) {
         keyFor={(category) => category.id}
         renderTile={(category, size) => (
           <Pressable
-            onPress={() => router.push({ pathname: '/category/[id]', params: { id: String(category.id) } })}
+            onPress={() => pushOnce({ pathname: '/category/[id]', params: { id: String(category.id) } })}
             accessibilityRole="button"
             accessibilityLabel={t('homeEmpty.emptyAccessibility', { name: category.name })}
             style={({ pressed }) => [{ ...size, minHeight: CATEGORY_TILE_HEIGHT }, pressed && styles.pressed]}>
             <CategoryTile category={category} documentCount={0} emptyLabel={t('homeEmpty.empty')} />
           </Pressable>
         )}
-        add={{ label: t('homeEmpty.newCategory'), onPress: () => router.push('/category-form') }}
+        add={{ label: t('homeEmpty.newCategory'), onPress: () => pushOnce('/category-form') }}
       />
     </>
   );

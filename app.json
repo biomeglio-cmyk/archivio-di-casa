@@ -127,7 +127,8 @@
         }
       ],
       "./plugins/with-no-data-transfer.js",
-      "expo-image"
+      "expo-image",
+      "expo-iap"
     ],
     "experiments": {
       "typedRoutes": true,

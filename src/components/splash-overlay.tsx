@@ -1,7 +1,8 @@
 import NativeMaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
+import { isRunningInExpoGo } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native';
 import Animated, {
   Easing,
@@ -22,8 +23,12 @@ import { FONTS } from '@/constants/typography';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
-// The opening animation, right after the native splash (same color), on top of Home. 4.5 s:
-//   0.00–0.35  the gradient fades in; an aurora of 3 soft color blobs drifts over it the whole time
+// The opening animation, right after the native splash, on top of Home. Its first frame is the
+// native splash itself (app.json: #4A5CF0, logo-glyph.png 120 pt wide in the middle of the screen),
+// so the hand-off can't be seen. The clock starts only once the native splash is really gone
+// (startWhenSplashGone). 4.5 s from then:
+//   0.00–0.35  the gradient fades in over the splash color and the still splash glyph fades out; an
+//              aurora of 3 soft color blobs drifts over it the whole time
 //   0.75       the hand springs in from the left (overshoot)
 //   1.00–1.32  the document falls from above, tilted, and lands in the hand with a bounce;
 //              the hand dips on the impact and recovers; small sparkles burst out (~400 ms)
@@ -33,7 +38,7 @@ import { useI18n } from '@/i18n';
 //   4.00–4.50  a slight scale-up and fade onto Home
 // Everything runs on the UI thread (Reanimated). A tap anywhere skips to Home. Riduci movimento:
 // only fade in, hold, fade out, same length. The app keeps starting underneath (database,
-// notifications, Home): nothing waits for this screen.
+// notifications, Home): nothing waits for this screen. It plays once per launch.
 const TOTAL_MS = 4500;
 const EXIT_AT = 4000;
 const SKIP_MS = 250;
@@ -47,6 +52,42 @@ const LETTER_STEP = 50;
 const SHINE_AT = 2150;
 const TAGLINE_AT = 2050;
 const FLOAT_AT = 1900;
+
+// The native splash (app.json, expo-splash-screen): its color and the width of its glyph, in pt
+// (iOS: the storyboard image; Android: the image in the middle of the splash icon, 1 dp = 1 pt)
+const SPLASH_COLOR = '#4A5CF0';
+const SPLASH_GLYPH_WIDTH = 120;
+const SPLASH_GLYPH_LINES = '#8B6CF0'; // the document lines of logo-glyph.png (docs/brand/make-icons.js)
+const SPLASH_GLYPH_FADE_MS = 300;
+// Android: the native splash fades out over the app once hidden (expo-splash-screen's exit
+// animation, 400 ms by default; set shorter in configureNativeSplash). The clock waits for it.
+const ANDROID_SPLASH_FADE_MS = 200;
+const EXPO_GO_SPLASH_FADE_MS = 400; // Expo Go: setOptions can't be used there
+
+// Once per launch (a remount, e.g. after "Riprova" on the database error, doesn't play it again)
+let played = false;
+
+// At startup, before anything is drawn (src/app/_layout.tsx): a short exit fade of the native
+// splash on Android. The first frame of this screen matches it, so the fade only hides the swap.
+export function configureNativeSplash() {
+  if (Platform.OS === 'android' && !isRunningInExpoGo()) {
+    SplashScreen.setOptions({ duration: ANDROID_SPLASH_FADE_MS });
+  }
+}
+
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+// Hides the native splash (this screen is laid out and looks the same) and resolves once it is
+// really off the screen: hide() only lets Android draw the app; the frame with this screen comes
+// next, then the splash fades away over it (Android 12+ and the compat splash of older versions
+// alike). iOS removes it at once.
+async function startWhenSplashGone(): Promise<void> {
+  SplashScreen.hide();
+  await nextFrame();
+  await nextFrame();
+  if (Platform.OS === 'android') await wait(isRunningInExpoGo() ? EXPO_GO_SPLASH_FADE_MS : ANDROID_SPLASH_FADE_MS);
+}
 
 const NAME = 'Sottomano'; // i18n-ignore: brand
 const LETTERS = NAME.split('');
@@ -66,14 +107,21 @@ export function SplashOverlay() {
   const { t } = useI18n();
   const reduceMotion = useReduceMotion();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => !played);
   const [shown, setShown] = useState(false);
   const [skipped, setSkipped] = useState(false);
+  const laidOut = useRef(false);
+
+  // Already played in this launch: only make sure the native splash is gone
+  useEffect(() => {
+    if (!visible && !shown) SplashScreen.hide();
+  }, [visible, shown]);
 
   // About 40% of the screen width (a little less on an iPad)
   const mark = Math.round(Math.min(Math.max(screenWidth * 0.4, 140), 260));
   const markHeight = (mark * VIEW_BOX.height) / VIEW_BOX.width;
 
+  const splashGlyph = useSharedValue(1);
   const background = useSharedValue(0);
   const content = useSharedValue(reduceMotion ? 0 : 1);
   const handIn = useSharedValue(0);
@@ -94,6 +142,7 @@ export function SplashOverlay() {
     if (!shown) return;
     const fade = { duration: 350, easing: Easing.out(Easing.quad) };
     background.set(withTiming(1, fade));
+    splashGlyph.set(withTiming(0, { duration: SPLASH_GLYPH_FADE_MS, easing: Easing.out(Easing.quad) }));
     exit.set(withDelay(EXIT_AT, withTiming(1, { duration: TOTAL_MS - EXIT_AT, easing: Easing.inOut(Easing.quad) })));
     if (reduceMotion) {
       // Fades only: everything already in place
@@ -141,7 +190,7 @@ export function SplashOverlay() {
     }
     const timer = setTimeout(() => setVisible(false), TOTAL_MS);
     return () => clearTimeout(timer);
-  }, [shown, reduceMotion, background, content, handIn, drop, tilt, dip, burst, shine, tagline, float, exit]);
+  }, [shown, reduceMotion, splashGlyph, background, content, handIn, drop, tilt, dip, burst, shine, tagline, float, exit]);
 
   // A tap: a quick fade, then Home
   useEffect(() => {
@@ -156,6 +205,10 @@ export function SplashOverlay() {
     transform: [{ scale: reduceMotion ? 1 : 1 + 0.06 * exit.get() }],
   }));
   const backgroundStyle = useAnimatedStyle(() => ({ opacity: background.get() }));
+  const splashGlyphStyle = useAnimatedStyle(() => ({
+    opacity: splashGlyph.get(),
+    transform: [{ scale: reduceMotion ? 1 : 0.92 + 0.08 * splashGlyph.get() }],
+  }));
   const contentStyle = useAnimatedStyle(() => ({ opacity: content.get() }));
   const floatStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -2.5 * float.get() }] }));
   const handStyle = useAnimatedStyle(() => ({
@@ -194,18 +247,15 @@ export function SplashOverlay() {
       pointerEvents={skipped ? 'none' : 'auto'}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
-      {/* The native splash color underneath: no flash of Home while the gradient fades in */}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.gradient[0] }]} />
+      {/* The native splash color underneath (the same in the dark theme): no flash of Home while
+          the gradient fades in */}
+      <View style={[StyleSheet.absoluteFill, styles.splashColor]} />
       <Animated.View style={[StyleSheet.absoluteFill, styles.clip, backgroundStyle]}>
         <LinearGradient
           colors={theme.gradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
-          onLayout={() => {
-            // Hide the native splash only when this screen is ready: no flash
-            SplashScreen.hideAsync().finally(() => setShown(true));
-          }}
         />
         {/* The aurora: soft color blobs that drift and breathe, blending together */}
         {AURORA.map((blob, index) => (
@@ -219,6 +269,31 @@ export function SplashOverlay() {
             still={reduceMotion}
           />
         ))}
+      </Animated.View>
+
+      {/* The glyph of the native splash, still, same size and place (the middle of the screen):
+          the first frame is the splash itself. Drawn as vectors, so it is there in the first frame
+          (an image could still be loading). It fades out while the gradient comes in. */}
+      <Animated.View
+        style={[StyleSheet.absoluteFill, styles.splashGlyph, splashGlyphStyle]}
+        pointerEvents="none"
+        onLayout={() => {
+          // Laid out: hide the native splash, then start the clock once it is really gone
+          if (laidOut.current) return;
+          laidOut.current = true;
+          played = true;
+          void startWhenSplashGone().then(() => setShown(true));
+        }}>
+        <View>
+          <HandShape width={SPLASH_GLYPH_WIDTH} height={(SPLASH_GLYPH_WIDTH * VIEW_BOX.height) / VIEW_BOX.width} />
+          <View style={StyleSheet.absoluteFill}>
+            <DocumentShape
+              width={SPLASH_GLYPH_WIDTH}
+              height={(SPLASH_GLYPH_WIDTH * VIEW_BOX.height) / VIEW_BOX.width}
+              lineColor={SPLASH_GLYPH_LINES}
+            />
+          </View>
+        </View>
       </Animated.View>
 
       <Pressable style={styles.center} onPress={() => setSkipped(true)}>
@@ -510,6 +585,13 @@ function DocumentShape({ width, height, lineColor }: { width: number; height: nu
 const styles = StyleSheet.create({
   overlay: {
     zIndex: 1000,
+  },
+  splashColor: {
+    backgroundColor: SPLASH_COLOR,
+  },
+  splashGlyph: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   clip: {
     overflow: 'hidden',

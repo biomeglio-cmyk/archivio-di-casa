@@ -421,6 +421,12 @@ Fixed on `feature/android` on 2026-11-25, with one commit per step. Everything A
     - Greek uses the system font on Android. ⚠️ Native header titles still mix fonts in Greek.
     - TalkBack modality: react-native-screens already hides the screens under a transparent modal.
     - Accepted as is: the formSheet has no grabber, and the photo order follows the picker.
+19. ✅ **Launch animation hand-off (seen on a Samsung, production build 4).**
+    - Cause: `hide()` only lets Android draw the app; the native splash then fades out over it (400 ms), and the animation clock had already started.
+    - Now: the native splash stays until the animation's first frame is laid out. That frame is the splash itself: #4A5CF0 and the glyph, 120 pt wide, in the middle of the screen, drawn as vectors. The clock starts after hide, 2 frames and the splash fade (200 ms, `SplashScreen.setOptions`; 400 ms in Expo Go), so the whole 4.5 s sequence is seen. It plays once per launch.
+20. ✅ **Bottom of screens without a tab bar.**
+    - Bottom padding from `useBottomInset` (the measured inset, or the one at launch, which a modal can lose).
+    - `AndroidNavBarBackdrop`: a band in the page color behind the transparent navigation bar, so the buttons are never drawn straight over scrolling content. The limit panel keeps its own color there.
 
 Also still open:
 - PBKDF2 speed on mid-range phones. The iteration count stays at 210,000.

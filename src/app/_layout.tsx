@@ -25,7 +25,7 @@ import { DialogHost, ScreenDialogs } from '@/components/dialog-host';
 import { ICON_FONTS } from '@/components/icon';
 import { ToastHost } from '@/components/toast';
 import { onAppCommit } from '@/dev/render-warning';
-import { SplashOverlay } from '@/components/splash-overlay';
+import { configureNativeSplash, SplashOverlay } from '@/components/splash-overlay';
 import { PdfPreviews } from '@/pdf/pdf-previews';
 import { PdfRendererHost } from '@/pdf/pdf-renderer';
 import { FONTS } from '@/constants/typography';
@@ -54,7 +54,10 @@ function navigationTheme(p: Palette) {
 // The root Stack starts on the tabs; sheets and modals are pushed on top of them
 export const unstable_settings = { anchor: '(tabs)' };
 
+// The native splash stays until the opening animation has drawn its first frame, which looks the
+// same (SplashOverlay hides it)
 SplashScreen.preventAutoHideAsync();
+configureNativeSplash();
 
 
 // Root Stack: it holds the tab bar and the screens that slide up above the tabs.

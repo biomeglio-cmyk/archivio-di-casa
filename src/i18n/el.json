@@ -1457,7 +1457,7 @@
       "onboarding": "Επανάληψη καλωσορίσματος",
       "onboardingSubtitle": "Μόνο για δοκιμές: οι σελίδες καλωσορίσματος 1–4",
       "simulatePurchase": "Προσομοίωση αγοράς",
-      "simulatePurchaseSubtitle": "Δοκιμή αγοράς και επαναφοράς χωρίς πληρωμή"
+      "simulatePurchaseSubtitle": "Χωρίς πραγματική χρέωση"
     },
     "version": "Sottomano · έκδοση {{version}}",
     "theme": {

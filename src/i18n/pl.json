@@ -1589,7 +1589,7 @@
       "onboarding": "Pokaż powitanie ponownie",
       "onboardingSubtitle": "Tylko do testów: strony powitania 1–4",
       "simulatePurchase": "Symuluj zakup",
-      "simulatePurchaseSubtitle": "Wypróbuj zakup i przywracanie bez płacenia"
+      "simulatePurchaseSubtitle": "Bez realnej opłaty"
     },
     "version": "Sottomano · wersja {{version}}",
     "theme": {

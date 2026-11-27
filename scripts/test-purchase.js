@@ -108,16 +108,61 @@ test('price: loaded, failed with no price, kept on a later failure', () => {
   assert.deepStrictEqual([s.price, s.priceFailed], ['$0.99', false]);
 });
 
-test('entitlement: the store corrects the cache when it answers; offline the cache stands', () => {
-  assert.strictEqual(logic.decideEntitlement(true, null), true, 'offline: still unlocked');
-  assert.strictEqual(logic.decideEntitlement(false, null), false);
-  assert.strictEqual(logic.decideEntitlement(true, false), false, 'refunded or revoked');
-  assert.strictEqual(logic.decideEntitlement(false, true), true, 'restored on a new phone');
+test('entitlement: owned unlocks at once; "could not ask" changes nothing', () => {
+  const H = 60 * 60 * 1000, T0 = 1_700_000_000_000;
+  const none = logic.NO_ENTITLEMENT, paid = { entitled: true, firstMissAt: null };
+  assert.deepStrictEqual(logic.decideEntitlement(none, true, T0), paid, 'new phone / restore: unlocked at once');
+  assert.deepStrictEqual(logic.decideEntitlement(paid, null, T0), paid, 'offline: still unlocked');
+  assert.deepStrictEqual(logic.decideEntitlement(none, null, T0), none);
+  assert.deepStrictEqual(logic.decideEntitlement(none, false, T0), none, 'never bought stays free');
+  const missed = { entitled: true, firstMissAt: T0 };
+  assert.deepStrictEqual(logic.decideEntitlement(missed, null, T0 + 48 * H), missed, 'no answer keeps the first miss');
+  assert.deepStrictEqual(logic.decideEntitlement(missed, true, T0 + H), paid, 'a positive answer clears the miss');
+});
+
+test('entitlement: revoked only after two "not owned" answers 24 hours apart', () => {
+  const H = 60 * 60 * 1000, T0 = 1_700_000_000_000;
+  let e = { entitled: true, firstMissAt: null };
+  e = logic.decideEntitlement(e, false, T0);
+  assert.deepStrictEqual(e, { entitled: true, firstMissAt: T0 }, 'first miss: still unlocked, time kept');
+  e = logic.decideEntitlement(e, false, T0 + 1 * H);
+  assert.deepStrictEqual(e, { entitled: true, firstMissAt: T0 }, 'second miss within 24 h: still unlocked, first time kept');
+  e = logic.decideEntitlement(e, false, T0 + 23 * H + 59 * 60 * 1000);
+  assert.strictEqual(e.entitled, true, 'just under 24 h');
+  e = logic.decideEntitlement(e, false, T0 + 24 * H);
+  assert.deepStrictEqual(e, logic.NO_ENTITLEMENT, '24 h after the first miss: revoked');
+  // A positive answer in between starts over
+  let f = logic.decideEntitlement({ entitled: true, firstMissAt: null }, false, T0);
+  f = logic.decideEntitlement(f, true, T0 + 12 * H);
+  f = logic.decideEntitlement(f, false, T0 + 30 * H);
+  assert.deepStrictEqual(f, { entitled: true, firstMissAt: T0 + 30 * H }, 'after a positive answer the count starts again');
+  // A clock set back never revokes: the miss restarts from now
+  const g = logic.decideEntitlement({ entitled: true, firstMissAt: T0 }, false, T0 - 10 * H);
+  assert.deepStrictEqual(g, { entitled: true, firstMissAt: T0 - 10 * H });
+});
+
+test('restore with "not owned" says so but keeps a cached unlock', () => {
+  const s = run([{ type: 'purchased' }, { type: 'restore' }, { type: 'restoreDone', owned: false }]);
+  assert.deepStrictEqual([s.status, s.restoreResult], ['unlocked', 'none']);
+});
+
+test('ownsUnlock: only the unlock, and only paid', () => {
   const P = logic.UNLOCK_PRODUCT_ID;
   assert.strictEqual(logic.ownsUnlock([{ productId: P, purchaseState: 'purchased' }]), true);
   assert.strictEqual(logic.ownsUnlock([{ productId: P, purchaseState: 'pending' }]), false, 'pending is not paid yet');
   assert.strictEqual(logic.ownsUnlock([{ productId: 'other', purchaseState: 'purchased' }]), false);
   assert.strictEqual(logic.ownsUnlock([]), false);
+});
+
+test('simulated store: counts only in test builds, and replaces the real one there', () => {
+  const e = (debugTools, simulating, simulatedOwned, realEntitled) =>
+    logic.effectiveEntitlement({ debugTools, simulating, simulatedOwned, realEntitled });
+  assert.strictEqual(e(true, true, true, false), true, 'test build, simulated purchase');
+  assert.strictEqual(e(true, true, false, true), false, 'while simulating, the real unlock is set aside');
+  assert.strictEqual(e(true, false, true, false), false, 'switch off: the real store counts');
+  assert.strictEqual(e(true, false, false, true), true);
+  assert.strictEqual(e(false, true, true, false), false, 'production: a simulated purchase never unlocks');
+  assert.strictEqual(e(false, true, false, true), true, 'production: the paid unlock always counts');
 });
 
 console.log(results.join('\n'));

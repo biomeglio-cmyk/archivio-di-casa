@@ -1457,7 +1457,7 @@
       "onboarding": "Visa välkomstsidorna igen",
       "onboardingSubtitle": "Bara för test: välkomstsidorna 1–4",
       "simulatePurchase": "Simulera köp",
-      "simulatePurchaseSubtitle": "Testa köp och återställning utan att betala"
+      "simulatePurchaseSubtitle": "Ingen riktig betalning"
     },
     "version": "Sottomano · version {{version}}",
     "theme": {

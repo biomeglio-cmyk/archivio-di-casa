@@ -1589,7 +1589,7 @@
       "onboarding": "Показати привітання знову",
       "onboardingSubtitle": "Лише для тестування: сторінки привітання 1–4",
       "simulatePurchase": "Імітувати покупку",
-      "simulatePurchaseSubtitle": "Перевірити покупку й відновлення без оплати"
+      "simulatePurchaseSubtitle": "Без справжньої оплати"
     },
     "version": "Sottomano · версія {{version}}",
     "theme": {

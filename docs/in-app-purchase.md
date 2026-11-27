@@ -39,9 +39,17 @@ one-time purchase removes the limit forever. It is not a subscription and it is 
     Impostazioni) calls `restorePurchases()` and then runs the same check.
   - **Entitlement cache**: SecureStore key `purchase.unlock_full`, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`.
     The app stays unlocked offline.
-    - When the store answers and no longer lists the purchase (refund, revocation), the unlock is
-      removed.
-    - When the store can't be asked, the cache stands.
+    - **Owned**: unlocked at once, always.
+    - **Not owned** (refund, revocation, or a store that answers empty for a moment: another Google
+      account active in Play, Play Store data cleared, store not signed in): one answer never
+      removes a paid unlock. The time of the first "not owned" answer is kept next to it
+      (`purchase.unlock_full.firstMissAt`, same SecureStore class). The unlock is removed only by a
+      second "not owned" answer **24 hours or more** after the first one. Any "owned" answer in
+      between clears that time.
+    - **The store can't be asked** (offline, error): nothing changes.
+    - The rule is the same for the launch check, the foreground check and "Ripristina acquisto".
+      A restore answered "not owned" says "Non c'è nessun acquisto da ripristinare", and a cached
+      unlock stays until the rule removes it.
   - **Never locked out**: over the limit, only **adding** is blocked. Everything already saved can
     still be viewed, sent, backed up, restored and deleted.
 - **Backup and new phone**: the entitlement is **not** in the `.sottomano` backup. The backup
@@ -59,11 +67,19 @@ one-time purchase removes the limit forever. It is not a subscription and it is 
 To open the hidden panel, go to Impostazioni › Informazioni and tap the version 5 times.
 
 - **Anteprima limite**: shows the "limit reached" states, whatever the count.
-- **Simula acquisto**: shown only where there is no store, i.e. Expo Go.
-  - It plays the store's part: the limit is enforced, and "Sblocca" buys after about a second at a
-    fake price of 0,99 €.
-  - "Ripristina acquisto" finds what was "bought".
-  - Turning it off removes the simulated purchase.
+- **Simula acquisto**: in every build with the test tools (Expo Go, development and preview
+  builds), also where the real store exists. A sideloaded preview APK can't load or buy the
+  product, so without it testers would be stuck at 7 elements.
+  - While it is on, a simulated store **replaces** the real one: the limit is enforced, and
+    "Sblocca" buys after about a second at a fake price of 0,99 €. "Ripristina acquisto" finds
+    what was "bought".
+  - The simulated purchase is kept apart (`debug.simulatedOwned` in the app's key-value store).
+    The real cached entitlement is not touched, and a real purchase that arrives meanwhile is
+    still saved.
+  - Turning it off removes the simulated purchase, brings back the real store, and asks it again
+    what is owned.
+  - **Production builds** (`EXPO_PUBLIC_DEBUG_TOOLS=0`): the switch isn't there, the flags are
+    never read, and a simulated purchase can't unlock anything (`effectiveEntitlement`, tested).
 
 ## Creating the product
 
@@ -144,8 +160,12 @@ through the internal testing track, with the same package and a version code tha
 9. **Offline**: once unlocked, turn on airplane mode and relaunch. The app is still unlocked.
 10. **Refund / revocation**:
     - Android: refund the test order in Play Console › Order management and choose to remove the
-      entitlement. At the next launch (or on coming back after an hour) the app is free again, and
-      every saved document is still there.
+      entitlement. The first check after it (launch, or coming back after an hour) still leaves the
+      app unlocked. A check **24 hours or more** later makes it free again, and every saved
+      document is still there.
+    - One empty answer must not lock: on an unlocked phone, switch the active account in the Play
+      Store to one that never bought, then relaunch. The app stays unlocked. Switch back within a
+      day and relaunch: the waiting time is cleared.
     - iOS: a sandbox refund isn't always possible; StoreKit Testing in Xcode can revoke. Check the
       same behaviour where you can.
 11. **Backup**: make a `.sottomano` backup on an unlocked phone and restore it on another phone or

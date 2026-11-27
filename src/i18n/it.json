@@ -1457,7 +1457,7 @@
       "onboarding": "Rivedi il benvenuto",
       "onboardingSubtitle": "Solo per le prove: le pagine Benvenuto 1–4",
       "simulatePurchase": "Simula acquisto",
-      "simulatePurchaseSubtitle": "Prova acquisto e ripristino senza pagare"
+      "simulatePurchaseSubtitle": "Senza addebito vero"
     },
     "version": "Sottomano · versione {{version}}",
     "theme": {

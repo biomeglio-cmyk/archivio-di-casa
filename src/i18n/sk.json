@@ -1523,7 +1523,7 @@
       "onboarding": "Znova prehrať uvítanie",
       "onboardingSubtitle": "Len na testovanie: uvítacie strany 1–4",
       "simulatePurchase": "Simulovať nákup",
-      "simulatePurchaseSubtitle": "Vyskúšať nákup a obnovenie bez platenia"
+      "simulatePurchaseSubtitle": "Bez skutočnej platby"
     },
     "version": "Sottomano · verzia {{version}}",
     "theme": {

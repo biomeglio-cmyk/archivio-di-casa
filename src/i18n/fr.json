@@ -1457,7 +1457,7 @@
       "onboarding": "Revoir l’accueil",
       "onboardingSubtitle": "Pour les tests uniquement : les pages de bienvenue 1–4",
       "simulatePurchase": "Simuler l’achat",
-      "simulatePurchaseSubtitle": "Tester l’achat et la restauration sans payer"
+      "simulatePurchaseSubtitle": "Sans vrai paiement"
     },
     "version": "Sottomano · version {{version}}",
     "theme": {

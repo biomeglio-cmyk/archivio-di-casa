@@ -1457,7 +1457,7 @@
       "onboarding": "Karşılamayı yeniden oynat",
       "onboardingSubtitle": "Yalnızca test için: Karşılama sayfaları 1–4",
       "simulatePurchase": "Satın almayı taklit et",
-      "simulatePurchaseSubtitle": "Ödeme yapmadan satın alma ve geri yüklemeyi dene"
+      "simulatePurchaseSubtitle": "Gerçek ödeme yok"
     },
     "version": "Sottomano · sürüm {{version}}",
     "theme": {

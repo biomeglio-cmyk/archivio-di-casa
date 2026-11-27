@@ -124,11 +124,39 @@ export function purchaseReducer(state: PurchaseState, event: PurchaseEvent): Pur
 
 // ---- The entitlement ----
 
-// What the app believes: the cached entitlement, corrected by the store when it answered.
-// `ownedByStore`: true / false when the store answered, null when it couldn't be asked (offline,
-// no store): then the cache stands, so the app keeps working offline.
-export function decideEntitlement(cached: boolean, ownedByStore: boolean | null): boolean {
-  return ownedByStore === null ? cached : ownedByStore;
+// A paid unlock is never removed on one "not owned" answer: a store can answer empty for a moment
+// (another Google account active in Play, Play Store data cleared, store not signed in). It is
+// removed only after two consecutive "not owned" answers at least this far apart.
+export const REVOKE_AFTER_MS = 24 * 60 * 60 * 1000;
+
+// The cached entitlement and when the store first answered "not owned" since the last "owned"
+export type Entitlement = { entitled: boolean; firstMissAt: number | null };
+
+export const NO_ENTITLEMENT: Entitlement = { entitled: false, firstMissAt: null };
+
+// The entitlement after an answer of the store (launch, foreground, "Ripristina acquisto"):
+// - owned: unlocked at once, any earlier "not owned" forgotten
+// - not owned: a cached unlock stays until a second "not owned" comes 24 hours or more after the
+//   first one; nothing cached stays nothing
+// - null (the store could not be asked: offline, no store): nothing changes
+export function decideEntitlement(current: Entitlement, ownedByStore: boolean | null, now: number): Entitlement {
+  if (ownedByStore === null) return current;
+  if (ownedByStore) return { entitled: true, firstMissAt: null };
+  if (!current.entitled) return NO_ENTITLEMENT;
+  if (current.firstMissAt === null || current.firstMissAt > now) return { entitled: true, firstMissAt: now };
+  if (now - current.firstMissAt >= REVOKE_AFTER_MS) return NO_ENTITLEMENT;
+  return current;
+}
+
+// What the screens show. The simulated store ("Simula acquisto") counts only in test builds
+// (debugTools): in a production build a simulated purchase can't unlock anything.
+export function effectiveEntitlement(input: {
+  debugTools: boolean;
+  simulating: boolean;
+  simulatedOwned: boolean;
+  realEntitled: boolean;
+}): boolean {
+  return input.debugTools && input.simulating ? input.simulatedOwned : input.realEntitled;
 }
 
 // One of the purchases the store lists is the unlock, and it is paid (a pending one is not yet)
@@ -142,7 +170,7 @@ export type LimitInput = {
   used: number; // documents and cards (the Cestino does not count)
   limit: number;
   unlocked: boolean;
-  enforced: boolean; // the store exists in this build (development, preview, store builds)
+  enforced: boolean; // a store in this build (development, preview, store builds) or the simulated one
   preview: boolean; // the test switch "Anteprima limite" (test builds and Expo Go)
 };
 

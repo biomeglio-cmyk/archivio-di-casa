@@ -1457,7 +1457,7 @@
       "onboarding": "Üdvözlés újra",
       "onboardingSubtitle": "Csak teszteléshez: az üdvözlő oldalak 1–4",
       "simulatePurchase": "Vásárlás szimulálása",
-      "simulatePurchaseSubtitle": "Vásárlás és visszaállítás kipróbálása fizetés nélkül"
+      "simulatePurchaseSubtitle": "Valódi fizetés nélkül"
     },
     "version": "Sottomano · verzió: {{version}}",
     "theme": {

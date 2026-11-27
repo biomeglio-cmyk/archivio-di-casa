@@ -1523,7 +1523,7 @@
       "onboarding": "Revezi bun venitul",
       "onboardingSubtitle": "Doar pentru test: paginile de bun venit 1–4",
       "simulatePurchase": "Simulează achiziția",
-      "simulatePurchaseSubtitle": "Încearcă achiziția și restaurarea fără plată"
+      "simulatePurchaseSubtitle": "Fără plată reală"
     },
     "version": "Sottomano · versiunea {{version}}",
     "theme": {

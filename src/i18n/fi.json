@@ -1457,7 +1457,7 @@
       "onboarding": "Näytä tervetulosivut uudelleen",
       "onboardingSubtitle": "Vain testaukseen: tervetulosivut 1–4",
       "simulatePurchase": "Simuloi osto",
-      "simulatePurchaseSubtitle": "Kokeile ostoa ja palautusta maksamatta"
+      "simulatePurchaseSubtitle": "Ei oikeaa maksua"
     },
     "version": "Sottomano · versio {{version}}",
     "theme": {

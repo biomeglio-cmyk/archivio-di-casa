@@ -30,7 +30,7 @@ import { paletteName } from '@/constants/palettes';
 import { getPreferences, savePreferences, type Preferences } from '@/settings/preferences';
 import { setEmptyHomePreview, useEmptyHomePreview } from '@/settings/debug-previews';
 import { DEBUG_TOOLS } from '@/settings/debug-tools';
-import { getPurchaseState, isSimulating, restorePurchase, setSimulatePurchase, STORE_AVAILABLE, usePurchase } from '@/purchase/purchase-service';
+import { getPurchaseState, isSimulating, restorePurchase, setSimulatePurchase, usePurchase } from '@/purchase/purchase-service';
 import { setLimitPreview, useLimitPreview } from '@/settings/free-limit';
 import { chooseAction } from '@/utils/action-sheet';
 import { daysBefore } from '@/constants/deadline-options';
@@ -65,8 +65,9 @@ async function restoreAndTell(): Promise<void> {
   await restorePurchase();
   const { status, restoreResult, error } = getPurchaseState();
   if (status === 'restoring') return; // a second tap while the first is still asking
-  if (restoreResult === 'restored' || (status === 'unlocked' && !error)) Alert.alert(t('unlock.restored'));
-  else if (restoreResult === 'none') Alert.alert(t('unlock.restoreNone'));
+  // "Not owned" is said as such, also when a cached unlock stays (the 24-hour rule)
+  if (restoreResult === 'none') Alert.alert(t('unlock.restoreNone'));
+  else if (restoreResult === 'restored' || (status === 'unlocked' && !error)) Alert.alert(t('unlock.restored'));
   else if (error === 'network') Alert.alert(t('unlock.errorNetwork'));
   else if (error === 'unavailable' || status === 'unavailable') Alert.alert(t('unlock.unavailable'));
   else Alert.alert(t('unlock.errorOther'));
@@ -354,7 +355,7 @@ export default function SettingsScreen() {
         <SettingsRow symbol="lock" tint={TINTS(theme).info} label={t('settings.privacy')} onPress={() => open('/about')} />
         <SettingsRow symbol="doc.text" tint={TINTS(theme).info} label={t('settings.terms')} onPress={() => open('/terms')} />
         <SettingsRow symbol="star" tint={TINTS(theme).info} label={t('settings.rate')} onPress={rateApp} />
-        {showDebug && !STORE_AVAILABLE && (
+        {showDebug && (
           <SettingsRow
             symbol="ladybug"
             tint={TINTS(theme).info}

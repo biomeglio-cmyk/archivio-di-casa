@@ -1457,7 +1457,7 @@
       "onboarding": "Volver a ver la bienvenida",
       "onboardingSubtitle": "Solo para pruebas: las páginas de bienvenida 1–4",
       "simulatePurchase": "Simular compra",
-      "simulatePurchaseSubtitle": "Prueba la compra y la restauración sin pagar"
+      "simulatePurchaseSubtitle": "Sin cargo real"
     },
     "version": "Sottomano · versión {{version}}",
     "theme": {

@@ -1589,7 +1589,7 @@
       "onboarding": "Znova prikaži dobrodošlico",
       "onboardingSubtitle": "Samo za testiranje: strani dobrodošlice 1–4",
       "simulatePurchase": "Simuliraj nakup",
-      "simulatePurchaseSubtitle": "Preizkusi nakup in obnovitev brez plačila"
+      "simulatePurchaseSubtitle": "Brez pravega plačila"
     },
     "version": "Sottomano · različica {{version}}",
     "theme": {

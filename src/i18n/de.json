@@ -1466,7 +1466,7 @@
       "onboarding": "Willkommen erneut zeigen",
       "onboardingSubtitle": "Nur zum Testen: die Willkommensseiten 1–4",
       "simulatePurchase": "Kauf simulieren",
-      "simulatePurchaseSubtitle": "Kauf und Wiederherstellung ohne Bezahlen testen"
+      "simulatePurchaseSubtitle": "Ohne echte Zahlung"
     },
     "version": "Sottomano · Version {{version}}",
     "theme": {

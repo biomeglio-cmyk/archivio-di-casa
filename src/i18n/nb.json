@@ -1457,7 +1457,7 @@
       "onboarding": "Vis velkomsten på nytt",
       "onboardingSubtitle": "Bare for testing: velkomstsidene 1–4",
       "simulatePurchase": "Simuler kjøp",
-      "simulatePurchaseSubtitle": "Prøv kjøp og gjenoppretting uten å betale"
+      "simulatePurchaseSubtitle": "Ingen ekte betaling"
     },
     "version": "Sottomano · versjon {{version}}",
     "theme": {

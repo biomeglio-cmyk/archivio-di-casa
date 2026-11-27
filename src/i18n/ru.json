@@ -1523,7 +1523,7 @@
       "onboarding": "Показать приветствие снова",
       "onboardingSubtitle": "Только для тестов: страницы приветствия 1–4",
       "simulatePurchase": "Имитировать покупку",
-      "simulatePurchaseSubtitle": "Проверить покупку и восстановление без оплаты"
+      "simulatePurchaseSubtitle": "Без реальной оплаты"
     },
     "version": "Sottomano · версия {{version}}",
     "theme": {

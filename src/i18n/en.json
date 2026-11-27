@@ -1457,7 +1457,7 @@
       "onboarding": "Replay the welcome",
       "onboardingSubtitle": "For testing only: the Welcome pages 1–4",
       "simulatePurchase": "Simulate purchase",
-      "simulatePurchaseSubtitle": "Try purchase and restore without paying"
+      "simulatePurchaseSubtitle": "No real charge"
     },
     "version": "Sottomano · version {{version}}",
     "theme": {

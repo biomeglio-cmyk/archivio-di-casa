@@ -34,7 +34,6 @@ import { DATABASE_NAME, initDatabase } from '@/db/init';
 import { AppNotifications } from '@/notifications/app-notifications';
 import { startPurchases } from '@/purchase/purchase-service';
 import { useTheme } from '@/hooks/use-theme';
-import { topSheetDetent } from '@/hooks/use-bottom-inset';
 
 // Navigation theme with the app page color behind every screen (the active palette)
 function navigationTheme(p: Palette) {
@@ -168,8 +167,7 @@ function RootContent() {
               headerShown: false,
               sheetGrabberVisible: true,
               sheetCornerRadius: Radius.sheet,
-              // Android: the full detent stops under the status bar (iOS: full height, as before)
-              sheetAllowedDetents: [0.85, topSheetDetent()],
+              sheetAllowedDetents: [0.85, 1.0],
             }}
           />
           <Stack.Screen
@@ -179,7 +177,7 @@ function RootContent() {
               headerShown: false,
               sheetGrabberVisible: true,
               sheetCornerRadius: Radius.sheet,
-              sheetAllowedDetents: [0.75, topSheetDetent()],
+              sheetAllowedDetents: [0.75, 1.0],
             }}
           />
           <Stack.Screen

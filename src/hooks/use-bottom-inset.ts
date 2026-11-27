@@ -20,13 +20,3 @@ export function useTopInset(): number {
   if (Platform.OS !== 'android') return insets.top;
   return Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
 }
-
-// Android: the highest detent of a form sheet that stops under the status bar instead of sliding
-// its content under the clock (a share of the window height, as sheetAllowedDetents wants it).
-// iOS: the full height, as it was (the system keeps a sheet below the status bar).
-export function topSheetDetent(): number {
-  if (Platform.OS !== 'android' || !initialWindowMetrics) return 1;
-  const { frame, insets } = initialWindowMetrics;
-  if (frame.height <= 0 || insets.top <= 0) return 1;
-  return Math.floor(((frame.height - insets.top) / frame.height) * 1000) / 1000;
-}

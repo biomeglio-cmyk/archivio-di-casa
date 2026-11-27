@@ -8,7 +8,7 @@ import { t } from '@/i18n';
 import { formatBytes } from '@/send/bytes';
 import { fileBaseName } from '@/send/file-name';
 import { loadJpeg } from '@/send/photo-source';
-import { A4_MM, MM_PER_INCH, printFormatFor, printedSizeMm } from '@/send/physical-size';
+import { A4_MM, MM_PER_INCH, printFormatForFaces, printedSizeMm } from '@/send/physical-size';
 import type { PreparedFile } from '@/send/prepare';
 import { reducePdf, ReduceCancelled, type PdfQuality, type ReduceProgress, type ReduceResult } from '@/send/reduce-pdf';
 import { resolveDocumentFile } from '@/storage/document-files';
@@ -211,12 +211,14 @@ async function buildPdf(items: TaxItem[], title: string, signal?: AbortSignal): 
     await breathe(); // pdf-lib works on the JS thread: let the interface update between documents
     if (signal?.aborted) throw new ReduceCancelled(); // Interrompi
     const first = indexPages + pdf.getPageCount() + 1;
-    const format = printFormatFor(item.document.category);
-
-    // Photos: one A4 page each, centered at their printed size
-    for (const file of item.files.filter((f) => f.kind === 'image')) {
-      const loaded = await loadJpeg(resolveDocumentFile(file.path).uri);
-      const printed = printedSizeMm(format === 'card' ? 'card' : 'a4', loaded.width / loaded.height, false);
+    // Photos: one A4 page each, centered at their printed size. Card or A4 is decided once for the
+    // document, from its category AND the shape of all its photos (an A4 sheet scanned into
+    // Documenti stays an A4 page)
+    const photos = [];
+    for (const file of item.files.filter((f) => f.kind === 'image')) photos.push(await loadJpeg(resolveDocumentFile(file.path).uri));
+    const format = printFormatForFaces(item.document.category, photos.map((photo) => photo.width / photo.height));
+    for (const loaded of photos) {
+      const printed = printedSizeMm(format, loaded.width / loaded.height, false);
       const jpeg = await pdf.embedJpg(loaded.jpeg);
       const width = printed.width * PT_PER_MM;
       const height = printed.height * PT_PER_MM;

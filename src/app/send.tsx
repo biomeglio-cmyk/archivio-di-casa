@@ -107,8 +107,9 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const single = items.length === 1 ? items[0] : null;
   const importedPdf = Boolean(single?.hasPdf);
   const multi = items.length > 1;
-  // "Fronte e retro" exists only for an ID or a card with exactly 2 photos; anything else is pages
-  const twoFaces = Boolean(single && usesFrontBack(single.category, single.faces));
+  // "Fronte e retro" exists only for an ID or a card with exactly 2 photos shaped like a card (the
+  // same rule as the PDF); anything else is pages. Until the proportions are read: the category.
+  const twoFaces = Boolean(single && usesFrontBack(single.category, single.faces, aspects ? [aspects.front, aspects.back] : undefined));
   const skipped = multi ? items.filter((i) => i.faces === 0).length : 0;
 
   // What the sheet actually allows for these documents
@@ -119,10 +120,12 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
 
   const title = single ? single.title : t('common.documents', { count: items.length });
   const baseName = single ? fileBaseName([single.title, single.personName]) : fileBaseName([t('send.fileNameSeveral'), label]);
-  const front = single?.files.find((f) => f.kind === 'image' && f.side !== 'back');
-  const back = single?.files.find((f) => f.kind === 'image' && f.side === 'back');
+  // The two photos of a 2-photo document, in page order (a card: front, back)
+  const photos = single?.files.filter((f) => f.kind === 'image') ?? [];
+  const front = photos.length === 2 ? photos[0] : undefined;
+  const back = photos.length === 2 ? photos[1] : undefined;
 
-  // Real proportions of the two faces, for the off-screen composer (only for one combined JPEG)
+  // Real proportions of the two photos: card or pages (Fronte e retro), and the off-screen composer
   useEffect(() => {
     if (!front || !back) return;
     let active = true;

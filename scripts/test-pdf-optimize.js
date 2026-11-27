@@ -15,7 +15,7 @@
  *  7. an encrypted PDF is refused
  * Then, if ./riferimento/won.pdf is there, the acceptance on it (scripts/pdf-reference.js).
  */
-const path = require('path'), fs = require('fs'), zlib = require('zlib'), assert = require('assert');
+const path = require('path'), fs = require('fs'), Module = require('module'), zlib = require('zlib'), assert = require('assert');
 const { encode } = require('./pdf-reference.js'); // also installs the TypeScript loader
 const ROOT = path.join(__dirname, '..');
 const sharp = require('sharp');
@@ -49,8 +49,7 @@ async function photo(width, height, { cmyk = false, quality = 92 } = {}) {
 
 // A phone scan of an A4 page of text: 2480 × 3508 px (300 ppi), off-white paper with grain, black
 // 10 pt text and a heading, JPEG 0.9 like the scanner's
-async function scanPhoto(seedValue, quality = 90) {
-  const W = 2480, H = 3508;
+async function scanPhoto(seedValue, quality = 90, W = 2480, H = 3508) {
   const words = 'il contribuente dichiara che i dati indicati nel presente modello sono veritieri e che le spese sostenute nel periodo di imposta ammontano a euro come risulta dalla documentazione allegata ai sensi dell articolo comma lettera del testo unico'.split(' ');
   let s = seedValue * 7;
   const lines = [];
@@ -342,6 +341,111 @@ async function test(name, body) {
       }
     }
   });
+  // ---- Card or A4: from the category AND the shape of the photos ----
+  const formatLines = [];
+  await test('card or A4 from the shape of the photos (Documenti, Tessere e card)', async () => {
+    const cardCategory = { builtinKey: 'person.text.rectangle' };
+    const otherCategory = { builtinKey: 'doc.text' };
+    const near = (a, b) => Math.abs(a - b) < 0.1;
+    const cases = [
+      ['A4 portrait', 210 / 297, 'a4', 190, 268.7],
+      ['A4 landscape', 297 / 210, 'a4', 190, 134.35],
+      ['ID-1 landscape', 1.585, 'card', 85.6, 54.0],
+      ['ID-1 portrait', 0.631, 'card', 54, 85.6],
+      ['ID-1 cropped +6%', 1.68, 'card', 85.6, 50.9],
+      ['ID-1 cropped -6%', 1.49, 'card', 80.5, 54.0],
+      ['passport data page', 125 / 88, 'a4', null, null],
+      ['old paper ID', 105 / 74, 'a4', null, null],
+      ['photo 4:3', 4 / 3, 'a4', 190, 142.5],
+      ['receipt 80/300', 80 / 300, 'a4', 73.9, 277.0],
+      ['square', 1, 'a4', 190, 190],
+    ];
+    for (const [label, aspect, format, w, h] of cases) {
+      const got = physical.printFormatForFaces(cardCategory, [aspect]);
+      assert.strictEqual(got, format, `${label}: ${got}`);
+      const printed = physical.printedSizeMm(got, aspect, false);
+      if (w !== null) assert.ok(near(printed.width, w) && near(printed.height, h), `${label}: ${printed.width.toFixed(1)} × ${printed.height.toFixed(1)}`);
+      formatLines.push(`  ${label.padEnd(20)} ${aspect.toFixed(3)} → ${got.padEnd(4)} ${printed.width.toFixed(1)} × ${printed.height.toFixed(1)} mm`);
+      // Any other category: always A4
+      assert.strictEqual(physical.printFormatForFaces(otherCategory, [aspect]), 'a4', `${label} outside card categories`);
+    }
+    // One decision per document
+    assert.strictEqual(physical.printFormatForFaces(cardCategory, [1.585, 1.59]), 'card', 'front + back card');
+    assert.strictEqual(physical.printFormatForFaces(cardCategory, [0.707, 0.707]), 'a4', 'two A4 pages');
+    assert.strictEqual(physical.printFormatForFaces(cardCategory, [1.585, 0.707]), 'a4', 'mixed');
+    assert.strictEqual(physical.printFormatForFaces(cardCategory, []), 'a4', 'no photos');
+    assert.strictEqual(physical.printFormatForFaces(otherCategory, [1.585, 1.59]), 'a4', 'card shapes outside card categories');
+    // Labels follow the same rule; without the proportions, the category (as before)
+    // page-labels imports the app's i18n: a stand-in t() is enough here
+    const resolve = Module._resolveFilename;
+    Module._resolveFilename = function (request, ...rest) {
+      return request === '@/i18n' ? '@/i18n' : resolve.call(this, request, ...rest);
+    };
+    require.cache['@/i18n'] = { id: '@/i18n', filename: '@/i18n', loaded: true, exports: { t: (key) => key } };
+    const labels = require(ROOT + '/src/utils/page-labels.ts');
+    assert.strictEqual(labels.usesFrontBack(cardCategory, 2, [1.585, 1.59]), true);
+    assert.strictEqual(labels.usesFrontBack(cardCategory, 2, [0.707, 0.707]), false, 'a 2-page A4 scan is Pagina 1 / Pagina 2');
+    assert.strictEqual(labels.usesFrontBack(cardCategory, 2), true, 'proportions not known yet: the category');
+    assert.strictEqual(labels.usesFrontBack(otherCategory, 2, [1.585, 1.59]), false);
+  });
+
+  await test('an A4 text page in Documenti at 200 KB keeps the size of an A4 page', async () => {
+    // A letter-like page (30 lines, light grain): the same page gives 1122 × 1587 px, 150 ppi, q 66,
+    // 187 KB with engine.py; a page twice as dense gives 748 × 1058 px with both engines
+    const jpeg = await letterPage(2483, 3512);
+    const cardCategory = { builtinKey: 'person.text.rectangle' };
+    const aspect = 2483 / 3512;
+    const layout = async (format) => {
+      const printed = physical.printedSizeMm(format, aspect, false);
+      const source = await photoPdf.buildPhotoPdf([{ faces: [{ jpeg, widthMm: printed.width, heightMm: printed.height }] }]);
+      const r = await optimize.optimizeToLimit(source, 200_000, encode, { allowOverLimit: false });
+      const out = await optimize.analyse(r.bytes ?? source);
+      const info = out.infos.find((i) => i.pages.size > 0);
+      const heightMm = (info.maxDisplayPt / 72) * 25.4;
+      return { r, info, printed, heightMm };
+    };
+    const layout2 = async (printed) => {
+      const source = await photoPdf.buildPhotoPdf([{ faces: [{ jpeg, widthMm: printed.width, heightMm: printed.height }] }]);
+      const r = await optimize.optimizeToLimit(source, 200_000, encode, { allowOverLimit: false });
+      const out = await optimize.analyse(r.bytes ?? source);
+      const info = out.infos.find((i) => i.pages.size > 0);
+      return { r, info, printed, heightMm: (info.maxDisplayPt / 72) * 25.4 };
+    };
+    const now = await layout(physical.printFormatForFaces(cardCategory, [aspect]));
+    // The old rule: the category alone, every photo fitted into a lying 85.6 × 54 mm card box
+    const oldWidth = Math.min(85.6, 54 * aspect);
+    const old = await layout2({ width: oldWidth, height: oldWidth / aspect });
+    formatLines.push(
+      `  A4 page 2483×3512 in Documenti at 200 KB: drawn ${now.printed.width.toFixed(1)} × ${now.heightMm.toFixed(1)} mm, ${now.info.width} × ${now.info.height} px, ${Math.round(now.r.size / 1000)} KB, level ${now.r.level}, ${Math.round(now.r.ppi)} ppi, q ${now.r.jpegQuality}`,
+      `  (old rule, category only: drawn ${old.printed.width.toFixed(1)} × ${old.heightMm.toFixed(1)} mm, ${old.info.width} × ${old.info.height} px)`,
+    );
+    assert.ok(near2(now.printed.width, 190) && near2(now.heightMm, 268.7), `drawn ${now.printed.width} × ${now.heightMm}`);
+    assert.ok(now.info.width >= 1000, `keeps at least 1000 px of width: ${now.info.width}`);
+    assert.ok(now.r.kind === 'file' && now.r.size <= 200_000);
+  });
+  function near2(a, b) {
+    return Math.abs(a - b) < 0.2;
+  }
+  async function letterPage(W, H) {
+    const words = 'il contribuente dichiara che i dati indicati nel presente modello sono veritieri e che le spese sostenute nel periodo di imposta ammontano a euro come risulta dalla documentazione allegata ai sensi dell articolo comma lettera del testo unico'.split(' ');
+    let s = 7;
+    const lines = [];
+    for (let l = 0; l < 30; l++) {
+      let text = '';
+      while (text.length < 92) text += words[(s++ * 13) % words.length] + ' ';
+      lines.push(`<text x="236" y="${520 + l * 46}" font-family="Helvetica" font-size="40" fill="#1a1a1a">${text}</text>`);
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#f4f1ea"/>${lines.join('')}</svg>`;
+    const { data, info } = await sharp(Buffer.from(svg)).raw().toBuffer({ resolveWithObject: true });
+    const grain = noise(W * H);
+    const rgb = Buffer.alloc(W * H * 3);
+    for (let i = 0; i < W * H; i++) {
+      const d = (grain[i] % 5) - 2;
+      for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.max(0, Math.min(255, data[i * info.channels + c] + d));
+    }
+    return new Uint8Array(await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90 }).toBuffer());
+  }
+
   // ---- Imported PDFs made of scanned pages (~1.5 MB each): page 2 turned, page 3 inside a Form ----
   const scannedLines = [];
   await test('imported scanned PDFs (2–4 pages of ~1.5 MB) at 200 KB', async () => {
@@ -418,6 +522,7 @@ async function test(name, body) {
 
   console.log(results.join('\n'));
   if (scanLines.length) console.log(scanLines.join('\n'));
+  if (formatLines.length) console.log(formatLines.join('\n'));
   if (scannedLines.length) console.log(scannedLines.join('\n'));
   if (process.exitCode) console.log('\n✗ pdf optimize: failures');
   else console.log(`\n✓ pdf optimize: ${results.length} tests`);

@@ -22,6 +22,8 @@ import { useI18n } from '@/i18n';
 import { resolveDocumentFile } from '@/storage/document-files';
 import { pagesToFiles, type PendingFile } from '@/storage/pending-files';
 import { chooseAction } from '@/utils/action-sheet';
+import { useImageAspects } from '@/hooks/use-image-aspects';
+import { printFormatForFaces } from '@/send/physical-size';
 import { pageLabel, usesFrontBack } from '@/utils/page-labels';
 import { pdfSummary } from '@/pdf/pdf-labels';
 import { type Palette } from '@/constants/theme';
@@ -93,8 +95,15 @@ export function FilesEditor({ files, category, onChange }: Props) {
   const pdf = files.find((f) => f.kind === 'pdf');
   const images = files.filter((f) => f.kind === 'image');
   const others = files.filter((f) => f.kind !== 'image');
-  const frontBack = usesFrontBack(category, images.length);
-  const cardLike = usesFrontBack(category, 2); // an ID or a card: its second page is the back
+  // Fronte/Retro only for photos shaped like a card (the same rule as the PDF); read for 1 or 2
+  // photos, the only cases where it matters. Until they are read: the category decides.
+  const aspects = useImageAspects(images.length <= 2 ? images.map((f) => f.uri) : []);
+  const frontBack = usesFrontBack(category, images.length, aspects);
+  // An ID or a card: its second page is the back ("Aggiungi retro"); not after an A4 page
+  const cardLike =
+    images.length === 1 && aspects && category
+      ? printFormatForFaces(category, aspects) === 'card'
+      : usesFrontBack(category, 2);
   const addLabel = cardLike && images.length === 1 ? t('filesEditor.addBack') : t('filesEditor.addPage');
 
   function setImages(next: EditableFile[]) {

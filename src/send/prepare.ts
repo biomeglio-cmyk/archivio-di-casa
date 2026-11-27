@@ -10,7 +10,7 @@ import { formatBytes } from '@/send/bytes';
 import { imageSize } from '@/send/images';
 import { buildPhotoPdf, jpegsOfPages, type PhotoFace, type PhotoPage } from '@/send/photo-pdf';
 import { loadJpeg } from '@/send/photo-source';
-import { printFormatFor, printedSizeMm, type PrintFormat } from '@/send/physical-size';
+import { printFormatForFaces, printedSizeMm, type PrintFormat } from '@/send/physical-size';
 import { reducePdf, ReduceCancelled, type PdfQuality, type ReduceProgress, type ReduceResult } from '@/send/reduce-pdf';
 
 // From the documents and the options of the "Invia" sheet to ready-to-share files in the cache.
@@ -83,7 +83,9 @@ async function facesOf(doc: SendDocument): Promise<Face[]> {
   return faces;
 }
 
-// Same rule as usesFrontBack (utils/page-labels): an ID or a card with exactly two photos
+// Same rule as usesFrontBack (utils/page-labels): an ID or a card with exactly two photos. `format`
+// is the decision for this document (printFormatForFaces: category AND shape of the photos), so
+// two A4 pages in Documenti never share a page and are never called front and back.
 function isFrontBack(format: PrintFormat, faces: Face[]): boolean {
   return format === 'card' && faces.length === 2;
 }
@@ -243,7 +245,11 @@ export async function prepareSend(
   if (importedPdf) return prepareImportedPdf(importedPdf, options, baseName, out);
 
   const prepared = await Promise.all(
-    docs.map(async (doc) => ({ faces: await facesOf(doc), format: printFormatFor(doc.category) })),
+    docs.map(async (doc) => {
+      const faces = await facesOf(doc);
+      // Card or A4 from the category AND the shape of the photos (one decision per document)
+      return { faces, format: printFormatForFaces(doc.category, faces.map((face) => face.aspect)) };
+    }),
   );
   const withFaces = prepared.filter((d) => d.faces.length > 0);
   if (withFaces.length === 0) throw new Error(t('sendPrepare.noPhotos'));
@@ -297,8 +303,11 @@ export async function prepareSend(
   const pages: PhotoPage[] = [];
   for (const uri of uris) {
     const loaded = await loadJpeg(uri);
-    const printed = printedSizeMm(printFormat, loaded.width / loaded.height, false);
-    pages.push({ faces: [{ jpeg: loaded.jpeg, widthMm: printed.width, heightMm: printed.height }] });
+    const aspect = loaded.width / loaded.height;
+    // Front and back in one image: as wide as ONE card (its ppi is the ppi of a face), not fitted
+    // as a whole into a card box
+    const width = combined ? printedSizeMm(printFormat, faces[0].aspect, false).width : printedSizeMm(printFormat, aspect, false).width;
+    pages.push({ faces: [{ jpeg: loaded.jpeg, widthMm: width, heightMm: width / aspect }] });
   }
   const source = await buildPhotoPdf(pages);
   const applied = await reduce(source, `${key}:${combine}`, limit, options, 'photos');

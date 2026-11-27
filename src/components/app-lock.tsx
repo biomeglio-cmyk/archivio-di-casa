@@ -10,12 +10,12 @@ import { FONTS } from '@/constants/typography';
 import { t as translate, useI18n } from '@/i18n';
 import { LOCK_AFTER_MS, authenticate, isAppLockEnabled, unlockMethod, useAppLockEnabled, type UnlockMethod } from '@/security/app-lock';
 import { systemScreenOpenSince } from '@/security/system-screen';
+import { type Palette } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-theme';
 
 // Android: a return from a system screen the app opened locks anyway after this long (several
 // scanned pages or a long mail fit; Home pressed from that screen and a later return do not)
 const SYSTEM_SCREEN_MAX_MS = 10 * 60_000;
-import { type Palette } from '@/constants/theme';
-import { useThemedStyles } from '@/hooks/use-theme';
 
 // "Blocca con Face ID". Mounted once in the root layout, above everything.
 // - locked: at a cold start, and back from the background after more than 1 minute.

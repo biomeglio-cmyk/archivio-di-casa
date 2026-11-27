@@ -262,7 +262,7 @@
   },
   "demoData": {
     "people": {
-      "step": "Step",
+      "alex": "Alex",
       "mom": "Mom",
       "dad": "Dad"
     },

@@ -6,8 +6,8 @@ import { t } from '@/i18n';
 // Names, titles and notes are written in the active language at insert time (t() under
 // demoData.*); the categories are matched by their stored built-in name, which stays Italian.
 
-type DemoPerson = 'step' | 'mom' | 'dad';
-const DEMO_PEOPLE: DemoPerson[] = ['step', 'mom', 'dad'];
+type DemoPerson = 'alex' | 'mom' | 'dad';
+const DEMO_PEOPLE: DemoPerson[] = ['alex', 'mom', 'dad'];
 
 type DemoDocument = {
   key: string; // demoData.documents.<key>: the title
@@ -19,17 +19,17 @@ type DemoDocument = {
 
 // Category names below are database values, not shown text (hence i18n-ignore)
 const DEMO_DOCUMENTS: DemoDocument[] = [
-  { key: 'idCard', category: 'Identità', person: 'step', expiresInDays: 3 }, // i18n-ignore
+  { key: 'idCard', category: 'Identità', person: 'alex', expiresInDays: 3 }, // i18n-ignore
   { key: 'drivingLicence', category: 'Identità', person: 'dad', expiresInDays: 20 }, // i18n-ignore
   { key: 'passport', category: 'Identità', person: 'mom', expiresInDays: 240 }, // i18n-ignore
   { key: 'electricityBill', category: 'Utenze', expiresInDays: 5, hasNotes: true }, // i18n-ignore
   { key: 'carInsurance', category: 'Assicurazioni', person: 'dad', expiresInDays: 14 }, // i18n-ignore
   { key: 'carTax', category: 'Auto e veicoli', person: 'dad', expiresInDays: 45 }, // i18n-ignore
   { key: 'washingMachineWarranty', category: 'Garanzie e scontrini', expiresInDays: 400 }, // i18n-ignore
-  { key: 'gymCard', category: 'Tessere e card', person: 'step', expiresInDays: 26 }, // i18n-ignore
+  { key: 'gymCard', category: 'Tessere e card', person: 'alex', expiresInDays: 26 }, // i18n-ignore
   { key: 'rentalContract', category: 'Casa' }, // i18n-ignore
   { key: 'pharmacyReceipt', category: 'Spese per il 730', person: 'mom' }, // i18n-ignore
-  { key: 'reportCard', category: 'Scuola e famiglia', person: 'step' }, // i18n-ignore
+  { key: 'reportCard', category: 'Scuola e famiglia', person: 'alex' }, // i18n-ignore
 ];
 
 // 'YYYY-MM-DD' for today + days, built from local date parts (toISOString would use UTC)

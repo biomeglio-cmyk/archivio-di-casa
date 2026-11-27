@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { FilesEditor, filesToSave, fromExisting, type EditableFile } from '@/components/files-editor';
 import { type Palette, Spacing } from '@/constants/theme';
 import { getDocumentDetail, listDocumentFiles, saveDocumentPages } from '@/db/documents';
@@ -59,6 +59,7 @@ function PagesContent({ document, savedFiles }: { document: DocumentDetail; save
         <FilesEditor files={files} category={document.category} printFormat={document.printFormat} onChange={setFiles} />
         <AndroidBottomInset />
       </ScrollView>
+      <AndroidNavBarBackdrop />
 
       <HeaderButton placement="left" dismiss label={t('common.cancel')} onPress={() => router.back()} />
       <HeaderButton placement="right" variant="done" disabled={saving} label={t('common.save')} onPress={save} />

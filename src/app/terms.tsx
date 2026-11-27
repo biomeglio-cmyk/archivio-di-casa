@@ -3,7 +3,7 @@ import { Linking, ScrollView, StyleSheet } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { Group, Row } from '@/components/grouped-list';
 import { ThemedText } from '@/components/themed-text';
 import { type Palette, Spacing } from '@/constants/theme';
@@ -38,6 +38,7 @@ export default function TermsScreen() {
         </Group>
         <AndroidBottomInset />
       </ScrollView>
+      <AndroidNavBarBackdrop />
 
       <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>

@@ -41,6 +41,8 @@ import { useLanguageSetting } from '@/i18n/use-language';
 import { Segmented } from '@/components/segmented';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemeMode, useThemedStyles } from '@/hooks/use-theme';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 
 // "Avviso predefinito": how many days before a deadline, for documents without their own value
 const DAYS_OPTIONS = [1, 2, 3, 7, 15, 30, 60];
@@ -95,6 +97,7 @@ export default function SettingsScreen() {
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { t, language } = useI18n();
   const lockEnabled = useAppLockEnabled();
   const paletteId = usePaletteId();
@@ -173,236 +176,239 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 }]}>
-      <Pressable
-        onPress={() => router.back()}
-        accessibilityRole="button"
-        accessibilityLabel={t('common.back')}
-        style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-        <Icon name="chevron.left" tintColor={theme.text} size={20} weight="semibold" />
-      </Pressable>
-      <NoBreakText style={styles.title} accessibilityRole="header">
-        {t('common.settings')}
-      </NoBreakText>
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: bottomInset + 40 }]}>
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
+          <Icon name="chevron.left" tintColor={theme.text} size={20} weight="semibold" />
+        </Pressable>
+        <NoBreakText style={styles.title} accessibilityRole="header">
+          {t('common.settings')}
+        </NoBreakText>
 
-      <View style={styles.card}>
-        <FreeUsageCard variant="settings" />
-      </View>
+        <View style={styles.card}>
+          <FreeUsageCard variant="settings" />
+        </View>
 
-      <Section title={t('settings.sections.appearance')}>
-        <ThemeRow />
-        <LanguageRow onPress={() => open('/language')} />
-        <SettingsRow
-          symbol="paintpalette"
-          tint={TINTS(theme).grey}
-          label={t('settings.categoryColors')}
-          value={currentPalette}
-          onPress={() => open('/appearance')}
-        />
-      </Section>
-
-      <Section title={t('settings.sections.security')}>
-        <SettingsRow
-          symbol="faceid"
-          tint={TINTS(theme).security}
-          label={t('settings.faceId')}
-          subtitle={t('settings.faceIdSubtitle')}
-          onPress={() => toggleLock(!lockEnabled)}
-          checked={lockEnabled}
-          trailing={<Switch value={lockEnabled} onValueChange={toggleLock} />}
-        />
-        <SettingsRow
-          symbol="eye.slash"
-          tint={TINTS(theme).grey}
-          label={t('settings.hidePreviews')}
-          subtitle={t('settings.hidePreviewsSubtitle')}
-          onPress={() => update({ hidePreviews: !preferences.hidePreviews })}
-          checked={preferences.hidePreviews}
-          trailing={<Switch value={preferences.hidePreviews} onValueChange={(value) => update({ hidePreviews: value })} />}
-        />
-      </Section>
-
-      <Section title={t('settings.sections.reminders')}>
-        <SettingsRow
-          symbol="bell"
-          tint={TINTS(theme).reminders}
-          label={t('settings.notifications')}
-          onPress={() => toggleReminders(!preferences.remindersEnabled)}
-          checked={preferences.remindersEnabled}
-          trailing={<Switch value={preferences.remindersEnabled} onValueChange={toggleReminders} />}
-        />
-        <SettingsRow
-          symbol="clock"
-          tint={TINTS(theme).reminders}
-          label={t('settings.reminderTime')}
-          value={timeLabel(preferences.reminderHour, preferences.reminderMinute)}
-          expanded={timeOpen}
-          onPress={() => setTimeOpen((value) => !value)}
-        />
-        {/* Android: the Material time dialog, opened by the row and closed by OK or Cancel (an
-            inline Material picker is a large clock dial, and display="spinner" is a text input) */}
-        {timeOpen && Platform.OS === 'android' && (
-          <DateTimePicker
-            value={reminderTime}
-            mode="time"
-            presentation="dialog"
-            is24Hour
-            accentColor={BRAND_COLOR(theme)}
-            themeVariant={theme.isDark ? 'dark' : 'light'}
-            positiveButton={{ label: t('common.ok') }}
-            negativeButton={{ label: t('common.cancel') }}
-            onValueChange={(_, date) => {
-              setTimeOpen(false);
-              update({ reminderHour: date.getHours(), reminderMinute: date.getMinutes() });
-            }}
-            onDismiss={() => setTimeOpen(false)}
+        <Section title={t('settings.sections.appearance')}>
+          <ThemeRow />
+          <LanguageRow onPress={() => open('/language')} />
+          <SettingsRow
+            symbol="paintpalette"
+            tint={TINTS(theme).grey}
+            label={t('settings.categoryColors')}
+            value={currentPalette}
+            onPress={() => open('/appearance')}
           />
-        )}
-        {timeOpen && Platform.OS !== 'android' && (
-          <View style={styles.timePicker}>
-            {/* Used on its own: this component creates its own Host */}
+        </Section>
+
+        <Section title={t('settings.sections.security')}>
+          <SettingsRow
+            symbol="faceid"
+            tint={TINTS(theme).security}
+            label={t('settings.faceId')}
+            subtitle={t('settings.faceIdSubtitle')}
+            onPress={() => toggleLock(!lockEnabled)}
+            checked={lockEnabled}
+            trailing={<Switch value={lockEnabled} onValueChange={toggleLock} />}
+          />
+          <SettingsRow
+            symbol="eye.slash"
+            tint={TINTS(theme).grey}
+            label={t('settings.hidePreviews')}
+            subtitle={t('settings.hidePreviewsSubtitle')}
+            onPress={() => update({ hidePreviews: !preferences.hidePreviews })}
+            checked={preferences.hidePreviews}
+            trailing={<Switch value={preferences.hidePreviews} onValueChange={(value) => update({ hidePreviews: value })} />}
+          />
+        </Section>
+
+        <Section title={t('settings.sections.reminders')}>
+          <SettingsRow
+            symbol="bell"
+            tint={TINTS(theme).reminders}
+            label={t('settings.notifications')}
+            onPress={() => toggleReminders(!preferences.remindersEnabled)}
+            checked={preferences.remindersEnabled}
+            trailing={<Switch value={preferences.remindersEnabled} onValueChange={toggleReminders} />}
+          />
+          <SettingsRow
+            symbol="clock"
+            tint={TINTS(theme).reminders}
+            label={t('settings.reminderTime')}
+            value={timeLabel(preferences.reminderHour, preferences.reminderMinute)}
+            expanded={timeOpen}
+            onPress={() => setTimeOpen((value) => !value)}
+          />
+          {/* Android: the Material time dialog, opened by the row and closed by OK or Cancel (an
+              inline Material picker is a large clock dial, and display="spinner" is a text input) */}
+          {timeOpen && Platform.OS === 'android' && (
             <DateTimePicker
               value={reminderTime}
               mode="time"
-              display="spinner"
-              locale={languageInfo(language).locale.replace('-', '_')}
+              presentation="dialog"
+              is24Hour
               accentColor={BRAND_COLOR(theme)}
-              onValueChange={(_, date) => update({ reminderHour: date.getHours(), reminderMinute: date.getMinutes() })}
+              themeVariant={theme.isDark ? 'dark' : 'light'}
+              positiveButton={{ label: t('common.ok') }}
+              negativeButton={{ label: t('common.cancel') }}
+              onValueChange={(_, date) => {
+                setTimeOpen(false);
+                update({ reminderHour: date.getHours(), reminderMinute: date.getMinutes() });
+              }}
+              onDismiss={() => setTimeOpen(false)}
             />
-          </View>
-        )}
-        <SettingsRow
-          symbol="calendar"
-          tint={TINTS(theme).reminders}
-          label={t('settings.defaultReminder')}
-          value={daysLabel(preferences.defaultReminderDays)}
-          onPress={chooseDefaultDays}
-        />
-        <SettingsRow
-          symbol="app.badge"
-          tint={TINTS(theme).reminders}
-          label={t('settings.iconBadge')}
-          subtitle={t('settings.iconBadgeSubtitle')}
-          onPress={() => update({ iconBadgeEnabled: !preferences.iconBadgeEnabled })}
-          checked={preferences.iconBadgeEnabled}
-          trailing={
-            <Switch value={preferences.iconBadgeEnabled} onValueChange={(value) => update({ iconBadgeEnabled: value })} />
-          }
-        />
-        <SettingsRow
-          symbol="calendar.badge.plus"
-          tint={TINTS(theme).reminders}
-          label={t('settings.calendar')}
-          value={calendarTitle ?? t('settings.calendarOff')}
-          onPress={() => open('/calendar-settings')}
-        />
-        {notificationsBlocked && (
+          )}
+          {timeOpen && Platform.OS !== 'android' && (
+            <View style={styles.timePicker}>
+              {/* Used on its own: this component creates its own Host */}
+              <DateTimePicker
+                value={reminderTime}
+                mode="time"
+                display="spinner"
+                locale={languageInfo(language).locale.replace('-', '_')}
+                accentColor={BRAND_COLOR(theme)}
+                onValueChange={(_, date) => update({ reminderHour: date.getHours(), reminderMinute: date.getMinutes() })}
+              />
+            </View>
+          )}
           <SettingsRow
-            symbol="exclamationmark.triangle"
+            symbol="calendar"
             tint={TINTS(theme).reminders}
-            label={t('settings.notificationsBlocked')}
-            subtitle={t('settings.notificationsBlockedSubtitle')}
-            onPress={() => Linking.openSettings()}
+            label={t('settings.defaultReminder')}
+            value={daysLabel(preferences.defaultReminderDays)}
+            onPress={chooseDefaultDays}
           />
-        )}
-      </Section>
+          <SettingsRow
+            symbol="app.badge"
+            tint={TINTS(theme).reminders}
+            label={t('settings.iconBadge')}
+            subtitle={t('settings.iconBadgeSubtitle')}
+            onPress={() => update({ iconBadgeEnabled: !preferences.iconBadgeEnabled })}
+            checked={preferences.iconBadgeEnabled}
+            trailing={
+              <Switch value={preferences.iconBadgeEnabled} onValueChange={(value) => update({ iconBadgeEnabled: value })} />
+            }
+          />
+          <SettingsRow
+            symbol="calendar.badge.plus"
+            tint={TINTS(theme).reminders}
+            label={t('settings.calendar')}
+            value={calendarTitle ?? t('settings.calendarOff')}
+            onPress={() => open('/calendar-settings')}
+          />
+          {notificationsBlocked && (
+            <SettingsRow
+              symbol="exclamationmark.triangle"
+              tint={TINTS(theme).reminders}
+              label={t('settings.notificationsBlocked')}
+              subtitle={t('settings.notificationsBlockedSubtitle')}
+              onPress={() => Linking.openSettings()}
+            />
+          )}
+        </Section>
 
-      <Section
-        title={t('settings.sections.backup')}
-        note={t('settings.backupNote')}>
-        <SettingsRow
-          symbol="icloud.and.arrow.up"
-          tint={TINTS(theme).backup}
-          label={t('settings.createBackup')}
-          value={lastBackupLabel(daysSinceLastBackup(now))}
-          onPress={() => open({ pathname: '/backup', params: { action: 'create' } })}
-        />
-        <SettingsRow
-          symbol="arrow.down.to.line"
-          tint={TINTS(theme).backup}
-          label={t('settings.restoreBackup')}
-          onPress={() => open({ pathname: '/backup', params: { action: 'restore' } })}
-        />
-      </Section>
+        <Section
+          title={t('settings.sections.backup')}
+          note={t('settings.backupNote')}>
+          <SettingsRow
+            symbol="icloud.and.arrow.up"
+            tint={TINTS(theme).backup}
+            label={t('settings.createBackup')}
+            value={lastBackupLabel(daysSinceLastBackup(now))}
+            onPress={() => open({ pathname: '/backup', params: { action: 'create' } })}
+          />
+          <SettingsRow
+            symbol="arrow.down.to.line"
+            tint={TINTS(theme).backup}
+            label={t('settings.restoreBackup')}
+            onPress={() => open({ pathname: '/backup', params: { action: 'restore' } })}
+          />
+        </Section>
 
-      <Section title={t('settings.sections.info')}>
-        {unlocked ? (
+        <Section title={t('settings.sections.info')}>
+          {unlocked ? (
+            <SettingsRow
+              symbol="checkmark.seal"
+              tint={TINTS(theme).info}
+              label={t('settings.fullVersion')}
+              value={t('settings.fullVersionValue')}
+            />
+          ) : (
+            <SettingsRow
+              symbol="arrow.clockwise"
+              tint={TINTS(theme).info}
+              label={purchase.status === 'restoring' ? t('unlock.restoring') : t('unlock.restore')}
+              subtitle={t('settings.restorePurchaseSubtitle')}
+              onPress={() => void restoreAndTell()}
+            />
+          )}
+          <SettingsRow symbol="questionmark.circle" tint={TINTS(theme).info} label={t('settings.help')} onPress={() => open('/onboarding')} />
           <SettingsRow
-            symbol="checkmark.seal"
+            symbol="envelope"
             tint={TINTS(theme).info}
-            label={t('settings.fullVersion')}
-            value={t('settings.fullVersionValue')}
+            label={t('contact.writeUs')}
+            subtitle={SUPPORT_EMAIL}
+            onPress={() => void writeToSupport()}
           />
-        ) : (
-          <SettingsRow
-            symbol="arrow.clockwise"
-            tint={TINTS(theme).info}
-            label={purchase.status === 'restoring' ? t('unlock.restoring') : t('unlock.restore')}
-            subtitle={t('settings.restorePurchaseSubtitle')}
-            onPress={() => void restoreAndTell()}
-          />
-        )}
-        <SettingsRow symbol="questionmark.circle" tint={TINTS(theme).info} label={t('settings.help')} onPress={() => open('/onboarding')} />
-        <SettingsRow
-          symbol="envelope"
-          tint={TINTS(theme).info}
-          label={t('contact.writeUs')}
-          subtitle={SUPPORT_EMAIL}
-          onPress={() => void writeToSupport()}
-        />
-        <SettingsRow symbol="lock" tint={TINTS(theme).info} label={t('settings.privacy')} onPress={() => open('/about')} />
-        <SettingsRow symbol="doc.text" tint={TINTS(theme).info} label={t('settings.terms')} onPress={() => open('/terms')} />
-        <SettingsRow symbol="star" tint={TINTS(theme).info} label={t('settings.rate')} onPress={rateApp} />
-        {showDebug && (
-          <SettingsRow
-            symbol="ladybug"
-            tint={TINTS(theme).info}
-            label={t('settings.debug.simulatePurchase')}
-            subtitle={t('settings.debug.simulatePurchaseSubtitle')}
-            onPress={() => toggleSimulate(!simulating)}
-            checked={simulating}
-            trailing={<Switch value={simulating} onValueChange={toggleSimulate} />}
-          />
-        )}
-        {showDebug && (
-          <SettingsRow
-            symbol="ladybug"
-            tint={TINTS(theme).info}
-            label={t('settings.debug.limitPreview')}
-            subtitle={t('settings.debug.limitPreviewSubtitle')}
-            onPress={() => setLimitPreview(!limitPreview)}
-            checked={limitPreview}
-            trailing={<Switch value={limitPreview} onValueChange={setLimitPreview} />}
-          />
-        )}
-        {showDebug && (
-          <SettingsRow
-            symbol="ladybug"
-            tint={TINTS(theme).info}
-            label={t('settings.debug.emptyHome')}
-            subtitle={t('settings.debug.emptyHomeSubtitle')}
-            onPress={() => setEmptyHomePreview(!emptyHomePreview)}
-            checked={emptyHomePreview}
-            trailing={<Switch value={emptyHomePreview} onValueChange={setEmptyHomePreview} />}
-          />
-        )}
-        {showDebug && (
-          <SettingsRow
-            symbol="ladybug"
-            tint={TINTS(theme).info}
-            label={t('settings.debug.onboarding')}
-            subtitle={t('settings.debug.onboardingSubtitle')}
-            onPress={() => open('/onboarding')}
-          />
-        )}
-      </Section>
+          <SettingsRow symbol="lock" tint={TINTS(theme).info} label={t('settings.privacy')} onPress={() => open('/about')} />
+          <SettingsRow symbol="doc.text" tint={TINTS(theme).info} label={t('settings.terms')} onPress={() => open('/terms')} />
+          <SettingsRow symbol="star" tint={TINTS(theme).info} label={t('settings.rate')} onPress={rateApp} />
+          {showDebug && (
+            <SettingsRow
+              symbol="ladybug"
+              tint={TINTS(theme).info}
+              label={t('settings.debug.simulatePurchase')}
+              subtitle={t('settings.debug.simulatePurchaseSubtitle')}
+              onPress={() => toggleSimulate(!simulating)}
+              checked={simulating}
+              trailing={<Switch value={simulating} onValueChange={toggleSimulate} />}
+            />
+          )}
+          {showDebug && (
+            <SettingsRow
+              symbol="ladybug"
+              tint={TINTS(theme).info}
+              label={t('settings.debug.limitPreview')}
+              subtitle={t('settings.debug.limitPreviewSubtitle')}
+              onPress={() => setLimitPreview(!limitPreview)}
+              checked={limitPreview}
+              trailing={<Switch value={limitPreview} onValueChange={setLimitPreview} />}
+            />
+          )}
+          {showDebug && (
+            <SettingsRow
+              symbol="ladybug"
+              tint={TINTS(theme).info}
+              label={t('settings.debug.emptyHome')}
+              subtitle={t('settings.debug.emptyHomeSubtitle')}
+              onPress={() => setEmptyHomePreview(!emptyHomePreview)}
+              checked={emptyHomePreview}
+              trailing={<Switch value={emptyHomePreview} onValueChange={setEmptyHomePreview} />}
+            />
+          )}
+          {showDebug && (
+            <SettingsRow
+              symbol="ladybug"
+              tint={TINTS(theme).info}
+              label={t('settings.debug.onboarding')}
+              subtitle={t('settings.debug.onboardingSubtitle')}
+              onPress={() => open('/onboarding')}
+            />
+          )}
+        </Section>
 
-      <Pressable onPress={() => setVersionTaps((n) => n + 1)} accessibilityRole="text" hitSlop={10}>
-        <Text style={styles.version}>{t('settings.version', { version })}</Text>
-      </Pressable>
-    </ScrollView>
+        <Pressable onPress={() => setVersionTaps((n) => n + 1)} accessibilityRole="text" hitSlop={10}>
+          <Text style={styles.version}>{t('settings.version', { version })}</Text>
+        </Pressable>
+      </ScrollView>
+      <AndroidNavBarBackdrop />
+    </View>
   );
 }
 

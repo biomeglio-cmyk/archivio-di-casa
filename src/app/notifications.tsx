@@ -15,6 +15,7 @@ import { FONTS } from '@/constants/typography';
 import { isUnread, markAllRead, markRead, useNotificationFeed, type FeedItem } from '@/notifications/feed';
 import { categoryShadowRgb, tileFrame, tileGradientPoints } from '@/utils/colors';
 import { useThemedStyles } from '@/hooks/use-theme';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 const UNREAD_DOT = '#4A5CF0'; // 4.8:1 on pale lilac, 3:1 on the dark one
 const BELL_FROM_RIGHT = 100; // center of the bell in Home: margin 22 + logo 44 + gap 12 + half bell 22
@@ -28,6 +29,7 @@ export default function NotificationsPanel() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { height } = useWindowDimensions();
   const { items, read, now } = useNotificationFeed();
   const close = () => router.back();
@@ -63,7 +65,7 @@ export default function NotificationsPanel() {
         accessibilityRole="button"
         accessibilityLabel={t('notificationsPanel.close')}
       />
-      <View style={[styles.panel, { top, maxHeight: height - top - insets.bottom - 24 }]}>
+      <View style={[styles.panel, { top, maxHeight: height - top - bottomInset - 24 }]}>
         <View style={styles.arrow} />
         <View style={styles.head}>
           <Text style={styles.title} accessibilityRole="header">

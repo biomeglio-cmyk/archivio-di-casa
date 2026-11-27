@@ -38,6 +38,8 @@ import { categoryShadowRgb, categoryTint, colorsFromHex, readableColors, readabl
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 // The 10 icons of the design first (Animali, Documento, Casa, Auto, Salute, Scuola, Lavoro, Chiavi,
 // Viaggi, Spese), then ours. `name` is the key of the spoken name in categoryForm.icons.
@@ -107,6 +109,7 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { data: people } = useDbQuery(listPeople, []);
   const { data: hiddenBuiltins } = useDbQuery(listHiddenBuiltinCategories, []);
   const palette = getPalette();
@@ -191,7 +194,7 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
             styles.page,
             // Android: 'modal' is a full-screen page, under the status bar (an iOS page sheet is below it)
             Platform.OS === 'android' && { paddingTop: insets.top + 24 },
-            { paddingBottom: insets.bottom + 36 },
+            { paddingBottom: bottomInset + 36 },
           ]}>
           <View style={styles.bar}>
             <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
@@ -398,6 +401,7 @@ function CategoryForm({ category, count }: { category: Category | null; count: n
             style={styles.save}
           />
         </ScrollView>
+        <AndroidNavBarBackdrop />
       </KeyboardAvoider>
 
       <ActionSheet

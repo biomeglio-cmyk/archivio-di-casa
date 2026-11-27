@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { FilesEditor, filesToSave, type EditableFile } from '@/components/files-editor';
 import { Group, Row } from '@/components/grouped-list';
 import { ThemedText } from '@/components/themed-text';
@@ -107,6 +107,7 @@ function RenewContent({ document, expiresAt }: { document: DocumentDetail; expir
         {withScan && <FilesEditor files={pages} category={document.category} printFormat={document.printFormat} onChange={setPages} />}
         <AndroidBottomInset />
       </ScrollView>
+      <AndroidNavBarBackdrop />
 
       <HeaderButton placement="left" dismiss label={t('common.cancel')} onPress={() => router.back()} />
       <HeaderButton placement="right" variant="done" disabled={!canSave} label={t('common.save')} onPress={save} />

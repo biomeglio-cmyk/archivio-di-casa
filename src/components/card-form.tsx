@@ -30,6 +30,8 @@ import { useLargeText } from '@/hooks/use-large-text';
 import { useI18n } from '@/i18n';
 import { barcodeTypeName, codeKindOf, generateBarcode, typeForKind, type CodeKind } from '@/utils/barcode';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 const NONE = 0; // no person (ids start at 1)
 const DARK = '#12142A';
@@ -69,6 +71,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved =
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const reduceMotion = useReduceMotion();
   const largeText = useWindowDimensions().fontScale > 1.3; // fields under their labels (FieldRow)
   const iconAbove = useLargeText(); // large text: a leading icon on its own line, above its text
@@ -211,7 +214,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved =
           automaticallyAdjustKeyboardInsets
           contentInsetAdjustmentBehavior="never"
           style={styles.screen}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 36 }}>
+          contentContainerStyle={{ paddingBottom: bottomInset + 36 }}>
           {/* Dark top: the photographed card in its frame */}
           <View style={[styles.dark, { paddingTop: insets.top + 12 }]}>
             <View style={styles.darkBar}>
@@ -378,6 +381,7 @@ export function CardForm({ heading, initial, onSubmit, onCancel, startsUnsaved =
             {!title.trim() && <Text style={styles.note}>{t('cardForm.saveHint')}</Text>}
           </View>
         </ScrollView>
+        <AndroidNavBarBackdrop />
       </KeyboardAvoider>
 
       <Modal

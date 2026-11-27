@@ -14,6 +14,7 @@ import { usePurchase } from '@/purchase/purchase-service';
 import { FREE_LIMIT } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 const MINT_TINT = (p: Palette) => softTint(p, '#E6F7F0', '#14282A');
 const MINT_INK = (p: Palette) => onSoftTint(p, '#1F7A5A', '#7FE0BC');
@@ -27,6 +28,7 @@ export default function LimitPanel() {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { height } = useWindowDimensions();
   const { t } = useI18n();
   const price = usePurchase().state.price; // the store's localized price; none until loaded
@@ -47,14 +49,16 @@ export default function LimitPanel() {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
+      {/* The bottom inset is on the panel, not in the scrolling text: the panel's own color stays
+          behind the navigation buttons and the text scrolls above them */}
       <Animated.View
         entering={SlideInDown.duration(240)}
-        style={[styles.sheet, { maxHeight: height - insets.top - 12 }]}>
+        style={[styles.sheet, { maxHeight: height - insets.top - 12, paddingBottom: Math.max(bottomInset, 20) }]}>
         <View style={styles.grabber} />
         {/* Scrolls when the text is large and the panel taller than the screen */}
         <ScrollView
           style={styles.scroll}
-          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) + 14 }}
+          contentContainerStyle={{ paddingBottom: 14 }}
           alwaysBounceVertical={false}
           showsVerticalScrollIndicator={false}>
           <View style={styles.logo}>

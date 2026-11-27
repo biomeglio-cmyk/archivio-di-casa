@@ -23,6 +23,8 @@ import { deletePersonPhoto, storePersonPhoto } from '@/storage/person-photos';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 // "Nuova persona" (no id) or "Modifica persona" (?id=…)
 export default function PersonFormScreen() {
@@ -48,6 +50,7 @@ function PersonForm({ person }: { person: Person | null }) {
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const [name, setName] = useState(person?.name ?? '');
   const [role, setRole] = useState<PersonRole>(person?.role ?? 'partner');
   const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
@@ -110,7 +113,7 @@ function PersonForm({ person }: { person: Person | null }) {
             styles.page,
             // Android: 'modal' is a full-screen page, under the status bar (an iOS page sheet is below it)
             Platform.OS === 'android' && { paddingTop: insets.top + 24 },
-            { paddingBottom: insets.bottom + 36 },
+            { paddingBottom: bottomInset + 36 },
           ]}>
           <View style={styles.bar}>
             <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} color={theme.text} onPress={() => router.back()} />
@@ -196,6 +199,7 @@ function PersonForm({ person }: { person: Person | null }) {
             style={styles.save}
           />
         </ScrollView>
+        <AndroidNavBarBackdrop />
       </KeyboardAvoider>
 
       <ActionSheet

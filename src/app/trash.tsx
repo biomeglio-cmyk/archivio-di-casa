@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { HeaderButton } from '@/components/header-button';
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { Icon } from '@/components/icon';
 import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -157,6 +157,7 @@ export default function TrashScreen() {
         )}
         <AndroidBottomInset />
       </ScrollView>
+      <AndroidNavBarBackdrop />
 
       <HeaderButton placement="left" disabled={!documents?.length} tintColor={DANGER_COLOR(theme)} label={t('trash.emptyTrash')} onPress={confirmEmpty} />
       <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />

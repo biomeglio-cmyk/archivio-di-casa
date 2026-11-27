@@ -22,6 +22,7 @@ import { usePressed } from '@/hooks/use-pressed';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { encodePendingFiles, pagesToFiles, type PendingFile } from '@/storage/pending-files';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 
 const FRAME_COLOR = '#8B6CF0';
 
@@ -144,6 +145,8 @@ export default function AddDocumentScreen() {
           </>
         )}
       </ScrollView>
+      {/* Android: the navigation buttons over a clean band, like Home over its tab bar */}
+      <AndroidNavBarBackdrop />
     </View>
   );
 }

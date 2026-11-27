@@ -4,7 +4,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-na
 
 import { HeaderButton } from '@/components/header-button';
 import { announce } from '@/a11y/accessibility';
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { PrimaryButton } from '@/components/primary-button';
 import { SecondaryButton } from '@/components/secondary-button';
 import { Choice, Group, Row } from '@/components/grouped-list';
@@ -232,6 +232,7 @@ export default function TaxPackageScreen() {
         )}
         <AndroidBottomInset />
       </ScrollView>
+      <AndroidNavBarBackdrop />
 
       <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>

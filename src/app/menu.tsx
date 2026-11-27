@@ -32,6 +32,7 @@ import { usePressed } from '@/hooks/use-pressed';
 import { useI18n } from '@/i18n';
 import { whenBelowLimit } from '@/settings/free-limit';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 const OPEN_MS = 260;
 const CLOSE_MS = 200;
@@ -61,6 +62,7 @@ export default function MenuScreen() {
   const { current } = useLocalSearchParams<{ current?: MenuSection }>();
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const width = Math.min(PANEL_MAX, Math.round(screenWidth * PANEL_SHARE));
 
   const { data: counts } = useDbQuery(getMenuCounts, []);
@@ -143,7 +145,7 @@ export default function MenuScreen() {
         {...swipe.panHandlers}
         style={[
           styles.panel,
-          { width, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 },
+          { width, paddingTop: insets.top + 12, paddingBottom: bottomInset + 16 },
           panelStyle,
         ]}>
         {/* Tema notte: the glass of the design (#242644 78 % → #16172C 62 %) over the dimmed page */}

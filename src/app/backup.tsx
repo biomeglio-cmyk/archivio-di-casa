@@ -53,6 +53,8 @@ import { t, useI18n } from '@/i18n';
 import { intlLocale } from '@/i18n/format';
 import { systemScreen } from '@/security/system-screen';
 import { keepOutOfBackups } from '@/storage/backup-exclusion';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 const MIN_PASSWORD = 8;
 // While the key is derived from the password (PBKDF2, slow in pure JS): create and restore
@@ -109,6 +111,7 @@ export default function BackupScreen() {
   const styles = useThemedStyles(makeStyles);
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const large = useWindowDimensions().fontScale > 1.3; // larger text: names wrap
   const iconRow = useIconRow(); // large text: every icon on its own line, above its text
   const { t } = useI18n();
@@ -506,7 +509,7 @@ export default function BackupScreen() {
           style={styles.screen}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? insets.top + 24 : 24, paddingBottom: insets.bottom + 40 }]}>
+          contentContainerStyle={[styles.content, { paddingTop: Platform.OS === 'android' ? insets.top + 24 : 24, paddingBottom: bottomInset + 40 }]}>
           <View>
             {!working && (
               <RoundIconButton
@@ -523,6 +526,7 @@ export default function BackupScreen() {
           </View>
           {body}
         </ScrollView>
+        <AndroidNavBarBackdrop />
       </KeyboardAvoider>
 
       <ActionSheet

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { LogoMark } from '@/components/logo-mark';
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
 import { Group, Row } from '@/components/grouped-list';
@@ -41,6 +41,7 @@ export default function AboutScreen() {
         </Group>
         <AndroidBottomInset />
       </ScrollView>
+      <AndroidNavBarBackdrop />
 
       <HeaderButton placement="right" dismiss variant="done" label={t('common.done')} onPress={() => router.back()} />
     </>

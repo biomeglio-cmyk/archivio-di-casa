@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { DateCalendar } from '@/components/date-calendar';
 import { Choice, Group, Row } from '@/components/grouped-list';
 import { SecondaryButton } from '@/components/secondary-button';
@@ -149,6 +149,7 @@ function DeadlineContent({ document }: { document: DocumentDetail }) {
         )}
         <AndroidBottomInset />
       </ScrollView>
+      <AndroidNavBarBackdrop />
 
       <HeaderButton placement="left" dismiss label={t('common.cancel')} onPress={() => router.back()} />
       <HeaderButton placement="right" variant="done" disabled={saving} label={t('common.save')} onPress={save} />

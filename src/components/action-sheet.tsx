@@ -3,7 +3,6 @@ import { ToastSlot } from '@/components/toast';
 import { Icon } from '@/components/icon';
 import { useEffect, useRef } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { modalAnimation, useReduceMotion } from '@/a11y/accessibility';
 import { GlassFill } from '@/components/glass-fill';
@@ -13,6 +12,7 @@ import { FONTS } from '@/constants/typography';
 import { useI18n } from '@/i18n';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 export type SheetAction = {
   key: string;
@@ -40,7 +40,7 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose, onDism
   const large = useLargeText();
   const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const pending = useRef<(() => void) | null>(null);
   const reduceMotion = useReduceMotion();
   const window = useWindowDimensions();
@@ -79,7 +79,7 @@ export function ActionSheet({ visible, title, subtitle, actions, onClose, onDism
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) + 14 }]} accessibilityRole="menu">
+        <View style={[styles.sheet, { paddingBottom: Math.max(bottomInset, 20) + 14 }]} accessibilityRole="menu">
           <GlassFill />
           <View style={styles.grabber} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           <Text style={styles.title} accessibilityRole="header">

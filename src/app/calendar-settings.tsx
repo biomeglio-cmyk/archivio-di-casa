@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AndroidBottomInset } from '@/components/android-bottom-inset';
+import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { announce } from '@/a11y/accessibility';
 import { getCalendarSettings, type CalendarSettings } from '@/calendar/calendar-settings';
 import {
@@ -92,52 +92,55 @@ export default function CalendarSettingsSheet() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <ThemedText style={styles.title} accessibilityRole="header">
-        {t('calendarSettings.title')}
-      </ThemedText>
-      <ThemedText themeColor="textSecondary">{t('calendarSettings.intro')}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {t('calendarSettings.details')}
-      </ThemedText>
+    <View style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <ThemedText style={styles.title} accessibilityRole="header">
+          {t('calendarSettings.title')}
+        </ThemedText>
+        <ThemedText themeColor="textSecondary">{t('calendarSettings.intro')}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {t('calendarSettings.details')}
+        </ThemedText>
 
-      {permission === 'ask' && <PrimaryButton label={t('calendarSettings.allowAccess')} onPress={askPermission} />}
+        {permission === 'ask' && <PrimaryButton label={t('calendarSettings.allowAccess')} onPress={askPermission} />}
 
-      {permission === 'denied' && (
-        <>
-          <ThemedText themeColor="textSecondary">{t('calendarSettings.denied')}</ThemedText>
-          <PrimaryButton label={t('calendarSettings.openSettings')} onPress={() => Linking.openSettings()} />
-        </>
-      )}
+        {permission === 'denied' && (
+          <>
+            <ThemedText themeColor="textSecondary">{t('calendarSettings.denied')}</ThemedText>
+            <PrimaryButton label={t('calendarSettings.openSettings')} onPress={() => Linking.openSettings()} />
+          </>
+        )}
 
-      {permission === 'granted' && (
-        <>
-          <WhiteCard style={styles.card}>
-            {/* One switch for VoiceOver: the whole row toggles, the drawn switch is hidden */}
-            <Pressable
-              onPress={() => toggle(!settings.enabled)}
-              disabled={busy}
-              accessibilityRole="switch"
-              accessibilityLabel={t('calendarSettings.switchLabel')}
-              accessibilityState={{ checked: settings.enabled, disabled: busy, busy }}
-              style={styles.switchRow}>
-              <ThemedText style={styles.switchLabel}>{t('calendarSettings.switchLabel')}</ThemedText>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Switch value={settings.enabled} onValueChange={toggle} disabled={busy} />
-              </View>
-            </Pressable>
-          </WhiteCard>
+        {permission === 'granted' && (
+          <>
+            <WhiteCard style={styles.card}>
+              {/* One switch for VoiceOver: the whole row toggles, the drawn switch is hidden */}
+              <Pressable
+                onPress={() => toggle(!settings.enabled)}
+                disabled={busy}
+                accessibilityRole="switch"
+                accessibilityLabel={t('calendarSettings.switchLabel')}
+                accessibilityState={{ checked: settings.enabled, disabled: busy, busy }}
+                style={styles.switchRow}>
+                <ThemedText style={styles.switchLabel}>{t('calendarSettings.switchLabel')}</ThemedText>
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <Switch value={settings.enabled} onValueChange={toggle} disabled={busy} />
+                </View>
+              </Pressable>
+            </WhiteCard>
 
-          {busy && <ActivityIndicator />}
-          {status && !busy && (
-            <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
-              {status}
-            </ThemedText>
-          )}
-        </>
-      )}
-      <AndroidBottomInset />
-    </ScrollView>
+            {busy && <ActivityIndicator />}
+            {status && !busy && (
+              <ThemedText type="small" themeColor="textSecondary" style={styles.status}>
+                {status}
+              </ThemedText>
+            )}
+          </>
+        )}
+        <AndroidBottomInset />
+      </ScrollView>
+      <AndroidNavBarBackdrop />
+    </View>
   );
 }
 

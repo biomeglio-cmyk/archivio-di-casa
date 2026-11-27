@@ -21,6 +21,7 @@ import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { capitalize } from '@/utils/dates';
 import { monthName } from '@/i18n/format';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 const ART_WIDTH = 338; // the illustration box of the design (390 - 2 × 26)
 const ART_HEIGHT = 380;
@@ -45,6 +46,7 @@ export default function OnboardingScreen() {
   const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const { t } = useI18n();
   const reduceMotion = useReduceMotion();
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -97,7 +99,7 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
+    <View style={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: bottomInset + 16 }]}>
       <View style={styles.topBar}>
         {!last && (
           <Pressable onPress={close} hitSlop={12} accessibilityRole="button" style={styles.skipButton}>

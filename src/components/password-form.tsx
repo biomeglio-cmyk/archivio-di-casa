@@ -57,6 +57,8 @@ import { chooseAction } from '@/utils/action-sheet';
 import { generatePassword, passwordStrength, wheelHex } from '@/utils/password-tools';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { systemScreen } from '@/security/system-screen';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
+import { useBottomInset } from '@/hooks/use-bottom-inset';
 
 
 type ImageChange = { kind: 'keep' } | { kind: 'new'; uri: string; source: 'scan' | 'gallery' } | { kind: 'remove' };
@@ -82,6 +84,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
   const { t } = useI18n();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(); // Android: the navigation bar, also when the measured inset is 0
   const large = useWindowDimensions().fontScale > 1.3; // larger text: 2 types per row, names on 2 lines
   // Large text: every leading icon on its own line, the texts and controls on the whole width under it
   const iconAbove = useLargeText();
@@ -297,7 +300,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
         scrollEnabled={!wheelDragging}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 36 }]}>
+        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8, paddingBottom: bottomInset + 36 }]}>
         <View style={styles.bar}>
           <RoundIconButton symbol="chevron.left" accessibilityLabel={t('common.back')} background={PASSWORD_TINT(theme)} color={theme.text} onPress={() => router.back()} />
           <Text style={styles.heading} accessibilityRole="header">
@@ -635,6 +638,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
         <PrimaryButton label={t('passwordForm.saveButton')} disabled={!canSave} onPress={save} style={styles.save} />
         {!title.trim() && <Text style={styles.note}>{t('passwordForm.saveHint')}</Text>}
       </ScrollView>
+      <AndroidNavBarBackdrop />
     </KeyboardAvoider>
   );
 }

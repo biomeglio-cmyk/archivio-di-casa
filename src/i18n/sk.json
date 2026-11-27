@@ -1171,6 +1171,9 @@
     "intro_one": "Zadarmo až pre {{count}} dokument alebo kartu. Ak ich chceš pridať, koľko chceš, odomkni aplikáciu jednorazovou platbou.",
     "intro_few": "Zadarmo až pre {{count}} dokumenty a karty. Ak ich chceš pridať, koľko chceš, odomkni aplikáciu jednorazovou platbou.",
     "intro_other": "Zadarmo až pre {{count}} dokumentov a kariet. Ak ich chceš pridať, koľko chceš, odomkni aplikáciu jednorazovou platbou.",
+    "unlockedTag": "Plná verzia",
+    "unlockedIntro": "Všetko je odomknuté jedinou platbou, bez predplatného: patrí ti navždy.",
+    "includedTitle": "Čo je zahrnuté",
     "benefits": {
       "unlimited": {
         "title": "Neobmedzene dokumentov",

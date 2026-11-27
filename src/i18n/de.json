@@ -1121,6 +1121,9 @@
     "title": "Alle deine Dokumente, ohne Limit",
     "intro_one": "Gratis für bis zu {{count}} Dokument oder Karte. Um so viele hinzuzufügen, wie du willst, schalte es mit einer einmaligen Zahlung frei.",
     "intro_other": "Gratis für bis zu {{count}} Dokumente und Karten. Um so viele hinzuzufügen, wie du willst, schalte es mit einer einmaligen Zahlung frei.",
+    "unlockedTag": "Vollversion",
+    "unlockedIntro": "Du hast alles mit einer einzigen Zahlung freigeschaltet, ohne Abo: Es gehört dir für immer.",
+    "includedTitle": "Das ist enthalten",
     "benefits": {
       "unlimited": {
         "title": "Unbegrenzt Dokumente",

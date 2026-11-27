@@ -1114,6 +1114,9 @@
     "title": "All your documents, no limits",
     "intro_one": "Free for up to {{count}} document or card. To add as many as you like, unlock it with a single payment.",
     "intro_other": "Free for up to {{count}} documents and cards. To add as many as you like, unlock it with a single payment.",
+    "unlockedTag": "Full version",
+    "unlockedIntro": "You unlocked everything with a single payment, no subscription: it's yours forever.",
+    "includedTitle": "What's included",
     "benefits": {
       "unlimited": {
         "title": "Unlimited documents",

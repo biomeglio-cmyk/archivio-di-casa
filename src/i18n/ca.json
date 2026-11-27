@@ -1114,6 +1114,9 @@
     "title": "Tots els teus documents, sense límits",
     "intro_one": "Gratis fins a {{count}} document o targeta. Per afegir-ne tants com vulguis, desbloqueja-la amb un sol pagament.",
     "intro_other": "Gratis fins a {{count}} documents i targetes. Per afegir-ne tants com vulguis, desbloqueja-la amb un sol pagament.",
+    "unlockedTag": "Versió completa",
+    "unlockedIntro": "Ho has desbloquejat tot amb un sol pagament, sense subscripcions: és teu per sempre.",
+    "includedTitle": "Què inclou",
     "benefits": {
       "unlimited": {
         "title": "Documents il·limitats",

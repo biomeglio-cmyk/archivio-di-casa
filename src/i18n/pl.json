@@ -1228,6 +1228,9 @@
     "intro_few": "Za darmo do {{count}} dokumentów i kart. Aby dodać ich, ile chcesz, odblokuj aplikację jedną płatnością.",
     "intro_many": "Za darmo do {{count}} dokumentów i kart. Aby dodać ich, ile chcesz, odblokuj aplikację jedną płatnością.",
     "intro_other": "Za darmo do {{count}} dokumentów i kart. Aby dodać ich, ile chcesz, odblokuj aplikację jedną płatnością.",
+    "unlockedTag": "Pełna wersja",
+    "unlockedIntro": "Wszystko odblokowane jedną płatnością, bez subskrypcji: jest twoje na zawsze.",
+    "includedTitle": "Co obejmuje",
     "benefits": {
       "unlimited": {
         "title": "Nieograniczone dokumenty",

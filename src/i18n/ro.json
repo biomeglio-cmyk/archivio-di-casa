@@ -1171,6 +1171,9 @@
     "intro_one": "Gratuit pentru până la {{count}} document sau card. Ca să adaugi câte vrei, deblochează aplicația cu o singură plată.",
     "intro_few": "Gratuit pentru până la {{count}} documente și carduri. Ca să adaugi câte vrei, deblochează aplicația cu o singură plată.",
     "intro_other": "Gratuit pentru până la {{count}} de documente și carduri. Ca să adaugi câte vrei, deblochează aplicația cu o singură plată.",
+    "unlockedTag": "Versiunea completă",
+    "unlockedIntro": "Ai deblocat totul cu o singură plată, fără abonament: e al tău pentru totdeauna.",
+    "includedTitle": "Ce include",
     "benefits": {
       "unlimited": {
         "title": "Documente nelimitate",

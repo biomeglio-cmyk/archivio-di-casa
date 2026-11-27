@@ -1114,6 +1114,9 @@
     "title": "Tüm belgelerin, sınırsız",
     "intro_one": "{{count}} belge veya karta kadar ücretsiz. İstediğin kadar eklemek için tek seferlik ödemeyle kilidini aç.",
     "intro_other": "{{count}} belge ve karta kadar ücretsiz. İstediğin kadar eklemek için tek seferlik ödemeyle kilidini aç.",
+    "unlockedTag": "Tam sürüm",
+    "unlockedIntro": "Her şeyi tek bir ödemeyle, abonelik olmadan açtın: sonsuza kadar senin.",
+    "includedTitle": "Neler dahil",
     "benefits": {
       "unlimited": {
         "title": "Sınırsız belge",

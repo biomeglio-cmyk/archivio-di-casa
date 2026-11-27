@@ -1114,6 +1114,9 @@
     "title": "Alle dine dokumenter, uden grænser",
     "intro_one": "Gratis til op til {{count}} dokument eller kort. Lås op med én betaling for at tilføje så mange, du vil.",
     "intro_other": "Gratis til op til {{count}} dokumenter og kort. Lås op med én betaling for at tilføje så mange, du vil.",
+    "unlockedTag": "Fuld version",
+    "unlockedIntro": "Du har låst alt op med én betaling, uden abonnement: det er dit for altid.",
+    "includedTitle": "Det er inkluderet",
     "benefits": {
       "unlimited": {
         "title": "Ubegrænset antal dokumenter",

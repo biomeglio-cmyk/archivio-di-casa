@@ -1114,6 +1114,9 @@
     "title": "Minden dokumentumod, korlátok nélkül",
     "intro_one": "Ingyenes legfeljebb {{count}} dokumentumig vagy kártyáig. Ha korlátlanul szeretnél hozzáadni, oldd fel egyetlen fizetéssel.",
     "intro_other": "Ingyenes legfeljebb {{count}} dokumentumig és kártyáig. Ha korlátlanul szeretnél hozzáadni, oldd fel egyetlen fizetéssel.",
+    "unlockedTag": "Teljes verzió",
+    "unlockedIntro": "Mindent feloldottál egyetlen fizetéssel, előfizetés nélkül: örökre a tiéd.",
+    "includedTitle": "Mit tartalmaz",
     "benefits": {
       "unlimited": {
         "title": "Korlátlan dokumentum",

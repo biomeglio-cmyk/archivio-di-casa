@@ -1228,6 +1228,9 @@
     "intro_two": "Brezplačno do {{count}} dokumentov in kartic. Če želiš dodati, kolikor hočeš, odkleni z enkratnim plačilom.",
     "intro_few": "Brezplačno do {{count}} dokumentov in kartic. Če želiš dodati, kolikor hočeš, odkleni z enkratnim plačilom.",
     "intro_other": "Brezplačno do {{count}} dokumentov in kartic. Če želiš dodati, kolikor hočeš, odkleni z enkratnim plačilom.",
+    "unlockedTag": "Polna različica",
+    "unlockedIntro": "Vse je odklenjeno z enim samim plačilom, brez naročnine: tvoje je za vedno.",
+    "includedTitle": "Kaj je vključeno",
     "benefits": {
       "unlimited": {
         "title": "Neomejeno dokumentov",

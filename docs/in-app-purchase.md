@@ -144,6 +144,9 @@ through the internal testing track, with the same package and a version code tha
      document. All of it must still work.
 3. **Purchase**: "Sblocca per …" leads to the store sheet; pay, and the screen shows "Sbloccato".
    - The limit is gone at once, everywhere (the "+" no longer has a lock).
+   - The Sblocca screen becomes the unlocked state: "Versione completa", "Sbloccato" and what is
+     included, with no free-version counter, no price and no purchase button; "Fine", Termini and
+     Privacy stay. The same after a restore and when opened later from Impostazioni.
 4. **Cancel**: close the store sheet. You are back on the screen with no error message.
 5. **Pending**:
    - Android: pay with the slow test card. "Acquisto in attesa" appears, and a few minutes later

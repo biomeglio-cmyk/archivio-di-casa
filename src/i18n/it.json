@@ -1114,6 +1114,9 @@
     "title": "Tutti i tuoi documenti, senza limiti",
     "intro_one": "Gratis fino a {{count}} documento o tessera. Per aggiungerne quanti vuoi, la sblocchi con un solo pagamento.",
     "intro_other": "Gratis fino a {{count}} documenti e tessere. Per aggiungerne quanti vuoi, la sblocchi con un solo pagamento.",
+    "unlockedTag": "Versione completa",
+    "unlockedIntro": "Hai sbloccato tutto con un solo pagamento, senza abbonamenti: è tuo per sempre.",
+    "includedTitle": "Cosa è incluso",
     "benefits": {
       "unlimited": {
         "title": "Documenti senza limiti",

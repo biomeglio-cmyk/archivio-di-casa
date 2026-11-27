@@ -50,6 +50,9 @@ function remainingText(remaining: number): string {
 
 // "Sblocca" (docs/design/Sblocca.dc.html): what the free version allows, how much is used, the
 // one-time purchase at the store's own price (purchase/purchase-service.ts), "Ripristina acquisto".
+// Once unlocked (bought now, restored, or opened later from Impostazioni › "Versione completa"):
+// the same screen as a confirmation, "Sbloccato" and what is included, with no counter, price or
+// purchase button; "Fine", Termini and Privacy stay.
 export default function UnlockScreen() {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -104,15 +107,33 @@ export default function UnlockScreen() {
             <LogoMark size={76} radius={17} />
           </View>
           <View style={styles.tag}>
-            <Text style={styles.tagText}>{t('unlock.tag', { used, limit })}</Text>
+            <Text style={styles.tagText}>{unlocked ? t('unlock.unlockedTag') : t('unlock.tag', { used, limit })}</Text>
           </View>
           <NoBreakText style={styles.title} accessibilityRole="header">
             {t('unlock.title')}
           </NoBreakText>
-          <Text style={styles.intro}>{t('unlock.intro', { count: limit })}</Text>
+          <Text style={styles.intro}>{unlocked ? t('unlock.unlockedIntro') : t('unlock.intro', { count: limit })}</Text>
         </View>
 
-        <WhiteCard style={styles.benefits}>
+        {/* Unlocked: the confirmation first, then what is included */}
+        {unlocked && (
+          <>
+            <View style={[styles.notice, styles.noticeDone]} accessible accessibilityLiveRegion="polite">
+              <View style={styles.noticeTitleRow}>
+                <Icon name="checkmark.circle.fill" tintColor={theme.success} size={20} />
+                <Text style={[styles.noticeTitle, styles.noticeTitleDone]}>{t('unlock.doneTitle')}</Text>
+              </View>
+              <Text style={styles.noticeText}>
+                {state.restoreResult === 'restored' ? t('unlock.restored') : t('unlock.doneText')}
+              </Text>
+            </View>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              {t('unlock.includedTitle')}
+            </Text>
+          </>
+        )}
+
+        <WhiteCard style={[styles.benefits, unlocked && styles.benefitsUnlocked]}>
           {BENEFITS.map((benefit) => (
             // One element for VoiceOver: "Documenti illimitati, …"
             <View
@@ -131,66 +152,60 @@ export default function UnlockScreen() {
           ))}
         </WhiteCard>
 
-        <Text style={styles.sectionTitle} accessibilityRole="header">
-          {t('unlock.sectionTitle')}
-        </Text>
-        <WhiteCard style={styles.usage}>
-          <View
-            style={styles.usageRow}
-            accessible
-            accessibilityLabel={`${t('unlock.usageLabel')}, ${t('unlock.usageValue', { used, limit })}`}>
-            <Text style={styles.usageLabel}>{t('unlock.usageLabel')}</Text>
-            <Text style={styles.usageValue}>{t('unlock.usageValue', { used, limit })}</Text>
-          </View>
-          <View style={styles.usageBar}>
-            <ProgressBar
-              share={usage?.share ?? 0}
-              height={10}
-              accessibilityLabel={t('unlock.usageA11y')}
-              max={limit}
-              now={Math.min(used, limit)}
-            />
-          </View>
-          <Text style={styles.usageNote}>
-            {remainingText(usage?.remaining ?? limit)} {t('unlock.keptNote')}
-          </Text>
-        </WhiteCard>
+        {/* The free version and the price: only before the unlock */}
+        {!unlocked && (
+          <>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              {t('unlock.sectionTitle')}
+            </Text>
+            <WhiteCard style={styles.usage}>
+              <View
+                style={styles.usageRow}
+                accessible
+                accessibilityLabel={`${t('unlock.usageLabel')}, ${t('unlock.usageValue', { used, limit })}`}>
+                <Text style={styles.usageLabel}>{t('unlock.usageLabel')}</Text>
+                <Text style={styles.usageValue}>{t('unlock.usageValue', { used, limit })}</Text>
+              </View>
+              <View style={styles.usageBar}>
+                <ProgressBar
+                  share={usage?.share ?? 0}
+                  height={10}
+                  accessibilityLabel={t('unlock.usageA11y')}
+                  max={limit}
+                  now={Math.min(used, limit)}
+                />
+              </View>
+              <Text style={styles.usageNote}>
+                {remainingText(usage?.remaining ?? limit)} {t('unlock.keptNote')}
+              </Text>
+            </WhiteCard>
 
-        <View
-          style={[styles.price, large && styles.priceLarge]}
-          accessible
-          accessibilityLabel={[t('unlock.priceTitle'), priceText, t('unlock.priceText')].filter(Boolean).join(', ')}>
-          <View style={styles.priceTexts}>
-            <Text style={styles.priceTitle}>{t('unlock.priceTitle')}</Text>
-            <Text style={styles.priceText}>{t('unlock.priceText')}</Text>
-          </View>
-          {state.price ? (
-            <Text style={styles.priceValue}>{state.price}</Text>
-          ) : state.priceFailed ? (
-            <Text style={styles.priceMissing}>{priceText}</Text>
-          ) : null}
-        </View>
-        {!state.price && state.priceFailed && !unlocked && (
-          <View style={styles.retry}>
-            <Link label={t('common.retry')} onPress={retryPrice} role="button" />
-          </View>
+            <View
+              style={[styles.price, large && styles.priceLarge]}
+              accessible
+              accessibilityLabel={[t('unlock.priceTitle'), priceText, t('unlock.priceText')].filter(Boolean).join(', ')}>
+              <View style={styles.priceTexts}>
+                <Text style={styles.priceTitle}>{t('unlock.priceTitle')}</Text>
+                <Text style={styles.priceText}>{t('unlock.priceText')}</Text>
+              </View>
+              {state.price ? (
+                <Text style={styles.priceValue}>{state.price}</Text>
+              ) : state.priceFailed ? (
+                <Text style={styles.priceMissing}>{priceText}</Text>
+              ) : null}
+            </View>
+            {!state.price && state.priceFailed && (
+              <View style={styles.retry}>
+                <Link label={t('common.retry')} onPress={retryPrice} role="button" />
+              </View>
+            )}
+          </>
         )}
 
         {unlocked ? (
-          <>
-            <View style={[styles.notice, styles.noticeDone]} accessible accessibilityLiveRegion="polite">
-              <View style={styles.noticeTitleRow}>
-                <Icon name="checkmark.circle.fill" tintColor={theme.success} size={20} />
-                <Text style={[styles.noticeTitle, styles.noticeTitleDone]}>{t('unlock.doneTitle')}</Text>
-              </View>
-              <Text style={styles.noticeText}>
-                {state.restoreResult === 'restored' ? t('unlock.restored') : t('unlock.doneText')}
-              </Text>
-            </View>
-            <View style={styles.buy}>
-              <PrimaryButton label={t('common.done')} onPress={() => router.back()} />
-            </View>
-          </>
+          <View style={styles.buy}>
+            <PrimaryButton label={t('common.done')} onPress={() => router.back()} />
+          </View>
         ) : (
           <>
             {pending ? (
@@ -314,6 +329,10 @@ const makeStyles = (c: Palette) =>
     marginTop: 22,
     padding: 18,
     gap: 14,
+  },
+  // Unlocked: under the "Cosa è incluso" header
+  benefitsUnlocked: {
+    marginTop: 12,
   },
   benefit: {
     flexDirection: 'row',

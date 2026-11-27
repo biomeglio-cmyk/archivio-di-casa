@@ -1171,6 +1171,9 @@
     "intro_one": "Besplatno do {{count}} dokumenta ili kartice. Da dodaš koliko god želiš, otključaj jednom uplatom.",
     "intro_few": "Besplatno do {{count}} dokumenta i kartice. Da dodaš koliko god želiš, otključaj jednom uplatom.",
     "intro_other": "Besplatno do {{count}} dokumenata i kartica. Da dodaš koliko god želiš, otključaj jednom uplatom.",
+    "unlockedTag": "Puna verzija",
+    "unlockedIntro": "Sve je otključano jednim plaćanjem, bez pretplate: tvoje je zauvijek.",
+    "includedTitle": "Što je uključeno",
     "benefits": {
       "unlimited": {
         "title": "Neograničeno dokumenata",

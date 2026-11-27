@@ -1114,6 +1114,9 @@
     "title": "Al je documenten, zonder limiet",
     "intro_one": "Gratis voor maximaal {{count}} document of pasje. Om er zoveel toe te voegen als je wilt, ontgrendel je de app met één betaling.",
     "intro_other": "Gratis voor maximaal {{count}} documenten en pasjes. Om er zoveel toe te voegen als je wilt, ontgrendel je de app met één betaling.",
+    "unlockedTag": "Volledige versie",
+    "unlockedIntro": "Je hebt alles ontgrendeld met één betaling, zonder abonnement: het is voor altijd van jou.",
+    "includedTitle": "Wat erbij zit",
     "benefits": {
       "unlimited": {
         "title": "Onbeperkt documenten",

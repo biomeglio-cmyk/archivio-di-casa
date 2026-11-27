@@ -1114,6 +1114,9 @@
     "title": "Kaikki asiakirjasi ilman rajoja",
     "intro_one": "Ilmainen enintään {{count}} asiakirjalle tai kortille. Lisää niin monta kuin haluat avaamalla rajoitukset yhdellä maksulla.",
     "intro_other": "Ilmainen enintään {{count}} asiakirjalle ja kortille. Lisää niin monta kuin haluat avaamalla rajoitukset yhdellä maksulla.",
+    "unlockedTag": "Täysversio",
+    "unlockedIntro": "Avasit kaiken yhdellä maksulla, ilman tilausta: se on sinun ikuisesti.",
+    "includedTitle": "Mitä siihen kuuluu",
     "benefits": {
       "unlimited": {
         "title": "Rajattomasti asiakirjoja",

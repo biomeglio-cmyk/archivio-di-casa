@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Sottomano belgelerini fotoğraflamak için kamerayı kullanır.",
+    "NSPhotoLibraryUsageDescription": "Sottomano belgelerini içe aktarmak için fotoğraflarına erişir.",
+    "NSCalendarsUsageDescription": "Sottomano belgelerinin son tarihlerini seçtiğin takvime ekler.",
+    "NSCalendarsFullAccessUsageDescription": "Sottomano belgelerinin son tarihlerini seçtiğin takvime ekler.",
+    "NSFaceIDUsageDescription": "Sottomano belgelerini korumak için Face ID kullanır."
+  }
+}

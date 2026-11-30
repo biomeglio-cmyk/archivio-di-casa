@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Se você ativar o Calendário, os vencimentos são gravados no calendário do celular que você escolher. Ao enviar um documento, você decide com quem compartilhá-lo.",
     "onPhone": "Seus documentos ficam no seu celular",
     "offline": "Sem conta e sem servidor: funciona também offline",
-    "noTracking": "Sem rastreamento e sem anúncios"
+    "noTracking": "Sem rastreamento e sem anúncios",
+    "fullPolicy": "Ler a política de privacidade completa"
   },
   "terms": {
     "intro": "Os termos de uso do Sottomano, em resumo:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Nenhuma conta de e-mail",
     "noMailMessage": "Você pode nos escrever em {{email}}.",
     "copyAddress": "Copiar endereço",
-    "copied": "Endereço copiado"
+    "copied": "Endereço copiado",
+    "supportPage": "Ajuda on-line"
+  },
+  "webPage": {
+    "hint": "Abre uma página da web no navegador",
+    "failedTitle": "Não foi possível abrir a página",
+    "failedMessage": "Não foi possível abrir {{address}} em um navegador. Você pode copiar o endereço e abri-lo mais tarde."
   },
   "discardChanges": {
     "title": "Descartar alterações?",

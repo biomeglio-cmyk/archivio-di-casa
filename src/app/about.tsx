@@ -6,14 +6,17 @@ import { HeaderButton } from '@/components/header-button';
 import { AndroidBottomInset, AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { LogoMark } from '@/components/logo-mark';
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
+import { openWebPage } from '@/actions/open-web-page';
 import { Group, Row } from '@/components/grouped-list';
 import { ThemedText } from '@/components/themed-text';
+import { PRIVACY_URL } from '@/constants/links';
 import { type Palette, Spacing } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
-// "Info e privacy" (from the Menu): app version and what happens to the user's documents
+// "Info e privacy" (Impostazioni › Privacy): app version, what happens to the user’s
+// documents, and the full privacy policy on the site (in the browser)
 export default function AboutScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useI18n();
@@ -34,6 +37,7 @@ export default function AboutScreen() {
           <Row label={t('about.onPhone')} symbol="lock.iphone" first />
           <Row label={t('about.offline')} symbol="wifi.slash" />
           <Row label={t('about.noTracking')} symbol="eye.slash" />
+          <Row label={t('about.fullPolicy')} symbol="doc.text" external onPress={() => void openWebPage(PRIVACY_URL)} />
         </Group>
 
         <Group title={t('contact.title')}>

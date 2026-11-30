@@ -1745,7 +1745,8 @@
     "privacyFooter_android": "Jeśli włączysz Kalendarz, terminy zostaną zapisane w wybranym kalendarzu telefonu. Gdy wysyłasz dokument, to Ty decydujesz, komu go udostępnić.",
     "onPhone": "Twoje dokumenty zostają na telefonie",
     "offline": "Bez konta i bez serwera: działa też offline",
-    "noTracking": "Bez śledzenia i bez reklam"
+    "noTracking": "Bez śledzenia i bez reklam",
+    "fullPolicy": "Przeczytaj pełną politykę prywatności"
   },
   "terms": {
     "intro": "Warunki korzystania z Sottomano w skrócie:",
@@ -1973,7 +1974,13 @@
     "noMailTitle_android": "Brak konta e-mail",
     "noMailMessage": "Możesz napisać do nas na {{email}}.",
     "copyAddress": "Kopiuj adres",
-    "copied": "Adres skopiowany"
+    "copied": "Adres skopiowany",
+    "supportPage": "Pomoc online"
+  },
+  "webPage": {
+    "hint": "Otwiera stronę internetową w przeglądarce",
+    "failedTitle": "Nie można otworzyć strony",
+    "failedMessage": "Nie udało się otworzyć {{address}} w przeglądarce. Możesz skopiować adres i otworzyć go później."
   },
   "discardChanges": {
     "title": "Odrzucić zmiany?",

@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Takvim’i açarsan son tarihler telefonda seçtiğin takvime yazılır. Bir belge gönderdiğinde kiminle paylaşacağına sen karar verirsin.",
     "onPhone": "Belgelerin telefonunda kalır",
     "offline": "Hesap yok, sunucu yok: çevrimdışı da çalışır",
-    "noTracking": "İzleme yok, reklam yok"
+    "noTracking": "İzleme yok, reklam yok",
+    "fullPolicy": "Gizlilik politikasının tamamını oku"
   },
   "terms": {
     "intro": "Sottomano kullanım koşulları, kısaca:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "E-posta hesabı yok",
     "noMailMessage": "Bize {{email}} adresinden yazabilirsin.",
     "copyAddress": "Adresi kopyala",
-    "copied": "Adres kopyalandı"
+    "copied": "Adres kopyalandı",
+    "supportPage": "Çevrimiçi destek"
+  },
+  "webPage": {
+    "hint": "Tarayıcıda bir web sayfası açar",
+    "failedTitle": "Sayfa açılamıyor",
+    "failedMessage": "{{address}} bir tarayıcıda açılamadı. Adresi kopyalayıp daha sonra açabilirsin."
   },
   "discardChanges": {
     "title": "Kaydetmeden çıkılsın mı?",

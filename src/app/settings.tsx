@@ -10,6 +10,8 @@ import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View } fro
 
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
 import { rateApp, turnOnAppLock } from '@/actions/app-actions';
+import { openWebPage } from '@/actions/open-web-page';
+import { SUPPORT_URL } from '@/constants/links';
 import { daysSinceLastBackup } from '@/backup/backup-layout';
 import { getCalendarSettings } from '@/calendar/calendar-settings';
 import { resyncCalendarAlarms } from '@/calendar/calendar-sync';
@@ -355,6 +357,13 @@ export default function SettingsScreen() {
             subtitle={SUPPORT_EMAIL}
             onPress={() => void writeToSupport()}
           />
+          <SettingsRow
+            symbol="globe"
+            tint={TINTS(theme).info}
+            label={t('contact.supportPage')}
+            external
+            onPress={() => void openWebPage(SUPPORT_URL)}
+          />
           <SettingsRow symbol="lock" tint={TINTS(theme).info} label={t('settings.privacy')} onPress={() => open('/about')} />
           <SettingsRow symbol="doc.text" tint={TINTS(theme).info} label={t('settings.terms')} onPress={() => open('/terms')} />
           <SettingsRow symbol="star" tint={TINTS(theme).info} label={t('settings.rate')} onPress={rateApp} />
@@ -493,14 +502,16 @@ type RowProps = {
   trailing?: ReactNode; // a switch instead of the chevron
   checked?: boolean; // with a switch: its value (VoiceOver reads the row as one switch)
   expanded?: boolean; // a row that opens something below it
+  external?: boolean; // onPress opens a web page: an "open outside" arrow, read as a link
   onPress?: () => void;
 };
 
 // One row: 36pt icon square in the section color, label 16/500 (and 12 subtitle), then a value
 // with a chevron, or a switch (the whole row toggles it). For VoiceOver the row is one element: a
 // button ("Lingua, Italiano") or, with a switch, one switch with its state (the drawn one is hidden).
-function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, expanded, onPress }: RowProps) {
+function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, expanded, external = false, onPress }: RowProps) {
   const theme = useTheme();
+  const { t } = useI18n();
   const styles = useThemedStyles(makeStyles);
   const isSwitch = checked !== undefined;
   // Large text: the icon square on its own line above the title, the texts get the whole width
@@ -508,9 +519,9 @@ function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, 
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole={isSwitch ? 'switch' : onPress ? 'button' : 'text'}
+      accessibilityRole={isSwitch ? 'switch' : external ? 'link' : onPress ? 'button' : 'text'}
       accessibilityLabel={value ? `${label}, ${value}` : label}
-      accessibilityHint={subtitle}
+      accessibilityHint={external ? [subtitle, t('webPage.hint')].filter(Boolean).join('. ') : subtitle}
       accessibilityState={isSwitch ? { checked } : expanded === undefined ? undefined : { expanded }}
       style={({ pressed }) => [styles.row, large && styles.rowLarge, pressed && onPress && styles.rowPressed]}>
       <View style={[styles.icon, { backgroundColor: tint.background }]}>
@@ -566,7 +577,7 @@ function SettingsRow({ symbol, tint, label, subtitle, value, trailing, checked, 
             {subtitle && <Text style={styles.rowSubtitle}>{subtitle}</Text>}
           </View>
           <Icon
-            name={expanded ? 'chevron.down' : 'chevron.right'}
+            name={external ? 'arrow.up.right.square' : expanded ? 'chevron.down' : 'chevron.right'}
             tintColor={theme.textSecondary}
             size={16}
             weight="semibold"

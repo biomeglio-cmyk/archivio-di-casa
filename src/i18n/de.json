@@ -1617,7 +1617,8 @@
     "onPhone": "Deine Dokumente bleiben auf deinem iPhone",
     "onPhone_android": "Deine Dokumente bleiben auf deinem Smartphone",
     "offline": "Kein Account und kein Server: funktioniert auch offline",
-    "noTracking": "Kein Tracking und keine Werbung"
+    "noTracking": "Kein Tracking und keine Werbung",
+    "fullPolicy": "Vollständige Datenschutzerklärung lesen"
   },
   "terms": {
     "intro": "Die Nutzungsbedingungen von Sottomano, kurz gefasst:",
@@ -1837,7 +1838,13 @@
     "noMailTitle_android": "Kein E-Mail-Konto",
     "noMailMessage": "Du kannst uns an {{email}} schreiben.",
     "copyAddress": "Adresse kopieren",
-    "copied": "Adresse kopiert"
+    "copied": "Adresse kopiert",
+    "supportPage": "Online-Hilfe"
+  },
+  "webPage": {
+    "hint": "Öffnet eine Webseite im Browser",
+    "failedTitle": "Seite kann nicht geöffnet werden",
+    "failedMessage": "{{address}} konnte in keinem Browser geöffnet werden. Du kannst die Adresse kopieren und später öffnen."
   },
   "discardChanges": {
     "title": "Änderungen verwerfen?",

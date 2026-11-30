@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Se ativares o Calendário, os prazos são escritos no calendário do telemóvel que escolheres. Quando envias um documento, és tu que decides com quem o partilhas.",
     "onPhone": "Os teus documentos ficam no teu telemóvel",
     "offline": "Sem conta e sem servidor: também funciona offline",
-    "noTracking": "Sem rastreio e sem anúncios"
+    "noTracking": "Sem rastreio e sem anúncios",
+    "fullPolicy": "Ler a política de privacidade completa"
   },
   "terms": {
     "intro": "As condições de utilização do Sottomano, em resumo:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Sem conta de email",
     "noMailMessage": "Podes escrever-nos para {{email}}.",
     "copyAddress": "Copiar endereço",
-    "copied": "Endereço copiado"
+    "copied": "Endereço copiado",
+    "supportPage": "Ajuda online"
+  },
+  "webPage": {
+    "hint": "Abre uma página web no navegador",
+    "failedTitle": "Não é possível abrir a página",
+    "failedMessage": "Não foi possível abrir {{address}} num navegador. Podes copiar o endereço e abri-lo mais tarde."
   },
   "discardChanges": {
     "title": "Descartar alterações?",

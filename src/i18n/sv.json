@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Om du slår på Kalender skrivs förfallodagarna till den kalender på telefonen som du väljer. När du skickar ett dokument bestämmer du vem du delar det med.",
     "onPhone": "Dina dokument stannar på telefonen",
     "offline": "Inget konto och ingen server: fungerar även offline",
-    "noTracking": "Ingen spårning och inga annonser"
+    "noTracking": "Ingen spårning och inga annonser",
+    "fullPolicy": "Läs hela integritetspolicyn"
   },
   "terms": {
     "intro": "Sottomanos användarvillkor i korthet:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Inget e-postkonto",
     "noMailMessage": "Du kan skriva till oss på {{email}}.",
     "copyAddress": "Kopiera adress",
-    "copied": "Adressen kopierades"
+    "copied": "Adressen kopierades",
+    "supportPage": "Onlinehjälp"
+  },
+  "webPage": {
+    "hint": "Öppnar en webbsida i webbläsaren",
+    "failedTitle": "Det går inte att öppna sidan",
+    "failedMessage": "{{address}} kunde inte öppnas i en webbläsare. Du kan kopiera adressen och öppna den senare."
   },
   "discardChanges": {
     "title": "Släng ändringarna?",

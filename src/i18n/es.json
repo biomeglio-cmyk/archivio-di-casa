@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Si activas Calendario, los vencimientos se escriben en el calendario del teléfono que elijas. Cuando envías un documento, decides tú con quién compartirlo.",
     "onPhone": "Tus documentos se quedan en tu teléfono",
     "offline": "Sin cuenta y sin servidor: también funciona sin conexión",
-    "noTracking": "Sin rastreo y sin anuncios"
+    "noTracking": "Sin rastreo y sin anuncios",
+    "fullPolicy": "Leer la política de privacidad completa"
   },
   "terms": {
     "intro": "Las condiciones de uso de Sottomano, en resumen:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "No hay cuenta de correo",
     "noMailMessage": "Puedes escribirnos a {{email}}.",
     "copyAddress": "Copiar dirección",
-    "copied": "Dirección copiada"
+    "copied": "Dirección copiada",
+    "supportPage": "Ayuda en línea"
+  },
+  "webPage": {
+    "hint": "Abre una página web en el navegador",
+    "failedTitle": "No se puede abrir la página",
+    "failedMessage": "No se pudo abrir {{address}} en un navegador. Puedes copiar la dirección y abrirla más tarde."
   },
   "discardChanges": {
     "title": "¿Descartar los cambios?",

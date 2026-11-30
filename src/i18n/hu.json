@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Ha bekapcsolod a Naptárat, a határidők a telefon választott naptárába kerülnek. Amikor dokumentumot küldesz, te döntöd el, kivel osztod meg.",
     "onPhone": "A dokumentumaid a telefonodon maradnak",
     "offline": "Nincs fiók és nincs szerver: offline is működik",
-    "noTracking": "Nincs követés és nincsenek hirdetések"
+    "noTracking": "Nincs követés és nincsenek hirdetések",
+    "fullPolicy": "A teljes adatvédelmi tájékoztató elolvasása"
   },
   "terms": {
     "intro": "A Sottomano felhasználási feltételei röviden:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Nincs e-mail-fiók",
     "noMailMessage": "Írhatsz nekünk ide: {{email}}.",
     "copyAddress": "Cím másolása",
-    "copied": "Cím kimásolva"
+    "copied": "Cím kimásolva",
+    "supportPage": "Online súgó"
+  },
+  "webPage": {
+    "hint": "Weboldalt nyit meg a böngészőben",
+    "failedTitle": "Az oldal nem nyitható meg",
+    "failedMessage": "A(z) {{address}} címet nem sikerült böngészőben megnyitni. Kimásolhatod a címet, és később megnyithatod."
   },
   "discardChanges": {
     "title": "Elveted a módosításokat?",

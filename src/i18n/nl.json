@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Als je Agenda aanzet, worden deadlines in de agenda op je telefoon gezet die je kiest. Als je een document stuurt, bepaal jij met wie je het deelt.",
     "onPhone": "Je documenten blijven op je telefoon",
     "offline": "Geen account en geen server: werkt ook offline",
-    "noTracking": "Geen tracking en geen advertenties"
+    "noTracking": "Geen tracking en geen advertenties",
+    "fullPolicy": "Lees het volledige privacybeleid"
   },
   "terms": {
     "intro": "De gebruiksvoorwaarden van Sottomano, in het kort:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Geen e-mailaccount",
     "noMailMessage": "Je kunt ons mailen op {{email}}.",
     "copyAddress": "Adres kopiëren",
-    "copied": "Adres gekopieerd"
+    "copied": "Adres gekopieerd",
+    "supportPage": "Online hulp"
+  },
+  "webPage": {
+    "hint": "Opent een webpagina in de browser",
+    "failedTitle": "Kan de pagina niet openen",
+    "failedMessage": "{{address}} kon niet in een browser worden geopend. Je kunt het adres kopiëren en later openen."
   },
   "discardChanges": {
     "title": "Wijzigingen weggooien?",

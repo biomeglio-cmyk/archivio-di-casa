@@ -1745,7 +1745,8 @@
     "privacyFooter_android": "Če vklopiš Koledar, se roki zapišejo v koledar v telefonu, ki ga izbereš. Ko pošlješ dokument, ti odločaš, s kom ga deliš.",
     "onPhone": "Tvoji dokumenti ostanejo v tvojem telefonu",
     "offline": "Brez računa in brez strežnika: deluje tudi brez povezave",
-    "noTracking": "Brez sledenja in brez oglasov"
+    "noTracking": "Brez sledenja in brez oglasov",
+    "fullPolicy": "Preberi celotno politiko zasebnosti"
   },
   "terms": {
     "intro": "Pogoji uporabe Sottomano na kratko:",
@@ -1973,7 +1974,13 @@
     "noMailTitle_android": "Ni e-poštnega računa",
     "noMailMessage": "Lahko nam pišeš na {{email}}.",
     "copyAddress": "Kopiraj naslov",
-    "copied": "Naslov kopiran"
+    "copied": "Naslov kopiran",
+    "supportPage": "Spletna pomoč"
+  },
+  "webPage": {
+    "hint": "Odpre spletno stran v brskalniku",
+    "failedTitle": "Strani ni mogoče odpreti",
+    "failedMessage": "Naslova {{address}} ni bilo mogoče odpreti v brskalniku. Naslov lahko kopiraš in ga odpreš pozneje."
   },
   "discardChanges": {
     "title": "Želite zavreči spremembe?",

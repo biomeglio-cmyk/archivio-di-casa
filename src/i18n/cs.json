@@ -1674,7 +1674,8 @@
     "privacyFooter_android": "Když zapneš Kalendář, termíny se zapíšou do kalendáře v telefonu, který vybereš. Když posíláš dokument, s kým ho sdílíš, rozhoduješ ty.",
     "onPhone": "Tvoje dokumenty zůstávají v telefonu",
     "offline": "Žádný účet ani server: funguje i offline",
-    "noTracking": "Žádné sledování a žádné reklamy"
+    "noTracking": "Žádné sledování a žádné reklamy",
+    "fullPolicy": "Přečíst celé zásady ochrany soukromí"
   },
   "terms": {
     "intro": "Podmínky používání Sottomano ve zkratce:",
@@ -1896,7 +1897,13 @@
     "noMailTitle_android": "Žádný e-mailový účet",
     "noMailMessage": "Můžeš nám napsat na {{email}}.",
     "copyAddress": "Kopírovat adresu",
-    "copied": "Adresa zkopírována"
+    "copied": "Adresa zkopírována",
+    "supportPage": "Online podpora"
+  },
+  "webPage": {
+    "hint": "Otevře webovou stránku v prohlížeči",
+    "failedTitle": "Stránku nelze otevřít",
+    "failedMessage": "Adresu {{address}} se nepodařilo otevřít v prohlížeči. Adresu můžeš zkopírovat a otevřít později."
   },
   "discardChanges": {
     "title": "Zahodit změny?",

@@ -3,12 +3,14 @@ import { Icon } from '@/components/icon';
 import { useEffect } from 'react';
 import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { openWebPage } from '@/actions/open-web-page';
 import { LogoMark } from '@/components/logo-mark';
 import { PrimaryButton } from '@/components/primary-button';
 import { ProgressBar } from '@/components/progress-bar';
 import { NoBreakText } from '@/components/tile-title';
 import { Text } from '@/components/text';
 import { WhiteCard } from '@/components/white-card';
+import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
 import { onSoftTint, type Palette, softTint, Spacing } from '@/constants/theme';
 import { FONTS } from '@/constants/typography';
 import { useDbQuery } from '@/hooks/use-db-query';
@@ -243,8 +245,9 @@ export default function UnlockScreen() {
               role="button"
             />
           )}
-          <Link label={t('unlock.terms')} onPress={() => router.push('/terms')} />
-          <Link label={t('unlock.privacy')} onPress={() => router.push('/about')} />
+          {/* The full terms and privacy policy on the site, in the browser */}
+          <Link label={t('unlock.terms')} onPress={() => void openWebPage(TERMS_URL)} hint={t('webPage.hint')} />
+          <Link label={t('unlock.privacy')} onPress={() => void openWebPage(PRIVACY_URL)} hint={t('webPage.hint')} />
         </View>
       </ScrollView>
       <AndroidNavBarBackdrop />
@@ -254,10 +257,24 @@ export default function UnlockScreen() {
 }
 
 // role: "link" for the pages it opens, "button" for an action ("Ripristina acquisto")
-function Link({ label, onPress, role = 'link' }: { label: string; onPress: () => void; role?: 'link' | 'button' }) {
+function Link({
+  label,
+  onPress,
+  role = 'link',
+  hint,
+}: {
+  label: string;
+  onPress: () => void;
+  role?: 'link' | 'button';
+  hint?: string;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <Pressable onPress={onPress} accessibilityRole={role} hitSlop={{ top: 14, bottom: 14, left: 6, right: 6 }}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole={role}
+      accessibilityHint={hint}
+      hitSlop={{ top: 14, bottom: 14, left: 6, right: 6 }}>
       <Text style={styles.link}>{label}</Text>
     </Pressable>
   );

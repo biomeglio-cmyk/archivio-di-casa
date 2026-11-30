@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Hvis du slår Kalender til, skrives fristerne i den kalender på telefonen, du vælger. Når du sender et dokument, bestemmer du, hvem du deler det med.",
     "onPhone": "Dine dokumenter bliver på din telefon",
     "offline": "Ingen konto og ingen server: virker også offline",
-    "noTracking": "Ingen sporing og ingen reklamer"
+    "noTracking": "Ingen sporing og ingen reklamer",
+    "fullPolicy": "Læs hele privatlivspolitikken"
   },
   "terms": {
     "intro": "Sottomanos brugsvilkår, kort fortalt:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Ingen mailkonto",
     "noMailMessage": "Du kan skrive til os på {{email}}.",
     "copyAddress": "Kopiér adresse",
-    "copied": "Adresse kopieret"
+    "copied": "Adresse kopieret",
+    "supportPage": "Online hjælp"
+  },
+  "webPage": {
+    "hint": "Åbner en webside i browseren",
+    "failedTitle": "Siden kan ikke åbnes",
+    "failedMessage": "{{address}} kunne ikke åbnes i en browser. Du kan kopiere adressen og åbne den senere."
   },
   "discardChanges": {
     "title": "Kassér ændringerne?",

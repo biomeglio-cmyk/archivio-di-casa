@@ -16,6 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SUPPORT_EMAIL, writeToSupport } from '@/actions/contact';
 import { rateApp, recommendApp } from '@/actions/app-actions';
+import { openWebPage } from '@/actions/open-web-page';
+import { SUPPORT_URL } from '@/constants/links';
 import { isBackupDue } from '@/backup/backup-layout';
 import { addByScan, addFromFiles, addFromPhotos } from '@/capture/add-actions';
 import { FreeUsageCard } from '@/components/free-usage-card';
@@ -219,6 +221,20 @@ export default function MenuScreen() {
               })
             }
           />
+          <MenuItem
+            label={t('contact.supportPage')}
+            symbol="globe"
+            link
+            accessibilityHint={t('webPage.hint')}
+            // Like "Scrivici": the menu goes away first, then the browser opens
+            onPress={() =>
+              close(() => {
+                router.back();
+                setTimeout(() => void openWebPage(SUPPORT_URL), AFTER_CLOSE_MS);
+              })
+            }
+            trailing={<Icon name="arrow.up.right.square" tintColor={theme.menuIcon} size={16} />}
+          />
           <MenuItem label={t('menu.rate')} symbol="star" onPress={rateApp} />
           <MenuItem label={t('menu.recommend')} symbol="square.and.arrow.up" onPress={recommendApp} />
 
@@ -257,10 +273,11 @@ type ItemProps = {
   trailing?: ReactNode; // badge, dot, value or switch on the right
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  link?: boolean; // opens a web page: read as a link
 };
 
 // One row: 50 high, icon 22, label 16/500 (600 indigo on lilac when it is the current screen)
-function MenuItem({ label, symbol, onPress, active = false, trailing, accessibilityLabel, accessibilityHint }: ItemProps) {
+function MenuItem({ label, symbol, onPress, active = false, trailing, accessibilityLabel, accessibilityHint, link = false }: ItemProps) {
   const theme = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { pressed, handlers } = usePressed();
@@ -271,7 +288,7 @@ function MenuItem({ label, symbol, onPress, active = false, trailing, accessibil
     <Pressable
       {...handlers}
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={link ? 'link' : 'button'}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={active ? { selected: true } : undefined}

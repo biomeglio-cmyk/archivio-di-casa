@@ -49,6 +49,9 @@ type RowProps = {
   first?: boolean; // first row of its group: no separator line above
   disabled?: boolean; // greyed, not tappable
   onPress?: () => void; // tappable row with a chevron
+  // onPress opens a web page in the browser: an "open outside" arrow instead of the chevron, and
+  // VoiceOver / TalkBack say it is a link that opens a web page
+  external?: boolean;
   children?: ReactNode; // native control on the right (Switch, Picker…)
   // A switch on the right, and the whole row is ONE VoiceOver switch (label, on/off, hint); a tap
   // anywhere on the row toggles it. Prefer it to a <Switch> in children.
@@ -65,6 +68,7 @@ export function Row({
   first = false,
   disabled = false,
   onPress,
+  external = false,
   children,
   toggle,
 }: RowProps) {
@@ -110,7 +114,9 @@ export function Row({
                 />
               )}
               {children}
-              {onPress && !disabled && <Icon name="chevron.right" tintColor={theme.textSecondary} size={14} />}
+              {onPress && !disabled && (
+                <Icon name={external ? 'arrow.up.right.square' : 'chevron.right'} tintColor={theme.textSecondary} size={external ? 16 : 14} />
+              )}
             </View>
           }
         />
@@ -142,8 +148,9 @@ export function Row({
   return onPress && !disabled ? (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={external ? 'link' : 'button'}
       accessibilityLabel={spoken}
+      accessibilityHint={external ? t('webPage.hint') : undefined}
       style={({ pressed }) => [style, pressed && { opacity: 0.6 }]}>
       {content}
     </Pressable>

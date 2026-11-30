@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Si tu actives Calendrier, les échéances sont écrites dans le calendrier du téléphone que tu choisis. Quand tu envoies un document, c’est toi qui décides avec qui le partager.",
     "onPhone": "Tes documents restent sur ton téléphone",
     "offline": "Aucun compte ni serveur : ça marche aussi hors ligne",
-    "noTracking": "Aucun pistage ni publicité"
+    "noTracking": "Aucun pistage ni publicité",
+    "fullPolicy": "Lire la politique de confidentialité complète"
   },
   "terms": {
     "intro": "Les conditions d’utilisation de Sottomano, en bref :",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Aucun compte e-mail",
     "noMailMessage": "Tu peux nous écrire à {{email}}.",
     "copyAddress": "Copier l’adresse",
-    "copied": "Adresse copiée"
+    "copied": "Adresse copiée",
+    "supportPage": "Assistance en ligne"
+  },
+  "webPage": {
+    "hint": "Ouvre une page web dans le navigateur",
+    "failedTitle": "Impossible d’ouvrir la page",
+    "failedMessage": "{{address}} n’a pas pu s’ouvrir dans un navigateur. Tu peux copier l’adresse et l’ouvrir plus tard."
   },
   "discardChanges": {
     "title": "Abandonner les modifications ?",

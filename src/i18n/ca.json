@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Si actives Calendari, els venciments s’escriuen al calendari del telèfon que triïs. Quan envies un document, tu decideixes amb qui el comparteixes.",
     "onPhone": "Els teus documents es queden al teu telèfon",
     "offline": "Sense compte i sense servidor: també funciona sense connexió",
-    "noTracking": "Sense seguiment i sense anuncis"
+    "noTracking": "Sense seguiment i sense anuncis",
+    "fullPolicy": "Llegeix la política de privadesa completa"
   },
   "terms": {
     "intro": "Les condicions d’ús de Sottomano, en resum:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "No hi ha cap compte de correu",
     "noMailMessage": "Ens pots escriure a {{email}}.",
     "copyAddress": "Copiar l’adreça",
-    "copied": "Adreça copiada"
+    "copied": "Adreça copiada",
+    "supportPage": "Ajuda en línia"
+  },
+  "webPage": {
+    "hint": "Obre una pàgina web al navegador",
+    "failedTitle": "No es pot obrir la pàgina",
+    "failedMessage": "No s’ha pogut obrir {{address}} en un navegador. Pots copiar l’adreça i obrir-la més tard."
   },
   "discardChanges": {
     "title": "Vols descartar els canvis?",

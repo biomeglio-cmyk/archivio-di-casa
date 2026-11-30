@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Jos otat Kalenterin käyttöön, eräpäivät kirjoitetaan valitsemaasi puhelimen kalenteriin. Kun lähetät asiakirjan, päätät itse, kenen kanssa jaat sen.",
     "onPhone": "Asiakirjasi pysyvät puhelimessasi",
     "offline": "Ei tiliä eikä palvelinta: toimii myös offline-tilassa",
-    "noTracking": "Ei seurantaa eikä mainoksia"
+    "noTracking": "Ei seurantaa eikä mainoksia",
+    "fullPolicy": "Lue koko tietosuojaseloste"
   },
   "terms": {
     "intro": "Sottomanon käyttöehdot lyhyesti:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Ei sähköpostitiliä",
     "noMailMessage": "Voit kirjoittaa meille osoitteeseen {{email}}.",
     "copyAddress": "Kopioi osoite",
-    "copied": "Osoite kopioitu"
+    "copied": "Osoite kopioitu",
+    "supportPage": "Tuki verkossa"
+  },
+  "webPage": {
+    "hint": "Avaa verkkosivun selaimessa",
+    "failedTitle": "Sivua ei voi avata",
+    "failedMessage": "Osoitetta {{address}} ei voitu avata selaimessa. Voit kopioida osoitteen ja avata sen myöhemmin."
   },
   "discardChanges": {
     "title": "Hylätäänkö muutokset?",

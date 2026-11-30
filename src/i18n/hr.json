@@ -1674,7 +1674,8 @@
     "privacyFooter_android": "Ako uključiš Kalendar, rokovi se upisuju u kalendar na telefonu koji odabereš. Kad šalješ dokument, ti odlučuješ s kim ga dijeliš.",
     "onPhone": "Tvoji dokumenti ostaju na tvom telefonu",
     "offline": "Bez računa i bez poslužitelja: radi i izvanmrežno",
-    "noTracking": "Bez praćenja i bez oglasa"
+    "noTracking": "Bez praćenja i bez oglasa",
+    "fullPolicy": "Pročitaj cijela pravila privatnosti"
   },
   "terms": {
     "intro": "Uvjeti korištenja Sottomana ukratko:",
@@ -1896,7 +1897,13 @@
     "noMailTitle_android": "Nema računa e-pošte",
     "noMailMessage": "Možeš nam pisati na {{email}}.",
     "copyAddress": "Kopiraj adresu",
-    "copied": "Adresa kopirana"
+    "copied": "Adresa kopirana",
+    "supportPage": "Online podrška"
+  },
+  "webPage": {
+    "hint": "Otvara web-stranicu u pregledniku",
+    "failedTitle": "Stranicu nije moguće otvoriti",
+    "failedMessage": "Adresu {{address}} nije bilo moguće otvoriti u pregledniku. Adresu možeš kopirati i otvoriti kasnije."
   },
   "discardChanges": {
     "title": "Odbaciti promjene?",

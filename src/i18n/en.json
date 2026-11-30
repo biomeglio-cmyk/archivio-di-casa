@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "If you turn on Calendar, deadlines are written to the phone calendar you choose. When you send a document, you decide who to share it with.",
     "onPhone": "Your documents stay on your phone",
     "offline": "No account and no server: it works offline too",
-    "noTracking": "No tracking and no ads"
+    "noTracking": "No tracking and no ads",
+    "fullPolicy": "Read the full privacy policy"
   },
   "terms": {
     "intro": "Sottomano’s terms of use, in short:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "No email account",
     "noMailMessage": "You can write to us at {{email}}.",
     "copyAddress": "Copy address",
-    "copied": "Address copied"
+    "copied": "Address copied",
+    "supportPage": "Online support"
+  },
+  "webPage": {
+    "hint": "Opens a web page in the browser",
+    "failedTitle": "Can’t open the page",
+    "failedMessage": "{{address}} couldn’t be opened in a browser. You can copy the address and open it later."
   },
   "discardChanges": {
     "title": "Discard changes?",

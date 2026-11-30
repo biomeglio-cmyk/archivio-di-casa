@@ -1674,7 +1674,8 @@
     "privacyFooter_android": "Dacă activezi Calendarul, termenele sunt scrise în calendarul telefonului pe care îl alegi. Când trimiți un document, tu decizi cu cine îl partajezi.",
     "onPhone": "Documentele tale rămân pe telefon",
     "offline": "Fără cont și fără server: funcționează și offline",
-    "noTracking": "Fără urmărire și fără reclame"
+    "noTracking": "Fără urmărire și fără reclame",
+    "fullPolicy": "Citește politica de confidențialitate completă"
   },
   "terms": {
     "intro": "Condițiile de utilizare Sottomano, pe scurt:",
@@ -1896,7 +1897,13 @@
     "noMailTitle_android": "Niciun cont de e-mail",
     "noMailMessage": "Ne poți scrie la {{email}}.",
     "copyAddress": "Copiază adresa",
-    "copied": "Adresă copiată"
+    "copied": "Adresă copiată",
+    "supportPage": "Asistență online"
+  },
+  "webPage": {
+    "hint": "Deschide o pagină web în browser",
+    "failedTitle": "Pagina nu poate fi deschisă",
+    "failedMessage": "{{address}} nu a putut fi deschis într-un browser. Poți copia adresa și o poți deschide mai târziu."
   },
   "discardChanges": {
     "title": "Renunți la modificări?",

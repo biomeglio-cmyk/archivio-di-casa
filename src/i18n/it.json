@@ -1603,7 +1603,8 @@
     "privacyFooter_android": "Se attivi il Calendario, le scadenze vengono scritte nel calendario del telefono che scegli tu. Quando invii un documento, decidi tu con chi condividerlo.",
     "onPhone": "I tuoi documenti restano sul telefono",
     "offline": "Nessun account e nessun server: funziona anche offline",
-    "noTracking": "Nessun tracciamento e nessuna pubblicità"
+    "noTracking": "Nessun tracciamento e nessuna pubblicità",
+    "fullPolicy": "Leggi l’informativa completa"
   },
   "terms": {
     "intro": "Le condizioni d’uso di Sottomano, in breve:",
@@ -1819,7 +1820,13 @@
     "noMailTitle_android": "Nessun account email",
     "noMailMessage": "Puoi scriverci a {{email}}.",
     "copyAddress": "Copia indirizzo",
-    "copied": "Indirizzo copiato"
+    "copied": "Indirizzo copiato",
+    "supportPage": "Assistenza online"
+  },
+  "webPage": {
+    "hint": "Apre una pagina web nel browser",
+    "failedTitle": "Impossibile aprire la pagina",
+    "failedMessage": "Non è stato possibile aprire {{address}} in un browser. Puoi copiare l’indirizzo e aprirlo più tardi."
   },
   "discardChanges": {
     "title": "Uscire senza salvare?",

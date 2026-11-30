@@ -1,10 +1,13 @@
 // Generates the app icons from the mark of the launch animation (src/components/splash-overlay.tsx)
-// on the main gradient #4A5CF0 → #8B6CF0. Needs @resvg/resvg-js (not a dependency of the app):
+// and the main gradient #4A5CF0 → #8B6CF0: the launcher icons are the mark in the gradient on white,
+// the splash glyph and the favicon the white mark on the gradient. Needs @resvg/resvg-js (not a
+// dependency of the app) and sharp (a devDependency):
 //   npm install --no-save @resvg/resvg-js && node docs/brand/make-icons.js <output folder>
 // then copy the PNGs into assets/images/. The .svg files next to this script are the sources.
 const fs = require('fs');
 const path = require('path');
 const { Resvg } = require('@resvg/resvg-js');
+const sharp = require('sharp');
 
 const OUT = process.argv[2];
 const A = '#4A5CF0', B = '#8B6CF0';
@@ -15,8 +18,16 @@ const DOC = 'M428 220 L578 220 L638 280 L638 490 Q638 520 608 520 L428 520 Q398 
 const FOLD = 'M578 220 L578 262 Q578 280 596 280 L638 280 Z';
 const LINES = '<rect x="446" y="334" width="146" height="22" rx="11"/><rect x="446" y="390" width="112" height="22" rx="11"/>';
 
-// color: lines tinted like the animation (gradient end at 55 % on white); cutout: one-color mark
+// color: lines tinted like the animation (gradient end at 55 % on white); cutout: one-color mark;
+// shape: the mark as a mask (fold at 55 %), for gradientMark(); lines: the two lines alone, white
 function mark(style) {
+  if (style === 'shape') {
+    return `<path fill="#fff" d="${HAND}"/>
+    <g transform="rotate(-5 518 370)"><path fill="#fff" d="${DOC}"/><path fill="#fff" fill-opacity="0.55" d="${FOLD}"/></g>`;
+  }
+  if (style === 'lines') {
+    return `<g transform="rotate(-5 518 370)"><g fill="#FFFFFF">${LINES}</g></g>`;
+  }
   if (style === 'cutout') {
     return `<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
       <rect x="0" y="0" width="1024" height="1024" fill="#000"/>
@@ -43,13 +54,23 @@ function render(file, svg, size) {
   fs.writeFileSync(path.join(OUT, file), png);
   fs.writeFileSync(path.join(OUT, file.replace('.png', '.svg')), svg);
 }
+// The mark in the gradient: the gradient spans the whole 1024 canvas (like a full-bleed background)
+// and shows only through the mark, so the mark gets the part of it that lies under it; white lines
+// painted on top (not cut out, so no seam on a transparent canvas)
+function gradientMark(share) {
+  return `${gradient}<defs><mask id="mi" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">${placed(1024, share, 'shape')}</mask></defs>
+  <rect width="1024" height="1024" fill="url(#g)" mask="url(#mi)"/>${placed(1024, share, 'lines')}`;
+}
+
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 
-// iOS / store icon: full bleed gradient, mark at 64 % (like LogoMark in the app)
-render('logo-icon.png', svg(1024, 1024, `${gradient}<rect width="1024" height="1024" fill="url(#g)"/>${placed(1024, 0.64, 'color')}`), 1024);
-// Android adaptive icon (108 dp canvas, 66 dp safe circle): mark at 44 % so it stays inside the circle
-render('android-icon-background.png', svg(1024, 1024, `${gradient}<rect width="1024" height="1024" fill="url(#g)"/>`), 1024);
-render('android-icon-foreground.png', svg(1024, 1024, placed(1024, 0.47, 'color')), 1024);
+// iOS / store icon: opaque white, mark in the gradient at 64 %. iOS rejects icons with an alpha
+// channel: flattened on white and saved as RGB (below, after the synchronous renders)
+render('logo-icon.png', svg(1024, 1024, `<rect width="1024" height="1024" fill="#FFFFFF"/>${gradientMark(0.64)}`), 1024);
+// Android adaptive icon (108 dp canvas, 66 dp safe circle): white background, mark in the gradient
+// at 47 % on a transparent foreground so it stays inside the circle
+render('android-icon-background.png', svg(1024, 1024, `<rect width="1024" height="1024" fill="#FFFFFF"/>`), 1024);
+render('android-icon-foreground.png', svg(1024, 1024, gradientMark(0.47)), 1024);
 render('android-icon-monochrome.png', svg(1024, 1024, placed(1024, 0.47, 'cutout')), 1024);
 // Glyph alone (splash, LogoMark): the view box of the mark, 712 px wide
 render('logo-glyph.png', `<svg xmlns="http://www.w3.org/2000/svg" width="712" height="${Math.round(712 * VB.h / VB.w)}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}">${mark('color')}</svg>`, 712);
@@ -57,4 +78,14 @@ render('logo-glyph.png', `<svg xmlns="http://www.w3.org/2000/svg" width="712" he
 render('notification-icon.png', svg(1024, 1024, placed(1024, 0.84, 'cutout')), 96);
 // Web favicon: rounded gradient square
 render('favicon.png', svg(1024, 1024, `${gradient}<rect width="1024" height="1024" rx="228" fill="url(#g)"/>${placed(1024, 0.64, 'color')}`), 48);
-console.log('ok');
+// logo-icon.png without an alpha channel
+const iconFile = path.join(OUT, 'logo-icon.png');
+sharp(fs.readFileSync(iconFile))
+  .flatten({ background: '#FFFFFF' })
+  .removeAlpha()
+  .png()
+  .toBuffer()
+  .then((png) => {
+    fs.writeFileSync(iconFile, png);
+    console.log('ok');
+  });

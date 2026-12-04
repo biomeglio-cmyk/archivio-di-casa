@@ -77,6 +77,12 @@ Legend:
 - **Android WebView cannot display PDFs.** The frame would be blank, or it would try to download.
 - Fix: on Android show the generic PDF icon and note, with an "Apri con…" button. Password PDFs then open in the user's PDF app.
 
+### Zoom in Visualizza — ❌ crash (found on a Samsung, production build 10)
+- The zoom buttons called `ScrollView.scrollResponderZoomTo`, which starts with `invariant(Platform.OS === 'ios', 'zoomToRect is not implemented')` (React Native 0.88.1, `Libraries/Components/ScrollView/ScrollView.js:1106`). On Android that is a JS exception, and a release build closes the app.
+- `minimumZoomScale`, `maximumZoomScale`, `pinchGestureEnabled`, `bouncesZoom` and `centerContent` are iOS only: Android's native scroll view has no zoom at all, so pinch never did anything there.
+- No other iOS-only call in `src/` throws on Android (calendar, store review, share with `url`, the document scanner and SF Symbols are all behind a platform check).
+- **Fix (first step):** on Android the buttons draw the pages larger (`src/view/android-zoom-pages.tsx`, arithmetic in `src/view/zoom-math.ts`, `npm run test:zoom`): a vertical scroll view with a horizontal one inside, the middle of the screen kept in place, and above 100% only the page in the middle and two on each side drawn (memory). At 100% the layout is the one from before. iOS is unchanged. Pinch on Android is a later step (react-native-gesture-handler, already installed).
+
 ### "Apri con…" / Share in Visualizza — ⚠️
 - `Sharing.shareAsync(uri, { mimeType: 'application/pdf' })` works through a FileProvider. `UTI` is ignored.
 - On Android this opens the **share sheet**, not "Open with". It is acceptable.

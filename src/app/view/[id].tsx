@@ -39,13 +39,12 @@ import { type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { systemScreen } from '@/security/system-screen';
+import { AndroidZoomPages } from '@/view/android-zoom-pages';
+import { isMounted, mountedWindow, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '@/view/zoom-math';
 
 const BACKGROUND = '#1A1C30';
 const SIDE_MARGIN = 30; // equal margins left and right of a page at 100% (design: 330 of 390)
 const PAGE_GAP = 18;
-const ZOOM_MIN = 1;
-const ZOOM_MAX = 2;
-const ZOOM_STEP = 0.25;
 const A4_RATIO = 210 / 297;
 const PAPER_TEXT = '#6A6D80'; // grey text on a white page (5:1), as in the document preview
 
@@ -53,6 +52,7 @@ const PAPER_TEXT = '#6A6D80'; // grey text on a white page (5:1), as in the docu
 // background; on top ✕, the name with "N pagine · scorri in basso" and Invia; at the bottom the
 // zoom (100–200%) and "Pag. X di N". At 100% every page fits between the bars, centered; the pages
 // are stacked and centered. Pinch or the buttons zoom around the center (the iOS scroll view zoom).
+// Android: its scroll view has no zoom; the buttons draw the pages larger (AndroidZoomPages).
 // An imported PDF: its pages are drawn as images with pdf.js (offline), only when they come near
 // the screen, and behave like photos (zoom, "Pag. X di N"); "Apri con…" hands the file to another
 // app. A protected or damaged PDF is drawn by iOS (WKWebView) in the same centered frame instead.
@@ -137,9 +137,27 @@ export default function ViewDocumentScreen() {
     if (pdf && !nativePdf) pdfPages.want([current, current + 1, current - 1, current + 2]);
   }
 
+  // Android: "Pag. X" from AndroidZoomPages, the same as onScroll above at 100%
+  function onAndroidPage(current: number) {
+    setPage(current);
+    if (pdf && !nativePdf) pdfPages.want([current, current + 1, current - 1, current + 2]);
+  }
+
+  // Android, zoomed in: only the page in the middle and its neighbours are drawn (memory)
+  const drawnPages = Platform.OS === 'android' && zoom > 1 ? mountedWindow(page, sizes.length) : null;
+  // Android without pages to zoom (a PDF shown by the fallback, no pages): no zoom
+  const canZoom = Platform.OS === 'ios' || sizes.length > 0;
+
   // The zoom buttons: zoom around the center of what is on screen
   function zoomTo(target: number) {
     const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, target));
+    // Android: scrollResponderZoomTo exists only on iOS (it throws there): the pages are drawn at
+    // the new size instead, and AndroidZoomPages keeps the middle of the screen in place
+    if (Platform.OS !== 'ios') {
+      setZoom(next);
+      announce(t('a11y.viewDocument.zoomValue', { percent: Math.round(next * 100) }));
+      return;
+    }
     const { x, y, zoom: current } = view.current;
     const centerX = (x + screenWidth / 2) / current;
     const centerY = (y + screenHeight / 2) / current;
@@ -173,6 +191,58 @@ export default function ViewDocumentScreen() {
     }
   }
 
+  // Android: one page at the current zoom, as the iOS scroll view draws it; outside the drawn
+  // window a blank page of the same size keeps its place
+  function renderAndroidPage(index: number, size: { width: number; height: number }) {
+    const number = index + 1;
+    const label = t('viewDocument.pageOf', { number, total: pdf ? pdfCount : images.length });
+    if (!isMounted(number, drawnPages)) {
+      return <View key={number} style={[styles.page, size]} accessible accessibilityLabel={label} />;
+    }
+    if (!pdf) {
+      const file = images[index];
+      return (
+        <Image
+          key={number}
+          source={{ uri: resolveDocumentFile(file.path).uri }}
+          onLoad={(event) => {
+            const { width, height } = event.source;
+            if (width > 0 && height > 0) setRatios((current) => ({ ...current, [file.id]: width / height }));
+          }}
+          style={[styles.page, size]}
+          contentFit="contain"
+          accessibilityIgnoresInvertColors
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={label}
+        />
+      );
+    }
+    const drawn = pdfPages.images[number];
+    // Page 1 already exists as an image (the cover): shown until the sharper one is ready
+    const uri = drawn?.uri ?? (number === 1 && pdf.thumbPath ? resolveDocumentFile(pdf.thumbPath).uri : null);
+    if (!uri && pdfPages.failedPages[number]) {
+      return <PageFailed key={number} size={size} label={label} onOpenWith={openWith} />;
+    }
+    return uri ? (
+      <Image
+        key={number}
+        source={{ uri }}
+        style={[styles.page, size]}
+        contentFit="contain"
+        transition={reduceMotion ? 0 : 150}
+        accessibilityIgnoresInvertColors
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={label}
+      />
+    ) : (
+      <View key={number} style={[styles.page, styles.pagePending, size]} accessible accessibilityLabel={label}>
+        <ActivityIndicator color="#8A8DA6" />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen} accessibilityViewIsModal onAccessibilityEscape={() => router.back()}>
       {/* Dark screen: light clock and battery in both themes. On Android only while this screen
@@ -180,76 +250,96 @@ export default function ViewDocumentScreen() {
           icons (navigation buttons) would be invisible; the last bar component mounted wins */}
       {lightBars && <StatusBar style="light" />}
       {lightBars && <NavigationBar style="light" />}
-      <ScrollView
-        ref={scrollRef}
-        style={StyleSheet.absoluteFill}
-        minimumZoomScale={ZOOM_MIN}
-        maximumZoomScale={ZOOM_MAX}
-        pinchGestureEnabled
-        bouncesZoom
-        centerContent
-        contentInsetAdjustmentBehavior="never"
-        showsHorizontalScrollIndicator={false}
-        onScroll={onScroll}
-        scrollEventThrottle={32}>
-        <View style={[styles.pages, { width: screenWidth, paddingTop: topBar, paddingBottom: bottomBar }]}>
-          {pdf && nativePdf ? (
-            <PdfPage file={pdf} width={maxWidth} height={maxHeight} onOpenWith={openWith} renderFailed={drawable} />
-          ) : pdf ? (
-            sizes.map((size, index) => {
-              const number = index + 1;
-              const drawn = pdfPages.images[number];
-              // Page 1 already exists as an image (the cover): shown until the sharper one is ready
-              const uri = drawn?.uri ?? (number === 1 && pdf.thumbPath ? resolveDocumentFile(pdf.thumbPath).uri : null);
-              const label = t('viewDocument.pageOf', { number, total: pdfCount });
-              // Not drawn (tried twice): a message and another app instead of a spinner forever
-              if (!uri && pdfPages.failedPages[number]) {
-                return <PageFailed key={number} size={size} label={label} onOpenWith={openWith} />;
-              }
-              return uri ? (
+      {Platform.OS === 'ios' ? (
+        <ScrollView
+          ref={scrollRef}
+          style={StyleSheet.absoluteFill}
+          minimumZoomScale={ZOOM_MIN}
+          maximumZoomScale={ZOOM_MAX}
+          pinchGestureEnabled
+          bouncesZoom
+          centerContent
+          contentInsetAdjustmentBehavior="never"
+          showsHorizontalScrollIndicator={false}
+          onScroll={onScroll}
+          scrollEventThrottle={32}>
+          <View style={[styles.pages, { width: screenWidth, paddingTop: topBar, paddingBottom: bottomBar }]}>
+            {pdf && nativePdf ? (
+              <PdfPage file={pdf} width={maxWidth} height={maxHeight} onOpenWith={openWith} renderFailed={drawable} />
+            ) : pdf ? (
+              sizes.map((size, index) => {
+                const number = index + 1;
+                const drawn = pdfPages.images[number];
+                // Page 1 already exists as an image (the cover): shown until the sharper one is ready
+                const uri = drawn?.uri ?? (number === 1 && pdf.thumbPath ? resolveDocumentFile(pdf.thumbPath).uri : null);
+                const label = t('viewDocument.pageOf', { number, total: pdfCount });
+                // Not drawn (tried twice): a message and another app instead of a spinner forever
+                if (!uri && pdfPages.failedPages[number]) {
+                  return <PageFailed key={number} size={size} label={label} onOpenWith={openWith} />;
+                }
+                return uri ? (
+                  <Image
+                    key={number}
+                    source={{ uri }}
+                    style={[styles.page, size]}
+                    contentFit="contain"
+                    transition={reduceMotion ? 0 : 150}
+                    accessibilityIgnoresInvertColors
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel={label}
+                  />
+                ) : (
+                  <View
+                    key={number}
+                    style={[styles.page, styles.pagePending, size]}
+                    accessible
+                    accessibilityLabel={label}>
+                    <ActivityIndicator color="#8A8DA6" />
+                  </View>
+                );
+              })
+            ) : (
+              images.map((file, index) => (
                 <Image
-                  key={number}
-                  source={{ uri }}
-                  style={[styles.page, size]}
+                  key={file.id}
+                  source={{ uri: resolveDocumentFile(file.path).uri }}
+                  onLoad={(event) => {
+                    const { width, height } = event.source;
+                    if (width > 0 && height > 0) setRatios((current) => ({ ...current, [file.id]: width / height }));
+                  }}
+                  style={[styles.page, sizes[index]]}
                   contentFit="contain"
-                  transition={reduceMotion ? 0 : 150}
                   accessibilityIgnoresInvertColors
                   accessible
                   accessibilityRole="image"
-                  accessibilityLabel={label}
+                  accessibilityLabel={t('viewDocument.pageOf', { number: index + 1, total: images.length })}
                 />
-              ) : (
-                <View
-                  key={number}
-                  style={[styles.page, styles.pagePending, size]}
-                  accessible
-                  accessibilityLabel={label}>
-                  <ActivityIndicator color="#8A8DA6" />
-                </View>
-              );
-            })
+              ))
+            )}
+            {files && !pdf && images.length === 0 && <Text style={styles.empty}>{t('viewDocument.noPages')}</Text>}
+            {pdf && !nativePdf && pdfCount === 0 && <ActivityIndicator color="#C9CCDA" style={styles.loading} />}
+          </View>
+        </ScrollView>
+      ) : (
+        <AndroidZoomPages
+          zoom={zoom}
+          screenWidth={screenWidth}
+          screenHeight={screenHeight}
+          topBar={topBar}
+          bottomBar={bottomBar}
+          gap={PAGE_GAP}
+          heights={sizes.map((size) => size.height)}
+          onPage={onAndroidPage}>
+          {pdf && nativePdf ? (
+            <PdfPage file={pdf} width={maxWidth} height={maxHeight} onOpenWith={openWith} renderFailed={drawable} />
           ) : (
-            images.map((file, index) => (
-              <Image
-                key={file.id}
-                source={{ uri: resolveDocumentFile(file.path).uri }}
-                onLoad={(event) => {
-                  const { width, height } = event.source;
-                  if (width > 0 && height > 0) setRatios((current) => ({ ...current, [file.id]: width / height }));
-                }}
-                style={[styles.page, sizes[index]]}
-                contentFit="contain"
-                accessibilityIgnoresInvertColors
-                accessible
-                accessibilityRole="image"
-                accessibilityLabel={t('viewDocument.pageOf', { number: index + 1, total: images.length })}
-              />
-            ))
+            sizes.map((size, index) => renderAndroidPage(index, { width: size.width * zoom, height: size.height * zoom }))
           )}
           {files && !pdf && images.length === 0 && <Text style={styles.empty}>{t('viewDocument.noPages')}</Text>}
           {pdf && !nativePdf && pdfCount === 0 && <ActivityIndicator color="#C9CCDA" style={styles.loading} />}
-        </View>
-      </ScrollView>
+        </AndroidZoomPages>
+      )}
 
       <LinearGradient
         colors={[BACKGROUND, 'rgba(26, 28, 48, 0)']}
@@ -275,7 +365,7 @@ export default function ViewDocumentScreen() {
           symbol="minus"
           label={t('viewDocument.zoomOut')}
           transparent
-          disabled={zoom <= ZOOM_MIN + 0.01}
+          disabled={!canZoom || zoom <= ZOOM_MIN + 0.01}
           onPress={() => zoomTo(zoom - ZOOM_STEP)}
         />
         <Text
@@ -288,7 +378,7 @@ export default function ViewDocumentScreen() {
           symbol="plus"
           label={t('viewDocument.zoomIn')}
           transparent
-          disabled={zoom >= ZOOM_MAX - 0.01}
+          disabled={!canZoom || zoom >= ZOOM_MAX - 0.01}
           onPress={() => zoomTo(zoom + ZOOM_STEP)}
         />
         <View style={styles.divider} />

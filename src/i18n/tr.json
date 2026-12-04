@@ -964,6 +964,7 @@
     "copy": "Kopyala",
     "locked": "Face ID veya iPhone parolasından sonra görünür",
     "locked_android": "Parmak izi, yüz veya ekran kilidinden sonra görünür",
+    "authFailed": "Doğrulama başarısız oldu. Tekrar dene.",
     "wifiQrLabel": "Wi-Fi ağı QR kodu",
     "qrHint": "Kamerayla tarayıp bağlanırlar.",
     "qrLocked": "QR kodu parolayı içerir: Face ID veya iPhone parolasından sonra görünür.",

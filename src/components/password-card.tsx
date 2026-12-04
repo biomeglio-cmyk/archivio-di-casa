@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { WhiteCard } from '@/components/white-card';
 import { BRAND_COLOR } from '@/constants/brand';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
-import { authenticate } from '@/security/app-lock';
+import { authenticateToReveal } from '@/security/app-lock';
 import { readPassword } from '@/security/password-vault';
 import { useI18n } from '@/i18n';
 import { type Palette } from '@/constants/theme';
@@ -39,7 +39,7 @@ export function PasswordCard({ documentId, username }: Props) {
   }, []);
 
   async function unlockedPassword(reason: string): Promise<string | null> {
-    if (!(await authenticate(reason))) return null;
+    if (!(await authenticateToReveal(reason))) return null;
     const value = await readPassword(documentId);
     if (value === null) Alert.alert(t('passwordCard.noPasswordTitle'), t('passwordCard.noPasswordMessage'));
     return value;

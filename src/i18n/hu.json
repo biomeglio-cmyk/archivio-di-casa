@@ -964,6 +964,7 @@
     "copy": "Másolás",
     "locked": "Face ID vagy az iPhone jelkódja után látható",
     "locked_android": "Ujjlenyomat, arc vagy képernyőzár után látható",
+    "authFailed": "Az ellenőrzés nem sikerült. Próbáld újra.",
     "wifiQrLabel": "Wi‑Fi-hálózat QR-kódja",
     "qrHint": "Beolvassák a kamerával, és csatlakoznak.",
     "qrLocked": "A QR-kód tartalmazza a jelszót: Face ID vagy az iPhone jelkódja után látható.",

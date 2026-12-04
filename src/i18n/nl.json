@@ -964,6 +964,7 @@
     "copy": "Kopieer",
     "locked": "Zichtbaar na Face ID of de iPhone-toegangscode",
     "locked_android": "Zichtbaar na vingerafdruk, gezicht of schermvergrendeling",
+    "authFailed": "Verificatie mislukt. Probeer het opnieuw.",
     "wifiQrLabel": "QR-code van het wifinetwerk",
     "qrHint": "Ze scannen hem met de camera en zijn verbonden.",
     "qrLocked": "De QR-code bevat het wachtwoord: hij is zichtbaar na Face ID of de iPhone-toegangscode.",

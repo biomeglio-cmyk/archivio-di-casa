@@ -964,6 +964,7 @@
     "copy": "Kopiera",
     "locked": "Synligt efter Face ID eller iPhones lösenkod",
     "locked_android": "Synligt efter fingeravtryck, ansikte eller skärmlås",
+    "authFailed": "Verifieringen misslyckades. Försök igen.",
     "wifiQrLabel": "QR-kod för Wi-Fi-nätverket",
     "qrHint": "De skannar den med kameran och ansluter.",
     "qrLocked": "QR-koden innehåller lösenordet: den visas efter Face ID eller iPhones lösenkod.",

@@ -1072,6 +1072,7 @@
     "copy": "Kopiuj",
     "locked": "Widoczne po Face ID lub kodzie iPhone’a",
     "locked_android": "Widoczne po odcisku palca, twarzy lub blokadzie ekranu",
+    "authFailed": "Weryfikacja nie powiodła się. Spróbuj ponownie.",
     "wifiQrLabel": "Kod QR sieci Wi‑Fi",
     "qrHint": "Skanują go aparatem i się łączą.",
     "qrLocked": "Kod QR zawiera hasło: jest widoczny po Face ID lub kodzie iPhone’a.",

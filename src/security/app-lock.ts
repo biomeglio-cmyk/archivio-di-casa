@@ -1,9 +1,10 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import Storage from 'expo-sqlite/kv-store';
-import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Alert, AppState, Platform } from 'react-native';
 
 import { t } from '@/i18n';
+import { isSilentFailure, revealDecision } from '@/security/reveal-policy';
 
 // "Blocca con Face ID": on/off, kept on the phone in the key-value store (never in a backup)
 const KEY = 'security.appLock';
@@ -52,6 +53,56 @@ export async function authenticate(promptMessage: string): Promise<boolean> {
     disableDeviceFallback: false,
   });
   return result.success;
+}
+
+// Showing or copying a saved secret (PIN, password, Wi-Fi QR). A phone with no screen lock has
+// nothing to ask: allowed at once. Otherwise the system prompt, as for the app lock; cancelling it
+// stays silent, any other failure gets a short message. The app lock itself keeps authenticate().
+export async function authenticateToReveal(promptMessage: string): Promise<boolean> {
+  let level: number | null = null;
+  try {
+    level = await LocalAuthentication.getEnrolledLevelAsync();
+  } catch {
+    // not known: ask, as if there were a lock
+  }
+  if (revealDecision(level) === 'allow') return true;
+  try {
+    const result = await LocalAuthentication.authenticateAsync({
+      promptMessage,
+      cancelLabel: t('common.cancel'),
+      disableDeviceFallback: false,
+    });
+    if (result.success) return true;
+    if (isSilentFailure(result.error)) return false;
+  } catch {
+    // the prompt could not start: same message as a failure
+  }
+  Alert.alert(t('passwordDetail.authFailed'), undefined, [{ text: t('common.ok') }]);
+  return false;
+}
+
+// Whether this phone has a screen lock (or biometrics): null until known, checked again each time
+// the app comes back (the lock can be added or removed in the phone's settings meanwhile). For the
+// hints "si vede dopo…", which mean nothing on a phone with no lock.
+export function useDeviceHasLock(): boolean | null {
+  const [hasLock, setHasLock] = useState<boolean | null>(null);
+  useEffect(() => {
+    let active = true;
+    const check = () => {
+      LocalAuthentication.getEnrolledLevelAsync()
+        .then((level) => active && setHasLock(revealDecision(level) === 'ask'))
+        .catch(() => active && setHasLock(true));
+    };
+    check();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+  return hasLock;
 }
 
 export type EnableResult = 'enabled' | 'no-passcode' | 'cancelled';

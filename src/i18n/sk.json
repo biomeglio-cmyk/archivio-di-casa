@@ -1018,6 +1018,7 @@
     "copy": "Kopírovať",
     "locked": "Viditeľné po overení Face ID alebo kódom iPhonu",
     "locked_android": "Viditeľné po overení odtlačkom prsta, tvárou alebo zámkou obrazovky",
+    "authFailed": "Overenie sa nepodarilo. Skús to znova.",
     "wifiQrLabel": "QR kód siete Wi‑Fi",
     "qrHint": "Naskenujú ho fotoaparátom a pripoja sa.",
     "qrLocked": "QR kód obsahuje heslo: zobrazí sa po overení Face ID alebo kódom iPhonu.",

@@ -50,7 +50,7 @@ import { useConfirmDiscard, useHasChanged } from '@/hooks/use-confirm-discard';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useI18n } from '@/i18n';
-import { authenticate } from '@/security/app-lock';
+import { authenticateToReveal } from '@/security/app-lock';
 import { deletePassword, readPassword, savePassword } from '@/security/password-vault';
 import { chooseAction } from '@/utils/action-sheet';
 import { generatePassword, passwordStrength, wheelHex } from '@/utils/password-tools';
@@ -146,7 +146,7 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
 
   async function savedPassword(reason: string): Promise<string | null> {
     if (!existing) return null;
-    if (!(await authenticate(reason))) return null;
+    if (!(await authenticateToReveal(reason))) return null;
     return readPassword(existing.id);
   }
 

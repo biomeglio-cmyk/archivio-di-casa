@@ -1018,6 +1018,7 @@
     "copy": "Kopiraj",
     "locked": "Vidljivo nakon Face ID-ja ili šifre iPhonea",
     "locked_android": "Vidljivo nakon otiska prsta, lica ili zaključavanja zaslona",
+    "authFailed": "Provjera nije uspjela. Pokušaj ponovno.",
     "wifiQrLabel": "QR kôd Wi‑Fi mreže",
     "qrHint": "Skeniraju ga kamerom i spoje se.",
     "qrLocked": "QR kôd sadrži lozinku: vidljiv je nakon Face ID-ja ili šifre iPhonea.",

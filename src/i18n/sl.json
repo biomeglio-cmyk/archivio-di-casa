@@ -1072,6 +1072,7 @@
     "copy": "Kopiraj",
     "locked": "Vidno po Face ID ali kodi iPhona",
     "locked_android": "Vidno po prstnem odtisu, obrazu ali zaklepanju zaslona",
+    "authFailed": "Preverjanje ni uspelo. Poskusi znova.",
     "wifiQrLabel": "Koda QR omrežja Wi‑Fi",
     "qrHint": "Optično jo preberejo s kamero in se povežejo.",
     "qrLocked": "Koda QR vsebuje geslo: vidna je po Face ID ali kodi iPhona.",

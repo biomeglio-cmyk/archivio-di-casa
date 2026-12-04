@@ -971,6 +971,7 @@
     "copy": "Kopieren",
     "locked": "Sichtbar nach Face ID oder iPhone-Code",
     "locked_android": "Sichtbar nach Fingerabdruck, Gesicht oder Displaysperre",
+    "authFailed": "Überprüfung fehlgeschlagen. Versuche es erneut.",
     "wifiQrLabel": "QR-Code des WLAN-Netzwerks",
     "qrHint": "Mit der Kamera scannen und verbinden.",
     "qrLocked": "Der QR-Code enthält das Passwort: Er ist nach Face ID oder iPhone-Code sichtbar.",

@@ -964,6 +964,7 @@
     "copy": "Kopioi",
     "locked": "Näkyy Face ID:n tai iPhonen pääsykoodin jälkeen",
     "locked_android": "Näkyy sormenjäljen, kasvojen tai näytön lukituksen jälkeen",
+    "authFailed": "Vahvistus epäonnistui. Yritä uudelleen.",
     "wifiQrLabel": "Wi-Fi-verkon QR-koodi",
     "qrHint": "He skannaavat sen kameralla ja yhdistävät.",
     "qrLocked": "QR-koodi sisältää salasanan: se näkyy Face ID:n tai iPhonen pääsykoodin jälkeen.",

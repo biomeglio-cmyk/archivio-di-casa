@@ -26,7 +26,7 @@ import type { DocumentDetail, PasswordInfo } from '@/db/types';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useMaxBrightness } from '@/hooks/use-max-brightness';
 import { useI18n } from '@/i18n';
-import { authenticate } from '@/security/app-lock';
+import { authenticateToReveal, useDeviceHasLock } from '@/security/app-lock';
 import { readPassword } from '@/security/password-vault';
 import { generateBarcode } from '@/utils/barcode';
 import { passwordStrength, wifiQrPayload } from '@/utils/password-tools';
@@ -59,6 +59,11 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
   const [shown, setShown] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null); // the password, to draw the QR
   const [menuOpen, setMenuOpen] = useState(false);
+  // No screen lock: the values open at once, so the "si vede dopo…" hints are kept invisible (their
+  // space stays, nothing moves when the answer comes)
+  const hasLock = useDeviceHasLock();
+  const hintHidden = hasLock !== true;
+  const hiddenHint = hintHidden ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const } : {};
   useMaxBrightness(qr !== null);
 
   // Nothing stays visible when the app leaves the screen
@@ -73,7 +78,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
   }, []);
 
   async function unlocked(reason: string): Promise<string | null> {
-    if (!(await authenticate(reason))) return null;
+    if (!(await authenticateToReveal(reason))) return null;
     const value = await readPassword(document.id);
     if (value === null) Alert.alert(t('passwordDetail.noPasswordTitle'), t('passwordDetail.noPasswordMessage'));
     return value;
@@ -215,7 +220,9 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
                 <Text style={[styles.strengthLabel, { color: strength.color }]}>{strength.label}</Text>
               </>
             ) : (
-              <Text style={styles.locked}>{t('passwordDetail.locked')}</Text>
+              <Text {...hiddenHint} style={[styles.locked, hintHidden && styles.invisible]}>
+                {t('passwordDetail.locked')}
+              </Text>
             )}
           </View>
         </WhiteCard>
@@ -250,11 +257,13 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
                   <Text style={styles.qrHint}>{t('passwordDetail.qrHint')}</Text>
                 </>
               ) : (
-                <Text style={styles.qrHint}>
-                  {document.username
-                    ? t('passwordDetail.qrLocked')
-                    : t('passwordDetail.qrNoNetwork')}
-                </Text>
+                document.username ? (
+                  <Text {...hiddenHint} style={[styles.qrHint, hintHidden && styles.invisible]}>
+                    {t('passwordDetail.qrLocked')}
+                  </Text>
+                ) : (
+                  <Text style={styles.qrHint}>{t('passwordDetail.qrNoNetwork')}</Text>
+                )
               )}
               {document.username ? (
                 <Pressable
@@ -538,6 +547,7 @@ const makeStyles = (c: Palette) =>
     fontFamily: FONTS.semiBold,
     color: c.text,
   },
+  invisible: { opacity: 0 },
   qrHint: {
     fontSize: 14,
     lineHeight: 20,

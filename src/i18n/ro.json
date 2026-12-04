@@ -1018,6 +1018,7 @@
     "copy": "Copiază",
     "locked": "Vizibilă după Face ID sau codul de acces al iPhone-ului",
     "locked_android": "Vizibilă după amprentă, față sau blocarea ecranului",
+    "authFailed": "Verificarea nu a reușit. Încearcă din nou.",
     "wifiQrLabel": "Codul QR al rețelei Wi-Fi",
     "qrHint": "Îl scanează cu camera și se conectează.",
     "qrLocked": "Codul QR conține parola: e vizibil după Face ID sau codul de acces al iPhone-ului.",

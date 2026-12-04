@@ -964,6 +964,7 @@
     "copy": "Copy",
     "locked": "Visible after Face ID or the iPhone passcode",
     "locked_android": "Visible after your fingerprint, face or screen lock",
+    "authFailed": "Verification failed. Try again.",
     "wifiQrLabel": "Wi-Fi network QR code",
     "qrHint": "They scan it with the camera and connect.",
     "qrLocked": "The QR code contains the password: it’s visible after Face ID or the iPhone passcode.",

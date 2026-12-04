@@ -86,7 +86,8 @@
     "check:icons": "node ./scripts/check-icons.js",
     "test:pdf": "node ./scripts/test-pdf-optimize.js",
     "test:won": "node ./scripts/pdf-reference.js",
-    "test:purchase": "node ./scripts/test-purchase.js"
+    "test:purchase": "node ./scripts/test-purchase.js",
+    "test:reveal": "node ./scripts/test-reveal.js"
   },
   "private": true
 }

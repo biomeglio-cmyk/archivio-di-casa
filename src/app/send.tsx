@@ -4,7 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
 import { Icon } from '@/components/icon';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { NavigationBar } from 'expo-navigation-bar';
+import { StatusBar } from 'expo-status-bar';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { announce } from '@/a11y/accessibility';
 import { FrontBackComposer, type FrontBackComposerHandle } from '@/components/front-back-composer';
@@ -42,13 +45,15 @@ import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { setDocumentPrintFormat } from '@/db/documents';
 import { useImageAspects } from '@/hooks/use-image-aspects';
 import { canChoosePrintFormat, effectivePrintFormat, type PrintFormat } from '@/send/physical-size';
-import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { useBottomInset, useTopInset } from '@/hooks/use-bottom-inset';
+import { AndroidNavBarBackdrop } from '@/components/android-bottom-inset';
 import { useSQLiteContext } from 'expo-sqlite';
 
 // Warnings: soft orange box, dark orange text
 const WARNING_COLORS = (p: Palette) => ({ text: onSoftTint(p, '#B35400', '#FFB089'), background: softTint(p, '#FFF1E0', '#2A1E24') });
 
-// Sheet "Invia" (docs/design/Invia.dc.html): /send?ids=12 for one document, /send?ids=3,7,9&label=…
+// Sheet "Invia" on iOS, a full page on Android (see _layout.tsx) (docs/design/Invia.dc.html):
+// /send?ids=12 for one document, /send?ids=3,7,9&label=…
 // for several. The document with "PDF unico · 2 pagine · 1,2 MB", PDF / Foto, then Email, WhatsApp,
 // Stampa, Salva in File, Copia, Altro, "Includi la nota del documento" and Annulla. On top of our
 // send engine: the files are prepared (and compressed) as before; our extras stay below the
@@ -64,8 +69,40 @@ export default function SendSheet() {
   // The sizes and versions remembered between limits are only for this sheet
   useEffect(() => () => forgetReductions(), []);
 
-  if (!frozen) return null;
+  // Android: the page and its close button at once, while the documents are read
+  if (!frozen) return Platform.OS === 'android' ? <AndroidPage /> : null;
   return <SendForm items={frozen} label={label ?? null} />;
+}
+
+// Android: Invia is a full page (a formSheet there is a Material bottom sheet that takes a new
+// gesture on scrolled content for itself): the bar of "Nuovo documento" (round X and the title) on
+// top, the content under it, the clean band behind the system navigation. iOS: only the content.
+function AndroidPage({ children }: { children?: ReactNode }) {
+  const { t } = useI18n();
+  const theme = useTheme();
+  const styles = useThemedStyles(makeStyles);
+  const topInset = useTopInset(); // Android: the status bar, also when the measured inset is 0
+  return (
+    <View style={styles.screen}>
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+      <NavigationBar style={theme.isDark ? 'light' : 'dark'} />
+      <View style={[styles.bar, { paddingTop: topInset + 12 }]}>
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          style={({ pressed }) => [styles.close, pressed && styles.closePressed]}>
+          <Icon name="xmark" tintColor={theme.text} size={18} weight="semibold" />
+        </Pressable>
+        <Text style={styles.barTitle} accessibilityRole="header">
+          {t('common.send')}
+        </Text>
+        <View style={styles.barSpace} />
+      </View>
+      {children}
+      <AndroidNavBarBackdrop />
+    </View>
+  );
 }
 
 type Result = { key: string; prepared?: PreparedSend; error?: string };
@@ -297,10 +334,13 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const firstPhoto = single?.files.find((f) => f.kind === 'image');
   const { tint, onTint } = single ? categoryTint(single.category.colors, theme) : { tint: theme.lilac, onTint: theme.indigo };
 
-  return (
-    // nestedScrollEnabled: Android's formSheet (BottomSheetBehavior) needs a nested scrolling child,
-    // otherwise a new downward drag on scrolled content is captured by the sheet. iOS ignores it.
-    <ScrollView nestedScrollEnabled contentContainerStyle={[styles.container, { paddingBottom: bottomInset + 24 }]}>
+  const content = (
+    <ScrollView
+      contentContainerStyle={[
+        styles.container,
+        Platform.OS === 'android' && styles.androidContent, // the bar above holds the top inset
+        { paddingBottom: bottomInset + 24 },
+      ]}>
       <View style={[styles.head, largeText && styles.stackLarge]}>
         <View
           style={[styles.thumb, { backgroundColor: tint }]}
@@ -480,6 +520,7 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
       )}
     </ScrollView>
   );
+  return Platform.OS === 'android' ? <AndroidPage>{content}</AndroidPage> : content;
 }
 
 // The quality the chosen limit reaches, before sending: words and a sign of their own (never the
@@ -630,6 +671,42 @@ const makeStyles = (c: Palette) =>
   container: {
     paddingHorizontal: Spacing.side,
     paddingTop: 30,
+  },
+  // Android page: under the bar, as in "Nuovo documento"
+  androidContent: {
+    paddingTop: 8,
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: c.background,
+  },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingBottom: 8,
+  },
+  close: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: c.lilac,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closePressed: {
+    opacity: 0.8,
+  },
+  barSpace: {
+    width: 44,
+  },
+  barTitle: {
+    flexShrink: 1,
+    textAlign: 'center',
+    color: c.text,
+    fontSize: 17,
+    fontFamily: FONTS.semiBold,
   },
   flex: {
     flex: 1,

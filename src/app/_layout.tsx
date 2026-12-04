@@ -14,7 +14,7 @@ import { NavigationBar } from 'expo-navigation-bar';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider } from 'expo-sqlite';
 import { Fragment, Profiler, useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { useAppGeneration } from '@/backup/app-reload';
 import { AccessibilityProvider, useReduceMotion } from '@/a11y/accessibility';
@@ -160,15 +160,21 @@ function RootContent() {
             name="onboarding"
             options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
           />
+          {/* Android: a full page (there a formSheet is a Material bottom sheet that takes over the
+              scrolling); iOS: the sheet */}
           <Stack.Screen
             name="send"
-            options={{
-              presentation: 'formSheet',
-              headerShown: false,
-              sheetGrabberVisible: true,
-              sheetCornerRadius: Radius.sheet,
-              sheetAllowedDetents: [0.85, 1.0],
-            }}
+            options={
+              Platform.OS === 'android'
+                ? { presentation: 'fullScreenModal', headerShown: false, animation: slideUp }
+                : {
+                    presentation: 'formSheet',
+                    headerShown: false,
+                    sheetGrabberVisible: true,
+                    sheetCornerRadius: Radius.sheet,
+                    sheetAllowedDetents: [0.85, 1.0],
+                  }
+            }
           />
           <Stack.Screen
             name="calendar-settings"

@@ -975,7 +975,8 @@
       "passcode": "Розблокувати кодом допуску",
       "passcode_android": "Розблокувати блокуванням екрана"
     },
-    "message": "Твої документи захищено"
+    "message": "Твої документи захищено",
+    "turnedOffTitle": "Блокування Sottomano вимкнено"
   },
   "passwordForm": {
     "showPrompt": "Показати пароль",

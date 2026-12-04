@@ -975,7 +975,8 @@
       "passcode": "Odkleni s kodo",
       "passcode_android": "Odkleni z zaklepanjem zaslona"
     },
-    "message": "Tvoji dokumenti so zaščiteni"
+    "message": "Tvoji dokumenti so zaščiteni",
+    "turnedOffTitle": "Zaklepanje Sottomana je izklopljeno"
   },
   "passwordForm": {
     "showPrompt": "Pokaži geslo",

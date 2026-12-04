@@ -921,7 +921,8 @@
       "passcode": "Deblochează cu codul de acces",
       "passcode_android": "Deblochează cu blocarea ecranului"
     },
-    "message": "Documentele tale sunt protejate"
+    "message": "Documentele tale sunt protejate",
+    "turnedOffTitle": "Blocarea Sottomano a fost dezactivată"
   },
   "passwordForm": {
     "showPrompt": "Afișează parola",

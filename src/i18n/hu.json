@@ -867,7 +867,8 @@
       "passcode": "Feloldás jelkóddal",
       "passcode_android": "Feloldás képernyőzárral"
     },
-    "message": "A dokumentumaid védve vannak"
+    "message": "A dokumentumaid védve vannak",
+    "turnedOffTitle": "A Sottomano zárolása kikapcsolva"
   },
   "passwordForm": {
     "showPrompt": "Jelszó megjelenítése",

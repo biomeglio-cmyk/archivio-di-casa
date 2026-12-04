@@ -867,7 +867,8 @@
       "passcode": "Lås op med kode",
       "passcode_android": "Lås op med skærmlåsen"
     },
-    "message": "Dine dokumenter er beskyttet"
+    "message": "Dine dokumenter er beskyttet",
+    "turnedOffTitle": "Sottomano-lås slået fra"
   },
   "passwordForm": {
     "showPrompt": "Vis adgangskoden",

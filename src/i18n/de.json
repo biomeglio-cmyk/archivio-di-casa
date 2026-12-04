@@ -874,7 +874,8 @@
       "passcode": "Mit Code entsperren",
       "passcode_android": "Mit Displaysperre entsperren"
     },
-    "message": "Deine Dokumente sind geschützt"
+    "message": "Deine Dokumente sind geschützt",
+    "turnedOffTitle": "Sottomano-Sperre ausgeschaltet"
   },
   "passwordForm": {
     "showPrompt": "Passwort anzeigen",

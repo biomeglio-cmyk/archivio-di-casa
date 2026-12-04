@@ -921,7 +921,8 @@
       "passcode": "Odomknúť kódom",
       "passcode_android": "Odomknúť zámkou obrazovky"
     },
-    "message": "Tvoje dokumenty sú chránené"
+    "message": "Tvoje dokumenty sú chránené",
+    "turnedOffTitle": "Zámok Sottomano je vypnutý"
   },
   "passwordForm": {
     "showPrompt": "Zobraziť heslo",

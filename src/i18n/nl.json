@@ -867,7 +867,8 @@
       "passcode": "Ontgrendel met toegangscode",
       "passcode_android": "Ontgrendel met schermvergrendeling"
     },
-    "message": "Je documenten zijn beschermd"
+    "message": "Je documenten zijn beschermd",
+    "turnedOffTitle": "Vergrendeling van Sottomano uitgeschakeld"
   },
   "passwordForm": {
     "showPrompt": "Toon het wachtwoord",

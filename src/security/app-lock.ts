@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 
 import { t } from '@/i18n';
+import { appLockPossible } from '@/security/lock-policy';
 import { isSilentFailure, revealDecision } from '@/security/reveal-policy';
 
 // "Blocca con Face ID": on/off, kept on the phone in the key-value store (never in a backup)
@@ -103,6 +104,43 @@ export function useDeviceHasLock(): boolean | null {
     };
   }, []);
   return hasLock;
+}
+
+// The phone's screen lock was removed after the app lock was turned on: the phone can verify nobody,
+// so the app lock is turned off (the switch in Impostazioni says so) instead of locking the user
+// out. Level not known: kept. Returns whether it was turned off. Turning it on again needs a real
+// screen lock (enableAppLock).
+export async function dropAppLockIfNoScreenLock(): Promise<boolean> {
+  let level: number | null = null;
+  try {
+    level = await LocalAuthentication.getEnrolledLevelAsync();
+  } catch {
+    // not known: keep the lock and ask, as before
+  }
+  if (appLockPossible(level)) return false;
+  setAppLockEnabled(false);
+  return true;
+}
+
+export type UnlockResult = 'unlocked' | 'lock-removed' | 'cancelled' | 'failed';
+
+// The lock screen's "Sblocca": no screen lock any more → the app lock is turned off and the app
+// opens ('lock-removed'); otherwise the system prompt. Cancelling is 'cancelled' (nothing to say),
+// any other failure, or a prompt that cannot start, is 'failed' (a short message, never a dead button).
+export async function unlockApp(promptMessage: string): Promise<UnlockResult> {
+  if (await dropAppLockIfNoScreenLock()) return 'lock-removed';
+  try {
+    const result = await LocalAuthentication.authenticateAsync({
+      promptMessage,
+      cancelLabel: t('common.cancel'),
+      disableDeviceFallback: false,
+    });
+    if (result.success) return 'unlocked';
+    if (isSilentFailure(result.error)) return 'cancelled';
+  } catch {
+    // the prompt could not start
+  }
+  return 'failed';
 }
 
 export type EnableResult = 'enabled' | 'no-passcode' | 'cancelled';

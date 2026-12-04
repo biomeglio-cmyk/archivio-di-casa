@@ -975,7 +975,8 @@
       "passcode": "Odblokuj kodem",
       "passcode_android": "Odblokuj blokadą ekranu"
     },
-    "message": "Twoje dokumenty są chronione"
+    "message": "Twoje dokumenty są chronione",
+    "turnedOffTitle": "Blokada Sottomano wyłączona"
   },
   "passwordForm": {
     "showPrompt": "Pokaż hasło",

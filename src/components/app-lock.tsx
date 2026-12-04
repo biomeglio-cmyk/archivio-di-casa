@@ -1,14 +1,22 @@
 import { Icon } from '@/components/icon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { allowScreenCaptureAsync, preventScreenCaptureAsync } from 'expo-screen-capture';
-import { AppState, Modal, Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
+import { Alert, AppState, Modal, Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 import { FullWindowOverlay } from 'react-native-screens';
 
 import { Text } from '@/components/text';
 import { BRAND_COLOR } from '@/constants/brand';
 import { FONTS } from '@/constants/typography';
 import { t as translate, useI18n } from '@/i18n';
-import { LOCK_AFTER_MS, authenticate, isAppLockEnabled, unlockMethod, useAppLockEnabled, type UnlockMethod } from '@/security/app-lock';
+import {
+  LOCK_AFTER_MS,
+  dropAppLockIfNoScreenLock,
+  isAppLockEnabled,
+  unlockApp,
+  unlockMethod,
+  useAppLockEnabled,
+  type UnlockMethod,
+} from '@/security/app-lock';
 import { systemScreenOpenSince } from '@/security/system-screen';
 import { type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/hooks/use-theme';
@@ -51,7 +59,17 @@ export function AppLock() {
     if (authenticating.current) return; // one prompt at a time
     authenticating.current = true;
     try {
-      if (await authenticate(translate('appLock.prompt'))) setLockedBoth(false);
+      const result = await unlockApp(translate('appLock.prompt'));
+      if (result === 'unlocked') setLockedBoth(false);
+      else if (result === 'lock-removed') {
+        // No screen lock any more: the app lock was turned off, the app opens, and says why once
+        setLockedBoth(false);
+        tellAppLockTurnedOff();
+      } else if (result === 'failed') {
+        // Not a cancel (a system error, a prompt that could not start): a short message, the
+        // button stays to try again. The same text as for the saved passwords.
+        Alert.alert(translate('passwordDetail.authFailed'), undefined, [{ text: translate('common.ok') }]);
+      }
     } catch (error) {
       // The prompt could not start: the button stays, to try again
       console.warn(`[lock] unlock prompt failed: ${String(error)}`);
@@ -98,6 +116,13 @@ export function AppLock() {
         // Ask by itself only when coming back to the app: the prompt closing (Annulla) also makes
         // the app active again, and asking then opened it again and again
         if (lockedRef.current && (away !== null || systemSince !== null)) unlock();
+        // Not locked: the screen lock may have been removed meanwhile; then the app lock is turned
+        // off at once, so the switch in Impostazioni is true (locked: unlock() checks it)
+        else if (!lockedRef.current && !authenticating.current) {
+          void dropAppLockIfNoScreenLock().then((dropped) => {
+            if (dropped) tellAppLockTurnedOff();
+          });
+        }
       }
     });
     return () => subscription.remove();
@@ -143,6 +168,13 @@ export function AppLock() {
 }
 
 const SECURE_KEY = 'app-lock';
+
+// Once, when the app lock turned itself off because the phone has no screen lock any more
+function tellAppLockTurnedOff() {
+  Alert.alert(translate('appLock.turnedOffTitle'), translate('appActions.lockUnavailableMessage'), [
+    { text: translate('common.ok') },
+  ]);
+}
 
 // What lifts the lock screen above everything: the window itself on iOS, a Modal on Android
 function Cover({ children }: Pick<ViewProps, 'children'>) {

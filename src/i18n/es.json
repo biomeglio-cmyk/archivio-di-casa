@@ -867,7 +867,8 @@
       "passcode": "Desbloquear con el código",
       "passcode_android": "Desbloquear con el bloqueo de pantalla"
     },
-    "message": "Tus documentos están protegidos"
+    "message": "Tus documentos están protegidos",
+    "turnedOffTitle": "Bloqueo de Sottomano desactivado"
   },
   "passwordForm": {
     "showPrompt": "Mostrar la contraseña",

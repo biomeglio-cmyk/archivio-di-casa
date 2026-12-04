@@ -867,7 +867,8 @@
       "passcode": "Déverrouiller avec le code",
       "passcode_android": "Déverrouiller avec le verrouillage de l’écran"
     },
-    "message": "Tes documents sont protégés"
+    "message": "Tes documents sont protégés",
+    "turnedOffTitle": "Verrouillage de Sottomano désactivé"
   },
   "passwordForm": {
     "showPrompt": "Afficher le mot de passe",

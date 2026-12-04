@@ -867,7 +867,8 @@
       "passcode": "Unlock with passcode",
       "passcode_android": "Unlock with screen lock"
     },
-    "message": "Your documents are protected"
+    "message": "Your documents are protected",
+    "turnedOffTitle": "Sottomano lock turned off"
   },
   "passwordForm": {
     "showPrompt": "Show the password",

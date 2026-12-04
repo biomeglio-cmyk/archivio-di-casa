@@ -921,7 +921,8 @@
       "passcode": "Otključaj šifrom",
       "passcode_android": "Otključaj zaključavanjem zaslona"
     },
-    "message": "Tvoji su dokumenti zaštićeni"
+    "message": "Tvoji su dokumenti zaštićeni",
+    "turnedOffTitle": "Zaključavanje Sottomana isključeno"
   },
   "passwordForm": {
     "showPrompt": "Prikaži lozinku",

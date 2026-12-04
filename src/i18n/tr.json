@@ -867,7 +867,8 @@
       "passcode": "Parola ile kilidi aç",
       "passcode_android": "Ekran kilidiyle aç"
     },
-    "message": "Belgelerin koruma altında"
+    "message": "Belgelerin koruma altında",
+    "turnedOffTitle": "Sottomano kilidi kapatıldı"
   },
   "passwordForm": {
     "showPrompt": "Parolayı göster",

@@ -867,7 +867,8 @@
       "passcode": "Avaa pääsykoodilla",
       "passcode_android": "Avaa näytön lukituksella"
     },
-    "message": "Asiakirjasi ovat suojassa"
+    "message": "Asiakirjasi ovat suojassa",
+    "turnedOffTitle": "Sottomanon lukitus poistettu käytöstä"
   },
   "passwordForm": {
     "showPrompt": "Näytä salasana",

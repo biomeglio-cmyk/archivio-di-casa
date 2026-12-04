@@ -110,6 +110,7 @@ Legend:
 ### Presentations — ✅ with ⚠️
 - `modal` and `fullScreenModal` are plain full-screen pushes on Android, not cards. `slide_from_bottom` and `fade` still apply.
 - `formSheet` (Invia, Calendario) becomes a Material bottom sheet: detents and corner radius work, but there is no grabber.
+- `formSheet` scrolling: the root `ScrollView` of a sheet needs `nestedScrollEnabled`. `BottomSheetBehavior` (Material 1.13.0) only treats a view with `isNestedScrollingEnabled()` as its scrolling child (`findScrollingChild`); without one, a new downward drag on scrolled content is captured by the sheet (`tryCaptureView`), while a continuous gesture keeps scrolling. It is **not** on by default: React Native 0.88 sets it to `true` only for a `ScrollView` with a `refreshControl` (`ScrollView.js`); an earlier note in this work said otherwise and was wrong. iOS ignores the prop.
 - `transparentModal` (menu, delete confirmations, limit, notifications) works.
 - Large titles are ignored and a small title is shown instead.
 

@@ -92,7 +92,9 @@ export default function CalendarSettingsSheet() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    // nestedScrollEnabled: Android's formSheet (BottomSheetBehavior) needs a nested scrolling child,
+    // otherwise a new downward drag on scrolled content is captured by the sheet. iOS ignores it.
+    <ScrollView nestedScrollEnabled contentContainerStyle={styles.container}>
       <ThemedText style={styles.title} accessibilityRole="header">
         {t('calendarSettings.title')}
       </ThemedText>

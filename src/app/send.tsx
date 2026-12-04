@@ -298,7 +298,9 @@ function SendForm({ items, label }: { items: SendItem[]; label: string | null })
   const { tint, onTint } = single ? categoryTint(single.category.colors, theme) : { tint: theme.lilac, onTint: theme.indigo };
 
   return (
-    <ScrollView contentContainerStyle={[styles.container, { paddingBottom: bottomInset + 24 }]}>
+    // nestedScrollEnabled: Android's formSheet (BottomSheetBehavior) needs a nested scrolling child,
+    // otherwise a new downward drag on scrolled content is captured by the sheet. iOS ignores it.
+    <ScrollView nestedScrollEnabled contentContainerStyle={[styles.container, { paddingBottom: bottomInset + 24 }]}>
       <View style={[styles.head, largeText && styles.stackLarge]}>
         <View
           style={[styles.thumb, { backgroundColor: tint }]}

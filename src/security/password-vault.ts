@@ -18,6 +18,16 @@ export async function readPassword(documentId: number): Promise<string | null> {
   return SecureStore.getItemAsync(keyFor(documentId), OPTIONS);
 }
 
+// For the screens that show or copy it: a value the system cannot read any more (Android: a lost
+// Keystore key) counts as missing, so the caller says "Nessuna password" instead of nothing
+export async function readPasswordForDisplay(documentId: number): Promise<string | null> {
+  try {
+    return await readPassword(documentId);
+  } catch {
+    return null;
+  }
+}
+
 // Also called for documents that never had a password: then it does nothing
 export async function deletePassword(documentId: number): Promise<void> {
   try {

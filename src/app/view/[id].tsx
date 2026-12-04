@@ -9,6 +9,7 @@ import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   PixelRatio,
   Platform,
   Pressable,
@@ -167,7 +168,8 @@ export default function ViewDocumentScreen() {
         dialogTitle: document?.title,
       }));
     } catch {
-      // closed or not available: nothing to do
+      // Closing the sheet resolves normally: this is a real failure (sharing not available)
+      Alert.alert(t('documentFilesView.openFailed'));
     }
   }
 

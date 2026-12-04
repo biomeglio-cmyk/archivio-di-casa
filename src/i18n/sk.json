@@ -364,6 +364,8 @@
     "finishWithPages_few": "Hotovo, {{count}} strany",
     "finishWithPages_other": "Hotovo, {{count}} strán",
     "shootFailed": "Fotka sa nevytvorila. Skús to znova.",
+    "unavailableTitle": "Fotoaparát nie je dostupný",
+    "unavailableMessage": "Zatvor ostatné aplikácie, ktoré ho používajú, a skús to znova.",
     "discardShots": {
       "title": "Zahodiť nasnímané fotky?",
       "message": "Fotky, ktoré ešte nie sú uložené, sa stratia.",

@@ -343,6 +343,8 @@
     "finishWithPages_one": "Concluído, {{count}} página",
     "finishWithPages_other": "Concluído, {{count}} páginas",
     "shootFailed": "A foto não foi tirada. Tente novamente.",
+    "unavailableTitle": "Câmara indisponível",
+    "unavailableMessage": "Fecha as outras apps que a estão a usar e tenta novamente.",
     "discardShots": {
       "title": "Descartar as fotografias tiradas?",
       "message": "As fotografias ainda não guardadas serão perdidas.",

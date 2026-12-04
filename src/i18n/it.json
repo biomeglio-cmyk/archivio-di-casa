@@ -343,6 +343,8 @@
     "finishWithPages_one": "Fine, {{count}} pagina",
     "finishWithPages_other": "Fine, {{count}} pagine",
     "shootFailed": "Foto non scattata. Riprova.",
+    "unavailableTitle": "Fotocamera non disponibile",
+    "unavailableMessage": "Chiudi le altre app che la stanno usando e riprova.",
     "discardShots": {
       "title": "Scartare le foto scattate?",
       "message": "Le foto non ancora salvate andranno perse.",

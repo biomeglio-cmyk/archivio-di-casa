@@ -343,6 +343,8 @@
     "finishWithPages_one": "Klar, {{count}} sida",
     "finishWithPages_other": "Klar, {{count}} sidor",
     "shootFailed": "Bilden togs inte. Försök igen.",
+    "unavailableTitle": "Kameran är inte tillgänglig",
+    "unavailableMessage": "Stäng andra appar som använder den och försök igen.",
     "discardShots": {
       "title": "Slänga bilderna du tagit?",
       "message": "Bilder som inte sparats än går förlorade.",

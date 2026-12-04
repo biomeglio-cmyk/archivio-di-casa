@@ -385,6 +385,8 @@
     "finishWithPages_many": "Gotowe, {{count}} stron",
     "finishWithPages_other": "Gotowe, {{count}} strony",
     "shootFailed": "Nie zrobiono zdjęcia. Spróbuj ponownie.",
+    "unavailableTitle": "Aparat jest niedostępny",
+    "unavailableMessage": "Zamknij inne aplikacje, które go używają, i spróbuj ponownie.",
     "discardShots": {
       "title": "Odrzucić zrobione zdjęcia?",
       "message": "Niezapisane jeszcze zdjęcia zostaną utracone.",

@@ -343,6 +343,8 @@
     "finishWithPages_one": "Valmis, {{count}} sivu",
     "finishWithPages_other": "Valmis, {{count}} sivua",
     "shootFailed": "Kuvaa ei otettu. Yritä uudelleen.",
+    "unavailableTitle": "Kamera ei ole käytettävissä",
+    "unavailableMessage": "Sulje muut sitä käyttävät apit ja yritä uudelleen.",
     "discardShots": {
       "title": "Hylätäänkö otetut kuvat?",
       "message": "Tallentamattomat kuvat menetetään.",

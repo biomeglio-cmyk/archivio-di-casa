@@ -45,7 +45,7 @@ export default function CalendarSettingsSheet() {
       } else {
         setPermission(result.canAskAgain ? 'ask' : 'denied');
       }
-    });
+    }).catch(() => setPermission('ask')); // not readable: offer to ask, instead of a sheet left half-drawn
   }, [db]);
 
   async function askPermission() {

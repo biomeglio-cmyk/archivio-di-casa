@@ -51,7 +51,7 @@ import { useDbQuery } from '@/hooks/use-db-query';
 import { useLargeText } from '@/hooks/use-large-text';
 import { useI18n } from '@/i18n';
 import { authenticateToReveal } from '@/security/app-lock';
-import { deletePassword, readPassword, savePassword } from '@/security/password-vault';
+import { deletePassword, readPasswordForDisplay, savePassword } from '@/security/password-vault';
 import { chooseAction } from '@/utils/action-sheet';
 import { generatePassword, passwordStrength, wheelHex } from '@/utils/password-tools';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
@@ -147,7 +147,10 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
   async function savedPassword(reason: string): Promise<string | null> {
     if (!existing) return null;
     if (!(await authenticateToReveal(reason))) return null;
-    return readPassword(existing.id);
+    const value = await readPasswordForDisplay(existing.id);
+    // Missing or unreadable: said, as in the detail (Mostra / Copia would otherwise do nothing)
+    if (value === null) Alert.alert(t('passwordDetail.noPasswordTitle'), t('passwordDetail.noPasswordMessage'));
+    return value;
   }
 
   async function toggleShow() {
@@ -169,7 +172,12 @@ export function PasswordForm({ existing, categoryId, personId: initialPerson = n
     let value = password;
     if (keepsSaved) value = (await savedPassword(t('passwordForm.copyPrompt'))) ?? '';
     if (!value) return;
-    await copyPassword(value);
+    try {
+      await copyPassword(value);
+    } catch {
+      Alert.alert(t('backup.alerts.copyFailed')); // the clipboard refused it (rare)
+      return;
+    }
     Alert.alert(t('passwordForm.copiedTitle'), t('passwordForm.copiedMessage'));
   }
 

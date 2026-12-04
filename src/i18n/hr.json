@@ -364,6 +364,8 @@
     "finishWithPages_few": "Gotovo, {{count}} stranice",
     "finishWithPages_other": "Gotovo, {{count}} stranica",
     "shootFailed": "Fotografija nije snimljena. Pokušaj ponovno.",
+    "unavailableTitle": "Kamera nije dostupna",
+    "unavailableMessage": "Zatvori druge aplikacije koje je koriste i pokušaj ponovno.",
     "discardShots": {
       "title": "Odbaciti snimljene fotografije?",
       "message": "Fotografije koje još nisu spremljene bit će izgubljene.",

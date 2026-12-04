@@ -343,6 +343,8 @@
     "finishWithPages_one": "Kész, {{count}} oldal",
     "finishWithPages_other": "Kész, {{count}} oldal",
     "shootFailed": "A fotó nem készült el. Próbáld újra.",
+    "unavailableTitle": "A kamera nem érhető el",
+    "unavailableMessage": "Zárd be a többi appot, amely használja, és próbáld újra.",
     "discardShots": {
       "title": "Elveted az elkészült fotókat?",
       "message": "A még nem mentett fotók elvesznek.",

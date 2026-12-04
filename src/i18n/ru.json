@@ -364,6 +364,8 @@
     "finishWithPages_few": "Готово, {{count}} страницы",
     "finishWithPages_many": "Готово, {{count}} страниц",
     "shootFailed": "Снимок не сделан. Попробуйте ещё раз.",
+    "unavailableTitle": "Камера недоступна",
+    "unavailableMessage": "Закройте другие приложения, которые её используют, и попробуйте ещё раз.",
     "discardShots": {
       "title": "Удалить сделанные фото?",
       "message": "Ещё не сохранённые фото будут потеряны.",

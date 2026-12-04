@@ -27,7 +27,7 @@ import { useLargeText } from '@/hooks/use-large-text';
 import { useMaxBrightness } from '@/hooks/use-max-brightness';
 import { useI18n } from '@/i18n';
 import { authenticateToReveal, useDeviceHasLock } from '@/security/app-lock';
-import { readPassword } from '@/security/password-vault';
+import { readPasswordForDisplay } from '@/security/password-vault';
 import { generateBarcode } from '@/utils/barcode';
 import { passwordStrength, wifiQrPayload } from '@/utils/password-tools';
 import { PIN_TINT } from '@/constants/brand';
@@ -79,7 +79,7 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
 
   async function unlocked(reason: string): Promise<string | null> {
     if (!(await authenticateToReveal(reason))) return null;
-    const value = await readPassword(document.id);
+    const value = await readPasswordForDisplay(document.id);
     if (value === null) Alert.alert(t('passwordDetail.noPasswordTitle'), t('passwordDetail.noPasswordMessage'));
     return value;
   }
@@ -102,13 +102,23 @@ export function PasswordDetail({ document }: { document: DocumentDetail }) {
   async function copy() {
     const value = shown ?? (await unlocked(t(`passwordDetail.copyPrompt.${info.type}`)));
     if (value === null) return;
-    await copyPassword(value);
+    try {
+      await copyPassword(value);
+    } catch {
+      Alert.alert(t('backup.alerts.copyFailed')); // the clipboard refused it (rare)
+      return;
+    }
     Alert.alert(t('passwordDetail.copiedTitle'), t('passwordDetail.copiedMessage'));
   }
 
   // Not a password (user name, site): a plain copy and a short toast; no 60 s expiry
   async function copyText(value: string) {
-    await Clipboard.setStringAsync(value);
+    try {
+      await Clipboard.setStringAsync(value);
+    } catch {
+      Alert.alert(t('backup.alerts.copyFailed')); // the clipboard refused it (rare)
+      return;
+    }
     showToast(t('passwordDetail.copiedTextTitle'));
   }
 

@@ -343,6 +343,8 @@
     "finishWithPages_one": "Bitti, {{count}} sayfa",
     "finishWithPages_other": "Bitti, {{count}} sayfa",
     "shootFailed": "Fotoğraf çekilemedi. Tekrar dene.",
+    "unavailableTitle": "Kamera kullanılamıyor",
+    "unavailableMessage": "Kamerayı kullanan diğer uygulamaları kapat ve tekrar dene.",
     "discardShots": {
       "title": "Çekilen fotoğraflar silinsin mi?",
       "message": "Henüz kaydedilmemiş fotoğraflar kaybolacak.",

@@ -9,7 +9,7 @@ import { WhiteCard } from '@/components/white-card';
 import { BRAND_COLOR } from '@/constants/brand';
 import { useTheme, useThemedStyles } from '@/hooks/use-theme';
 import { authenticateToReveal } from '@/security/app-lock';
-import { readPassword } from '@/security/password-vault';
+import { readPasswordForDisplay } from '@/security/password-vault';
 import { useI18n } from '@/i18n';
 import { type Palette } from '@/constants/theme';
 
@@ -40,7 +40,7 @@ export function PasswordCard({ documentId, username }: Props) {
 
   async function unlockedPassword(reason: string): Promise<string | null> {
     if (!(await authenticateToReveal(reason))) return null;
-    const value = await readPassword(documentId);
+    const value = await readPasswordForDisplay(documentId);
     if (value === null) Alert.alert(t('passwordCard.noPasswordTitle'), t('passwordCard.noPasswordMessage'));
     return value;
   }
@@ -59,7 +59,12 @@ export function PasswordCard({ documentId, username }: Props) {
   async function copy() {
     const value = await unlockedPassword(t('passwordCard.copyPrompt'));
     if (value === null) return;
-    await copyPassword(value);
+    try {
+      await copyPassword(value);
+    } catch {
+      Alert.alert(t('backup.alerts.copyFailed')); // the clipboard refused it (rare)
+      return;
+    }
     Alert.alert(t('passwordCard.copiedTitle'), t('passwordCard.copiedMessage'));
   }
 

@@ -1,5 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
+import { Alert, Linking } from 'react-native';
+
 import { t } from '@/i18n';
 import { chooseAction } from '@/utils/action-sheet';
 import { pagesToFiles, type PendingFile } from '@/storage/pending-files';
@@ -45,7 +47,16 @@ export async function pickPersonPhoto(hasPhoto: boolean): Promise<string | 'remo
 
   if (index === 0) {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) return null;
+    if (!permission.granted) {
+      // Denied (now or for good): say why nothing opens, and where to allow it when it can't be asked again
+      Alert.alert(t('cameraCapture.permissionTitle'), t('cameraCapture.permissionText'), [
+        { text: permission.canAskAgain ? t('common.ok') : t('common.cancel'), style: 'cancel' },
+        ...(permission.canAskAgain
+          ? []
+          : [{ text: t('cameraCapture.openSettings'), onPress: () => void Linking.openSettings() }]),
+      ]);
+      return null;
+    }
     // allowsEditing shows the system crop screen (square on iOS; `aspect` makes it square on Android)
     const result = await systemScreen(() => ImagePicker.launchCameraAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.85 }));
     return result.canceled ? null : result.assets[0].uri;

@@ -239,9 +239,16 @@ export default function BackupScreen() {
   // ——— Ripristina backup ———
 
   async function pickBackup() {
-    const result = await systemScreen(() =>
-      DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true, multiple: false }),
-    );
+    let result: DocumentPicker.DocumentPickerResult;
+    try {
+      result = await systemScreen(() =>
+        DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true, multiple: false }),
+      );
+    } catch (e) {
+      // The picker could not open or copy the file (a second tap, no space for a large backup)
+      Alert.alert(t('backup.alerts.restoreFailed'), e instanceof Error ? e.message : String(e));
+      return;
+    }
     if (result.canceled || result.assets.length === 0) return;
     const asset = result.assets[0];
     setError(null);

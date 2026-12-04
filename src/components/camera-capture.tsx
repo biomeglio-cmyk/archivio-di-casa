@@ -166,6 +166,13 @@ function CameraCaptureContent({ onDone, onCancel }: Props) {
           setReady(true);
           picture.onReady();
         }}
+        // The camera could not start (another app holds it, a device policy, a hardware error):
+        // said, then back, instead of a black picture with a shutter that never wakes up
+        onMountError={() =>
+          Alert.alert(t('cameraCapture.unavailableTitle'), t('cameraCapture.unavailableMessage'), [
+            { text: t('common.ok'), onPress: () => onCancel() },
+          ], { cancelable: false })
+        }
       />
       {/* Overlays are siblings positioned on top of the camera, not its children */}
       <GuideFrameOverlay frame={frame} />

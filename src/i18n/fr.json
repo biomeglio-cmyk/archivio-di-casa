@@ -343,6 +343,8 @@
     "finishWithPages_one": "Terminer, {{count}} page",
     "finishWithPages_other": "Terminer, {{count}} pages",
     "shootFailed": "Photo non prise. Réessayez.",
+    "unavailableTitle": "Appareil photo indisponible",
+    "unavailableMessage": "Ferme les autres apps qui l’utilisent, puis réessaie.",
     "discardShots": {
       "title": "Supprimer les photos prises ?",
       "message": "Les photos pas encore enregistrées seront perdues.",

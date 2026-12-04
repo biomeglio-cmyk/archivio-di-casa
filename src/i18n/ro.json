@@ -364,6 +364,8 @@
     "finishWithPages_few": "Gata, {{count}} pagini",
     "finishWithPages_other": "Gata, {{count}} de pagini",
     "shootFailed": "Fotografia nu a fost făcută. Încearcă din nou.",
+    "unavailableTitle": "Camera nu este disponibilă",
+    "unavailableMessage": "Închide celelalte aplicații care o folosesc și încearcă din nou.",
     "discardShots": {
       "title": "Renunți la fotografiile făcute?",
       "message": "Fotografiile încă nesalvate se vor pierde.",

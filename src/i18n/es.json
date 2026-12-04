@@ -343,6 +343,8 @@
     "finishWithPages_one": "Hecho, {{count}} página",
     "finishWithPages_other": "Hecho, {{count}} páginas",
     "shootFailed": "No se ha hecho la foto. Vuelve a intentarlo.",
+    "unavailableTitle": "Cámara no disponible",
+    "unavailableMessage": "Cierra las demás apps que la estén usando y vuelve a intentarlo.",
     "discardShots": {
       "title": "¿Descartar las fotos hechas?",
       "message": "Las fotos que aún no se han guardado se perderán.",

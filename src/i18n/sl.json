@@ -385,6 +385,8 @@
     "finishWithPages_few": "Končano, {{count}} strani",
     "finishWithPages_other": "Končano, {{count}} strani",
     "shootFailed": "Fotografija ni bila posneta. Poskusi znova.",
+    "unavailableTitle": "Kamera ni na voljo",
+    "unavailableMessage": "Zapri druge aplikacije, ki jo uporabljajo, in poskusi znova.",
     "discardShots": {
       "title": "Zavržem posnete fotografije?",
       "message": "Fotografije, ki še niso shranjene, bodo izgubljene.",

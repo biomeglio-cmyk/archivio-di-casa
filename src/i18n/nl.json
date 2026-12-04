@@ -343,6 +343,8 @@
     "finishWithPages_one": "Gereed, {{count}} pagina",
     "finishWithPages_other": "Gereed, {{count}} pagina’s",
     "shootFailed": "Geen foto gemaakt. Probeer het opnieuw.",
+    "unavailableTitle": "Camera niet beschikbaar",
+    "unavailableMessage": "Sluit de andere apps die de camera gebruiken en probeer het opnieuw.",
     "discardShots": {
       "title": "Gemaakte foto’s weggooien?",
       "message": "Foto’s die nog niet zijn bewaard gaan verloren.",

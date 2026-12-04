@@ -344,6 +344,8 @@
     "finishWithPages_one": "Fertig, {{count}} Seite",
     "finishWithPages_other": "Fertig, {{count}} Seiten",
     "shootFailed": "Kein Foto aufgenommen. Versuche es erneut.",
+    "unavailableTitle": "Kamera nicht verfügbar",
+    "unavailableMessage": "Schließe die anderen Apps, die sie verwenden, und versuche es erneut.",
     "discardShots": {
       "title": "Aufgenommene Fotos verwerfen?",
       "message": "Noch nicht gespeicherte Fotos gehen verloren.",

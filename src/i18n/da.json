@@ -343,6 +343,8 @@
     "finishWithPages_one": "Færdig, {{count}} side",
     "finishWithPages_other": "Færdig, {{count}} sider",
     "shootFailed": "Billedet blev ikke taget. Prøv igen.",
+    "unavailableTitle": "Kameraet er ikke tilgængeligt",
+    "unavailableMessage": "Luk de andre apps, der bruger det, og prøv igen.",
     "discardShots": {
       "title": "Kassér de tagne billeder?",
       "message": "Billeder, der ikke er gemt endnu, går tabt.",

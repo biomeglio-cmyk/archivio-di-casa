@@ -2,8 +2,8 @@
   "ios": {
     "NSCameraUsageDescription": "Το Sottomano χρησιμοποιεί την κάμερα για να φωτογραφίζει τα έγγραφά σου.",
     "NSPhotoLibraryUsageDescription": "Το Sottomano έχει πρόσβαση στις φωτογραφίες για να εισάγει τα έγγραφά σου.",
-    "NSCalendarsUsageDescription": "Το Sottomano προσθέτει τις προθεσμίες των εγγράφων σου στο ημερολόγιο που επιλέγεις.",
-    "NSCalendarsFullAccessUsageDescription": "Το Sottomano προσθέτει τις προθεσμίες των εγγράφων σου στο ημερολόγιο που επιλέγεις.",
+    "NSCalendarsUsageDescription": "Το Sottomano προσθέτει τις προθεσμίες των εγγράφων σου στο δικό του ημερολόγιο «Sottomano».",
+    "NSCalendarsFullAccessUsageDescription": "Το Sottomano προσθέτει τις προθεσμίες των εγγράφων σου στο δικό του ημερολόγιο «Sottomano».",
     "NSFaceIDUsageDescription": "Το Sottomano χρησιμοποιεί το Face ID για να προστατεύει τα έγγραφά σου."
   }
 }

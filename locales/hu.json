@@ -2,8 +2,8 @@
   "ios": {
     "NSCameraUsageDescription": "A Sottomano a kamerát a dokumentumaid lefényképezésére használja.",
     "NSPhotoLibraryUsageDescription": "A Sottomano a fotóidhoz fér hozzá a dokumentumaid importálásához.",
-    "NSCalendarsUsageDescription": "A Sottomano a dokumentumaid határidőit az általad választott naptárba írja.",
-    "NSCalendarsFullAccessUsageDescription": "A Sottomano a dokumentumaid határidőit az általad választott naptárba írja.",
+    "NSCalendarsUsageDescription": "A Sottomano a dokumentumaid határidőit a saját, „Sottomano” nevű naptárába írja.",
+    "NSCalendarsFullAccessUsageDescription": "A Sottomano a dokumentumaid határidőit a saját, „Sottomano” nevű naptárába írja.",
     "NSFaceIDUsageDescription": "A Sottomano a Face ID-t a dokumentumaid védelmére használja."
   }
 }

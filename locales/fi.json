@@ -2,8 +2,8 @@
   "ios": {
     "NSCameraUsageDescription": "Sottomano käyttää kameraa asiakirjojesi kuvaamiseen.",
     "NSPhotoLibraryUsageDescription": "Sottomano käyttää kuviasi asiakirjojesi tuomiseen.",
-    "NSCalendarsUsageDescription": "Sottomano lisää asiakirjojesi määräajat valitsemaasi kalenteriin.",
-    "NSCalendarsFullAccessUsageDescription": "Sottomano lisää asiakirjojesi määräajat valitsemaasi kalenteriin.",
+    "NSCalendarsUsageDescription": "Sottomano lisää asiakirjojesi määräajat omaan ”Sottomano”-kalenteriinsa.",
+    "NSCalendarsFullAccessUsageDescription": "Sottomano lisää asiakirjojesi määräajat omaan ”Sottomano”-kalenteriinsa.",
     "NSFaceIDUsageDescription": "Sottomano käyttää Face ID:tä asiakirjojesi suojaamiseen."
   }
 }

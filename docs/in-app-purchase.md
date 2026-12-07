@@ -90,6 +90,9 @@ the closest match.
 
 1. In **Business**, sign the **Paid Apps Agreement** and complete the bank and tax details. Until
    it is active, `fetchProducts` returns nothing and the button shows no price.
+   - The product is also returned (sandbox and TestFlight) only once its metadata is complete:
+     price, at least one localization and the review screenshot ("Ready to Submit"). An active
+     agreement alone is not enough.
 2. In **Apps › Sottomano › Monetization › In-App Purchases**, add a new product:
    - Type: **Non-Consumable**.
    - Reference name: "Unlock".
@@ -127,8 +130,8 @@ store:
 
 | | iOS | Android |
 |---|---|---|
-| Build | `eas build --profile development` (dev client) or TestFlight | Internal testing track, installed **from Play Store** |
-| Test account | App Store Connect › Users and Access › **Sandbox** › testers; on the iPhone: Settings › App Store › **Sandbox Account** (TestFlight uses sandbox by itself) | Play Console › Settings › **License testing**: add the tester's Google account; also add it to the internal testing list and accept the opt-in link |
+| Build | **TestFlight** (simplest). A development build also works, but the `development` profile has `distribution: internal`, which on iOS is ad hoc: each iPhone must be registered first (`eas device:create`) | Internal testing track, installed **from Play Store** |
+| Test account | App Store Connect › Users and Access › **Sandbox** › testers. On the iPhone, the place to sign in to the sandbox account has moved between iOS versions (Settings › App Store, or Settings › Developer): to verify on the test iPhone. TestFlight uses the sandbox by itself | Play Console › Settings › **License testing**: add the tester's Google account; also add it to the internal testing list and accept the opt-in link |
 | Payments | free in sandbox; purchases are flagged as test | test cards: "always approves", "slow test card, approves after a few minutes" (pending), "always declines" |
 
 A sideloaded APK (EAS internal distribution) may fail to load the product. In that case, test

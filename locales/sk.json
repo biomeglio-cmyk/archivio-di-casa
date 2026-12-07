@@ -2,8 +2,8 @@
   "ios": {
     "NSCameraUsageDescription": "Sottomano používa fotoaparát na fotenie tvojich dokumentov.",
     "NSPhotoLibraryUsageDescription": "Sottomano pristupuje k fotkám, aby mohol importovať tvoje dokumenty.",
-    "NSCalendarsUsageDescription": "Sottomano pridáva termíny tvojich dokumentov do kalendára, ktorý si vyberieš.",
-    "NSCalendarsFullAccessUsageDescription": "Sottomano pridáva termíny tvojich dokumentov do kalendára, ktorý si vyberieš.",
+    "NSCalendarsUsageDescription": "Sottomano pridáva termíny tvojich dokumentov do svojho kalendára „Sottomano“.",
+    "NSCalendarsFullAccessUsageDescription": "Sottomano pridáva termíny tvojich dokumentov do svojho kalendára „Sottomano“.",
     "NSFaceIDUsageDescription": "Sottomano používa Face ID na ochranu tvojich dokumentov."
   }
 }

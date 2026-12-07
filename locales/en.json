@@ -2,8 +2,8 @@
   "ios": {
     "NSCameraUsageDescription": "Sottomano uses the camera to photograph your documents.",
     "NSPhotoLibraryUsageDescription": "Sottomano accesses your photos to import your documents.",
-    "NSCalendarsUsageDescription": "Sottomano adds the deadlines of your documents to the calendar you choose.",
-    "NSCalendarsFullAccessUsageDescription": "Sottomano adds the deadlines of your documents to the calendar you choose.",
+    "NSCalendarsUsageDescription": "Sottomano adds the deadlines of your documents to its own calendar, “Sottomano”.",
+    "NSCalendarsFullAccessUsageDescription": "Sottomano adds the deadlines of your documents to its own calendar, “Sottomano”.",
     "NSFaceIDUsageDescription": "Sottomano uses Face ID to protect your documents."
   }
 }

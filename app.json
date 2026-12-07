@@ -10,7 +10,44 @@
     "ios": {
       "icon": "./assets/images/logo-icon.png",
       "bundleIdentifier": "com.wknstudio.sottomano",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": [
+          "mailto"
+        ]
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1",
+              "3B52.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          }
+        ]
+      }
     },
     "android": {
       "package": "com.wknstudio.sottomano",
@@ -94,7 +131,7 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "Sottomano aggiunge le scadenze dei tuoi documenti al calendario che scegli.",
+          "calendarPermission": "Sottomano aggiunge le scadenze dei tuoi documenti al suo calendario «Sottomano».",
           "remindersPermission": false
         }
       ],
@@ -102,7 +139,8 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#4A5CF0"
+          "color": "#4A5CF0",
+          "enableRemoteNotifications": false
         }
       ],
       [

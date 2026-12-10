@@ -35,7 +35,8 @@ async function loadPdf() {
 // "Nuova categoria" at the end.
 // The folders of Home vuota: these built-in ones only, in this order (by their key, so a renamed or
 // recolored one keeps the user's name and color; a hidden one is not in the list and is skipped).
-// The others still exist and show up in Home as soon as there is a document.
+// The other built-in ones still exist and show up in Home as soon as there is a document. After
+// them, every category the user created (hidden ones are not in the list), in their saved order.
 const EMPTY_HOME_FOLDERS = ['person.text.rectangle', 'house', 'creditcard', 'cross.case', 'key'] as const; // Documenti, Casa, Tessere e card, Spese 730, Password
 
 export function HomeEmpty({ categories }: { categories: CategoryWithCount[] }) {
@@ -44,7 +45,9 @@ export function HomeEmpty({ categories }: { categories: CategoryWithCount[] }) {
   const { t } = useI18n();
   // Large text: "Carica un PDF" with its icon above, centered like the empty state and its button
   const iconRow = useIconRow();
-  const folders = EMPTY_HOME_FOLDERS.flatMap((key) => categories.filter((c) => c.builtinKey === key).slice(0, 1));
+  const starters = EMPTY_HOME_FOLDERS.flatMap((key) => categories.filter((c) => c.builtinKey === key).slice(0, 1));
+  const created = categories.filter((c) => !c.isBuiltin);
+  const folders = [...starters, ...created];
   return (
     <>
       <View style={styles.card}>

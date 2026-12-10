@@ -3,16 +3,17 @@ import * as StoreReview from 'expo-store-review';
 import { Alert, Linking, Platform, Share } from 'react-native';
 
 import { openWebPage } from '@/actions/open-web-page';
-import { STORE_URL } from '@/constants/links';
+import { APP_STORE_PAGE_URL, APP_STORE_REVIEW_URL, STORE_URL } from '@/constants/links';
 import { enableAppLock } from '@/security/app-lock';
 import { t } from '@/i18n';
 import { systemScreen } from '@/security/system-screen';
 
 // Actions shared by the side menu and Impostazioni
 
-// "Valuta Sottomano": the system rating prompt when available (the system decides whether to
-// show it, a few times a year); otherwise the app's page in the store once its address is set
-// (constants/links.ts); otherwise a neutral message, no promise about stores or dates.
+// "Valuta Sottomano": Android and iOS open the store app (below). Elsewhere the system rating
+// prompt when available (the system decides whether to show it, a few times a year); otherwise
+// the app's page in the store if its address is set (constants/links.ts); otherwise a neutral
+// message, no promise about stores or dates.
 export async function rateApp(): Promise<void> {
   // Android: the system rating prompt often shows nothing (quota, test installs), so the app's page
   // in the store app; without the store app, the same page in the browser (a failure is said there)
@@ -22,6 +23,17 @@ export async function rateApp(): Promise<void> {
       await Linking.openURL(`market://details?id=${androidPackage}`);
     } catch {
       await openWebPage(`https://play.google.com/store/apps/details?id=${androidPackage}`);
+    }
+    return;
+  }
+  // iOS: the system rating prompt often shows nothing (a few times a year, never again after a
+  // rating) and can't say so, so the App Store app itself, on "Scrivi una recensione"; then the
+  // app's page (App Store app or Safari); when neither opens, the message with "Copia indirizzo"
+  if (Platform.OS === 'ios') {
+    try {
+      await Linking.openURL(APP_STORE_REVIEW_URL);
+    } catch {
+      await openWebPage(APP_STORE_PAGE_URL);
     }
     return;
   }

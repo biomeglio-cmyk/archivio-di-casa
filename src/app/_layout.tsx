@@ -25,7 +25,8 @@ import { DialogHost, ScreenDialogs } from '@/components/dialog-host';
 import { ICON_FONTS } from '@/components/icon';
 import { ToastHost } from '@/components/toast';
 import { onAppCommit } from '@/dev/render-warning';
-import { configureNativeSplash, SplashOverlay } from '@/components/splash-overlay';
+import { BootScreen } from '@/components/boot-screen';
+import { configureNativeSplash, endBootScreen, SplashOverlay } from '@/components/splash-overlay';
 import { PdfPreviews } from '@/pdf/pdf-previews';
 import { PdfRendererHost } from '@/pdf/pdf-renderer';
 import { FONTS } from '@/constants/typography';
@@ -54,8 +55,8 @@ function navigationTheme(p: Palette) {
 // The root Stack starts on the tabs; sheets and modals are pushed on top of them
 export const unstable_settings = { anchor: '(tabs)' };
 
-// The native splash stays until the opening animation has drawn its first frame, which looks the
-// same (SplashOverlay hides it)
+// The native splash stays until the start screen (BootScreen) or the opening animation has drawn
+// its first frame; both look the same and hide it
 SplashScreen.preventAutoHideAsync();
 configureNativeSplash();
 
@@ -73,22 +74,26 @@ export default function RootLayout() {
     ...ICON_FONTS,
   });
 
-  // Keep the native splash screen visible until the fonts are ready.
-  // On error we go on anyway: texts fall back to the system font.
-  if (!fontsLoaded && !fontError) {
-    return null;
-  }
+  // The app starts once the fonts are ready; on error we go on anyway: texts fall back to the
+  // system font. Until the opening animation is in place, the start screen covers the wait (the
+  // same place in the tree throughout, so it is never drawn twice).
+  const ready = fontsLoaded || !!fontError;
 
   // The theme of the whole app (Impostazioni › Aspetto › Tema): switching re-renders in place
   return (
-    // Development: a warning when the whole app commits more than 50 times a second (a render loop)
-    <Profiler id="Sottomano" onRender={onAppCommit}>
-      <AccessibilityProvider>
-        <AppThemeProvider>
-          <RootContent />
-        </AppThemeProvider>
-      </AccessibilityProvider>
-    </Profiler>
+    <>
+      {ready && (
+        // Development: a warning when the whole app commits more than 50 times a second (a render loop)
+        <Profiler id="Sottomano" onRender={onAppCommit}>
+          <AccessibilityProvider>
+            <AppThemeProvider>
+              <RootContent />
+            </AppThemeProvider>
+          </AccessibilityProvider>
+        </Profiler>
+      )}
+      <BootScreen />
+    </>
   );
 }
 
@@ -127,7 +132,12 @@ function RootContent() {
   return (
     <SQLiteProvider
       key={databaseAttempt}
-      onError={(error) => setTimeout(() => setDatabaseError(error), 0)}
+      onError={(error) =>
+        setTimeout(() => {
+          endBootScreen(); // the error screen replaces the app: the start screen goes too
+          setDatabaseError(error);
+        }, 0)
+      }
       databaseName={DATABASE_NAME}
       onInit={initDatabase}
       options={{ enableChangeListener: true }}>

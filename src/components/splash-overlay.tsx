@@ -2,7 +2,7 @@ import NativeMaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
 import { isRunningInExpoGo } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactElement } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native';
 import Animated, {
   Easing,
@@ -55,9 +55,9 @@ const FLOAT_AT = 1900;
 
 // The native splash (app.json, expo-splash-screen): its color and the width of its glyph, in pt
 // (iOS: the storyboard image; Android: the image in the middle of the splash icon, 1 dp = 1 pt)
-const SPLASH_COLOR = '#4A5CF0';
-const SPLASH_GLYPH_WIDTH = 120;
-const SPLASH_GLYPH_LINES = '#8B6CF0'; // the document lines of logo-glyph.png (docs/brand/make-icons.js)
+export const SPLASH_COLOR = '#4A5CF0';
+export const SPLASH_GLYPH_WIDTH = 120;
+export const SPLASH_GLYPH_LINES = '#8B6CF0'; // the document lines of logo-glyph.png (docs/brand/make-icons.js)
 const SPLASH_GLYPH_FADE_MS = 300;
 // Android: the native splash fades out over the app once hidden (expo-splash-screen's exit
 // animation, 400 ms by default; set shorter in configureNativeSplash). The clock waits for it.
@@ -66,6 +66,25 @@ const EXPO_GO_SPLASH_FADE_MS = 400; // Expo Go: setOptions can't be used there
 
 // Once per launch (a remount, e.g. after "Riprova" on the database error, doesn't play it again)
 let played = false;
+
+// The start screen (components/boot-screen.tsx) covers the wait before this one: it goes away for
+// good once this screen is in place (or was already played), or the database error replaces the app
+let bootScreenDone = false;
+const bootScreenListeners = new Set<() => void>();
+export function endBootScreen() {
+  if (bootScreenDone) return;
+  bootScreenDone = true;
+  bootScreenListeners.forEach((listener) => listener());
+}
+function subscribeBootScreen(listener: () => void) {
+  bootScreenListeners.add(listener);
+  return () => {
+    bootScreenListeners.delete(listener);
+  };
+}
+export function useBootScreenDone(): boolean {
+  return useSyncExternalStore(subscribeBootScreen, () => bootScreenDone);
+}
 
 // At startup, before anything is drawn (src/app/_layout.tsx): a short exit fade of the native
 // splash on Android. The first frame of this screen matches it, so the fade only hides the swap.
@@ -93,7 +112,7 @@ const NAME = 'Sottomano'; // i18n-ignore: brand
 const LETTERS = NAME.split('');
 
 // The mark drawn in the coordinates of the app icon (1024 × 1024), framed on the hand and document
-const VIEW_BOX = { x: 172, y: 196, width: 680, height: 630 };
+export const VIEW_BOX = { x: 172, y: 196, width: 680, height: 630 };
 // Where the document meets the hand (sparkles start there), in the same coordinates
 const LANDING = { x: 518, y: 560 };
 const SPARKLES = 6;
@@ -114,7 +133,10 @@ export function SplashOverlay() {
 
   // Already played in this launch: only make sure the native splash is gone
   useEffect(() => {
-    if (!visible && !shown) SplashScreen.hide();
+    if (!visible && !shown) {
+      SplashScreen.hide();
+      endBootScreen();
+    }
   }, [visible, shown]);
 
   // About 40% of the screen width (a little less on an iPad)
@@ -282,6 +304,7 @@ export function SplashOverlay() {
           if (laidOut.current) return;
           laidOut.current = true;
           played = true;
+          endBootScreen(); // this screen looks the same: the start screen can go
           void startWhenSplashGone().then(() => setShown(true));
         }}>
         <View>
@@ -552,7 +575,7 @@ function Blob({
 const viewBox = `${VIEW_BOX.x} ${VIEW_BOX.y} ${VIEW_BOX.width} ${VIEW_BOX.height}`;
 
 // The open hand of the logo (white)
-function HandShape({ width, height }: { width: number; height: number }) {
+export function HandShape({ width, height }: { width: number; height: number }) {
   return (
     <Svg width={width} height={height} viewBox={viewBox}>
       <Path
@@ -566,7 +589,7 @@ function HandShape({ width, height }: { width: number; height: number }) {
 }
 
 // The document of the logo (white, folded corner, two lines), a little tilted
-function DocumentShape({ width, height, lineColor }: { width: number; height: number; lineColor: string }) {
+export function DocumentShape({ width, height, lineColor }: { width: number; height: number; lineColor: string }) {
   return (
     <Svg width={width} height={height} viewBox={viewBox}>
       <G rotation={-5} origin="518, 370">

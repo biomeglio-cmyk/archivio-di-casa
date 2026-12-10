@@ -3,7 +3,7 @@ import * as StoreReview from 'expo-store-review';
 import { Alert, Linking, Platform, Share } from 'react-native';
 
 import { openWebPage } from '@/actions/open-web-page';
-import { APP_STORE_PAGE_URL, APP_STORE_REVIEW_URL, STORE_URL } from '@/constants/links';
+import { APP_STORE_PAGE_URL, APP_STORE_REVIEW_URL, SITE_URL, STORE_URL } from '@/constants/links';
 import { enableAppLock } from '@/security/app-lock';
 import { t } from '@/i18n';
 import { systemScreen } from '@/security/system-screen';
@@ -56,9 +56,10 @@ export async function rateApp(): Promise<void> {
   Alert.alert(t('appActions.rateTitle'), t('appActions.rateMessage'));
 }
 
-// "Consiglialo a un amico": the iOS share sheet with a short text (the store link comes later)
+// "Consiglialo a un amico": the system share sheet with a short text and, on its own line, the
+// Sottomano site (constants/links.ts), the same on iOS and Android
 export function recommendApp(): void {
-  systemScreen(() => Share.share({ message: t('appActions.shareText') })).catch(() => undefined);
+  systemScreen(() => Share.share({ message: `${t('appActions.shareText')}\n${SITE_URL}` })).catch(() => undefined);
 }
 
 // "Blocca con Face ID" turned on: it needs a passcode on the iPhone

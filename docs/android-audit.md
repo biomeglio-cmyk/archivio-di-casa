@@ -297,12 +297,23 @@ Current state:
   - `VIBRATE`, `INTERNET` (default; it is unused, as the app is offline).
   - **Not needed:** `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `WRITE_SETTINGS`, `RECORD_AUDIO`.
   - After the first build, check the merged manifest and use `android.blockedPermissions` for anything unwanted, for example `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`.
+  - ⚠️ **Never block `DETECT_SCREEN_CAPTURE`** while expo-screen-capture is installed. See the 1.0.2 hotfix below.
 - To add later:
   - `expo-notifications` plugin `icon` + `color`;
   - `android.playStoreUrl`;
   - optionally `android.allowBackup: false`;
   - `softwareKeyboardLayoutMode` stays `resize`, used together with keyboard-controller.
 - `versionCode`: let EAS manage it (`appVersionSource: remote`, `autoIncrement`).
+
+### Hotfix 1.0.2: launch crash on Android 14+
+
+- **Seen in:** Play Console Android vitals for 1.0.1 (versionCode 12): Samsung Galaxy A16 on Android 16, and an Honor 400. Android 13 and older were fine.
+- **Trace:** `terminating due to uncaught exception of type facebook::jni::JniException: com.facebook.react.common.JavascriptException: [runtime not ready]: Error: Exception in HostFunction: Permission Denial: registerScreenCaptureObserver from pid=…, uid=… requires android.permission.DETECT_SCREEN_CAPTURE`
+- **Cause:** commit 5df4144 added `DETECT_SCREEN_CAPTURE` to `android.blockedPermissions`. On API 34+, expo-screen-capture calls `Activity.registerScreenCaptureCallback` in its `OnCreate` (`ScreenCaptureModule.kt`, `registerCallback()`). Expo runs `OnCreate` for every module when the JS runtime starts, so the call happened on every launch, with or without the app lock, and its `SecurityException` was never caught. Below API 34 the library uses a MediaStore observer, which needs no permission.
+- **Fix:** the permission is declared again; it is removed from `blockedPermissions`. It is a normal permission: granted at install and on update, with no prompt and no Play declaration. The other blocked permissions were checked: none is required by a call the app makes in a way that could crash.
+- **Follow-ups:**
+  1. Replace expo-screen-capture with a small local Expo module that only sets and clears `FLAG_SECURE`, the only thing `app-lock.tsx` uses. That removes the screenshot observer and all of its permissions (`DETECT_SCREEN_CAPTURE`, `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE`), so a missing permission can no longer crash startup.
+  2. Person photo from the camera fails on Android 7–9 (API 24–28). On those versions `ImagePicker.launchCameraAsync` also requires `WRITE_EXTERNAL_STORAGE`, which is blocked, so the call rejects with `UserRejectedPermissionsException`. The callers catch it and show "photoFailed". It is not a crash, but the camera never opens there.
 
 ---
 
